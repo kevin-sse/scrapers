@@ -2,8 +2,10 @@
 
 Status: draft for review, 2026-12-02 (rev 2, after architecture review).
 
-**v1 sites:** greenhouse, lever, ashby, remoteok, remotive. Workable,
-smartrecruiters and himalayas are deferred (see
+**Build order:** workable (all-company search) first; then remoteok,
+remotive; then greenhouse, lever, ashby once company discovery is in place
+([company-discovery.md](company-discovery.md)). Smartrecruiters and himalayas
+are deferred (see
 `merger/architecture/decisions.md` → v1 scope).
 
 Follows the system rules in `merger/architecture/scraper-contract.md`. This
@@ -11,7 +13,7 @@ doc covers what is specific to this scraper.
 
 ## What it does
 
-Every 4 hours, GitHub Actions runs `python -m json_api_scraper run`. For each
+Every 6 hours, GitHub Actions runs `python -m json_api_scraper run`. For each
 enabled site in the Links `Scrapers` tab (sites listed in
 [sources.md](sources.md)), it calls the site's JSON API, keeps jobs that match
 the site's criteria, skips jobs already in its sheet, and appends the new ones
@@ -31,8 +33,11 @@ src/json_api_scraper/
   http.py            httpx client: timeouts, retries with backoff, per-host delay
   sources/
     base.py          Source protocol: fetch(ctx) -> Iterable[Job]
-    greenhouse.py  lever.py  ashby.py  remoteok.py  remotive.py     (v1)
-    workable.py  smartrecruiters.py  himalayas.py                     (later)
+    workable.py  remoteok.py  remotive.py                     (roadmap step 1)
+    wwr.py  workingnomads.py  jobicy.py  himalayas.py
+    greenhouse.py  lever.py  ashby.py                         (step 2)
+    smartrecruiters.py                                        (later)
+  discovery/         yc.py  hn.py  check.py   (company-discovery.md)
 tests/
   fixtures/          one saved response per source
   test_<source>.py   fixture → Job fields
@@ -93,26 +98,17 @@ rules can be tuned against real data.
 
 ## Companies
 
-ATS sources need company names. They live in the `_companies` tab of this
-scraper's own sheet:
+Greenhouse, Lever and Ashby need a list of companies to poll; none of them
+publishes one. How the list is built, checked and split into polling tiers
+(`hot` every run, `warm` daily, `cold` weekly) is in
+[company-discovery.md](company-discovery.md). The scraper reads the
+`_companies` tab each run, polls the companies due by tier, and updates each
+polled company's state in `_company_state`.
 
-| Column | Holds |
-|---|---|
-| `ats` | `greenhouse`, `lever`, `ashby`, `workable`, `smartrecruiters` |
-| `slug` | The company's name in that ATS's URLs, e.g. `stripe` |
-| `company` | Display name (Lever and Ashby responses don't include one) |
-| `enabled` | `TRUE` / `FALSE` |
-| `added` | `seed` or `discovered`, and the date |
-
-- The first list is entered by hand (open question 2 in
-  `merger/architecture/decisions.md`). The scraper only reads this tab in v1.
-- A slug that errors (404, empty response) is not a site error; it's listed
-  in the run log and counted in `last_error` as `N companies failed`. The
-  site is `error` only if every company failed.
-- **Later:** per-company status columns, auto-disabling slugs that keep
-  failing, and discovery — when a job-board row's apply link points at an
-  ATS (e.g. `boards.greenhouse.io/acme/jobs/…`), add `greenhouse/acme` as
-  `discovered`.
+A company whose board fails is not a site error. Only a `404` counts toward
+`fails`; an empty board (`200`, zero jobs) is just quiet, and timeouts / `429`
+are retried next time. Failures are listed in the run log. The site is
+`error` only if every polled company failed.
 
 ## Errors and limits
 
@@ -133,13 +129,13 @@ tool, no personal details.
 
 `.github/workflows/scrape.yml`:
 
-- `on: schedule: cron "17 */4 * * *"` and `workflow_dispatch` (with an optional
+- `on: schedule: cron "17 */6 * * *"` and `workflow_dispatch` (with an optional
   `site` input for running one site).
 - `concurrency: group: scrape, cancel-in-progress: false`.
 - `ubuntu-latest`, Python 3.12, `pip install -r requirements.txt`.
 - Secrets: `GOOGLE_CREDS_JSON`, `SHEET_ID`, `LINKS_SPREADSHEET_ID`. The
   service account is Viewer on the Links sheet, Editor on its own sheet.
-- `timeout-minutes: 20`.
+- `timeout-minutes: 30` (a warning is logged past 20 minutes).
 
 No Playwright in this repo, so runs are fast and cheap.
 

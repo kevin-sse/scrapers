@@ -1,8 +1,9 @@
 # Sources
 
 Status: draft for review, 2026-12-02 (rev 2, after architecture review).
-v1 builds greenhouse, lever, ashby, remoteok, remotive; the other three are
-documented here for later. Facts below come from live responses
+Build order is in `merger/ROADMAP.md`: step 1 = workable, remoteok,
+remotive; step 2 = WWR, Working Nomads, Jobicy, himalayas, greenhouse, lever,
+ashby; smartrecruiters later. Facts below come from live responses
 fetched on 2026-12-02. Items marked **verify** were not confirmed and must be
 checked when building that adapter.
 
@@ -15,7 +16,7 @@ Each source is one `site` row in the Links `Scrapers` tab.
 | `greenhouse` | ATS | 1 per company | yes | `gh` | none — location text only | location text | yes (HTML, escaped) |
 | `lever` | ATS | 1 per company | yes | `lv` | `workplaceType` | `country` (ISO) | yes (plain) |
 | `ashby` | ATS | 1 per company | yes | `ab` | `workplaceType` (**not** `isRemote`) | `address.postalAddress.addressCountry` | yes (plain) |
-| `workable` | ATS | 1+ per company (paged) | yes | `wk` | `workplace`, `remote` | `location.countryCode`, `locations[]` | no |
+| `workable` | ATS, all-company search | 1+ per query (paged) | **no** | `wk` | `workplace` | `location.countryName`, `locations[]` | yes (HTML) |
 | `smartrecruiters` | ATS | 1+ per company (paged) | yes | `sr` | `location.remote` / `hybrid` | `location.country` | no |
 | `remoteok` | job board | 1 | no | `rok` | all remote | location text | yes (HTML) |
 | `remotive` | job board | 1 | no | `rmt` | all remote | `candidate_required_location` text | yes (HTML) |
@@ -35,7 +36,7 @@ include the company name, so it comes from that tab.
 
 - `GET https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true`
   — the whole board in one response (Stripe: 762 jobs, ~6 MB).
-- `job_id`: `gh-{board}-{id}`.
+- `job_id`: `gh-{board}-{id}`, board **lowercased** (Greenhouse ignores case, so `Stripe` and `stripe` are one board).
 - `title` ← `title`; `company` ← `company_name`.
 - `job_url` ← `absolute_url`. This can be the company's own careers page with
   `?gh_jid=` (Stripe: `stripe.com/jobs/search?gh_jid=8172510`).
@@ -82,10 +83,24 @@ include the company name, so it comes from that tab.
 
 ### workable
 
+**Changed 2026-12-03:** use Workable's all-company search instead of
+per-company calls, so no company list is needed:
+`GET https://jobs.workable.com/api/v1/jobs?query={q}&location=United%20States&workplace=remote`
+→ `{totalSize, nextPageToken, jobs}`, 20 per page, next page with
+`&pageToken={nextPageToken}` (tested). Each job has `id` (UUID), `title`,
+`url` (`jobs.workable.com/view/…`), `created`, `updated`, `workplace`,
+`location`, `locations[]`, `employmentType`, `description` (HTML) and
+`company {id, title, website, url}`. Not in Workable's public docs → may
+change without notice. `job_id`: `wk-{id}` (the search's UUID). The search
+never gives the company's `apply.workable.com/{acct}/j/{shortcode}` link
+(tested 2026-12-03: no shortcode, `linkoutUrl` empty), so these jobs match
+other sites' copies only by company + title in the merger. The per-account notes below
+stay as a fallback.
+
 - `POST https://apply.workable.com/api/v3/accounts/{account}/jobs` with body
   `{}` → `{results, total, nextPage}`. Next page: **verify** how `nextPage` is
   sent back (expected: body `{"token": nextPage}`).
-- `job_id`: `wk-{shortcode}`.
+- `job_id`: `wka-{shortcode}` (different prefix from the search's UUID ids; only if this per-account path is ever used).
 - `job_url` = `https://apply.workable.com/{account}/j/{shortcode}/` (**verify**).
 - `posted_at` ← `published`; `work_mode` ← `workplace` (`remote`, `hybrid`,
   `on_site` — **verify** spelling); country ← `location.countryCode`, plus
@@ -126,7 +141,8 @@ include the company name, so it comes from that tab.
   2026-12-02).
 - Terms (in the response): link back and name Remotive; jobs are **delayed 24
   hours**; "you only need to GET … a couple of times a day (we advise max. 4
-  times a day)". → this site gets `source.min_interval_hours: 6`.
+  times a day)". → this site gets `source.min_interval_hours: 5` (a value equal to the 6 h
+  schedule would skip every run GitHub starts late).
 - `job_id`: `rmt-{id}`; `title`, `company_name`, `url`, `publication_date`
   (no time zone → treat as UTC), `candidate_required_location` text
   (`Worldwide`, `USA`, …), `salary` text, `job_type` (`full_time`,
@@ -154,8 +170,8 @@ include the company name, so it comes from that tab.
 
 | Site | Key | Meaning | Default |
 |---|---|---|---|
-| any | `min_interval_hours` | Skip this site if its `last_run_at` is more recent than this | `0` (`6` for remotive) |
+| any | `min_interval_hours` | Skip this site if its `last_run_at` is more recent than this | `0` (`5` for remotive) |
 | remotive | `category` | API category | `software-dev` |
 | himalayas | `queries` | Search keywords, one call each | `["software engineer"]` |
 | himalayas | `max_pages` | Pages per query | `5` |
-| ATS sites | `max_companies_per_run` | Cap requests per run | `500` |
+| ATS sites | `poll_budget_per_run` | Company polls per run, shared by greenhouse/lever/ashby ([company-discovery.md](company-discovery.md) §4.2) | `2500` |
