@@ -176,6 +176,8 @@ stay as a fallback.
 |---|---|---|---|
 | any | `min_interval_hours` | Skip this site if its `last_run_at` is more recent than this | `0` (`5` for remotive) |
 | remotive | `category` | API category | `software-dev` |
+| workable | `queries` | Search terms, one paged search each (results are sorted by relevance, not date, so every page is read) | `["software engineer", "software developer", "full stack", "backend", "frontend"]` |
+| workable | `max_pages` | Page cap per search (20 jobs a page); hitting it is reported in `last_counts` as `cap hit` | `20` |
 | himalayas | `queries` | Search keywords, one call each | `["software engineer"]` |
 | himalayas | `max_pages` | Pages per query | `5` |
 | ATS sites | `poll_budget_per_run` | Company polls per run, shared by greenhouse/lever/ashby ([company-discovery.md](company-discovery.md) §4.2) | `2500` |

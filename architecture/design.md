@@ -13,7 +13,7 @@ doc covers what is specific to this scraper.
 
 ## What it does
 
-Every 6 hours, GitHub Actions runs `python -m json_api_scraper run`. For each
+Every 6 hours the Apps Script timer starts the workflow, which runs `python -m scrapers run`. For each
 enabled site in the Jobs `Scrapers` tab (sites listed in
 [sources.md](sources.md)), it calls the site's JSON API, keeps jobs that match
 the site's criteria, skips jobs already in its sheet, and appends the new ones
@@ -22,7 +22,7 @@ to today's date tab.
 ## Modules
 
 ```
-src/json_api_scraper/
+src/scrapers/
   __main__.py        CLI: run [--site X] [--dry-run], check (print resolved criteria)
   run.py             the run loop: control → seen → sites → status
   control.py         read Scrapers tab (read-only), resolve criteria, write own _status tab
