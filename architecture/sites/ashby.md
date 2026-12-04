@@ -1,0 +1,34 @@
+# ashby
+
+| | |
+|---|---|
+| Status | **planned**, roadmap step 2 |
+| Code | `src/scrapers/sources/ashby.py` (not built) |
+| Method | public JSON API, no key |
+| `job_id` prefix | `ab-{id}` (UUID) |
+| Company list needed | **yes** ([company-discovery.md](../company-discovery.md)) |
+
+## How it's fetched
+
+`GET https://api.ashbyhq.com/posting-api/job-board/{board}?includeCompensation=true`
+
+- Whole board in one response (Ramp: 177 jobs, ~3 MB).
+- Skip rows with `isListed: false`.
+- Open-job count per board is a size signal: of 74 boards tested, 36 had ≤ 10
+  open jobs.
+
+## What the site gives
+
+| Jobs column | Field | Notes |
+|---|---|---|
+| `title` | `title` | **trim it**: seen with a leading space |
+| `job_url` | `jobUrl` | |
+| `apply_links` | `applyUrl`, `jobUrl` | company form |
+| `posted_at` | `publishedAt` | |
+| `work_mode` | `workplaceType` | `Remote`, `Hybrid`, `OnSite`. Do **not** use `isRemote`: at Ramp it is `true` for all 140 hybrid jobs |
+| country | `address.postalAddress.addressCountry` (e.g. `USA`), more in `secondaryLocations` | |
+| `salary` | `compensation.compensationTierSummary` | e.g. `$211.4K – $290.6K • Offers Equity` |
+
+## Check frequency
+
+Full board each call (`complete`); polled through the shared company budget.

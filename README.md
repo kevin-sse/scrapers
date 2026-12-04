@@ -9,7 +9,7 @@ One of several scraper services; the system docs live in the `merger` repo
 (`merger/architecture/system.md`).
 
 - [architecture/design.md](architecture/design.md) — how it works
-- [architecture/sources.md](architecture/sources.md) — each API, field by field
+- [architecture/sources.md](architecture/sources.md) — site index, status, check frequency; one page per site in [architecture/sites/](architecture/sites/)
 - [architecture/company-discovery.md](architecture/company-discovery.md) — how the Greenhouse/Lever/Ashby company list is found and kept fresh
 
 Status: step 1 built — `workable`, `remoteok`, `remotive`.
