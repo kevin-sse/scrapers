@@ -42,6 +42,15 @@ def norm_text(text: str) -> str:
     return text.strip()
 
 
+SENTENCE_BREAK = re.compile(r"[.;!?\n]+|<[^>]+>")
+NEGATION_BEFORE = {"no", "not", "without", "never", "non", "none", "nor"}
+NEGATION_WINDOW = 3
+
+
+def _words(text: str) -> list[str]:
+    return [w for w in (re.sub(r"[^a-z']", "", w) for w in text.split()) if w]
+
+
 class PhraseSet:
     """Phrases matched as whole words, or `re:` regular expressions."""
 
@@ -71,6 +80,38 @@ class PhraseSet:
 
     def any(self, text: str) -> bool:
         return bool(self.matches(text))
+
+    def any_affirmed(self, text: str) -> bool:
+        """Like `any`, but a phrase said in the negative ("no clearance required") doesn't count.
+
+        Checked per sentence: a negation word up to 3 words before the phrase, or
+        `not`/`n't` up to 3 words after it. `re:` entries match as written.
+        """
+        for sentence in SENTENCE_BREAK.split(text.lower().translate(CURLY)):
+            normalized = norm_text(sentence)
+            spans: list[tuple[int, int]] = []
+            for _, pattern, is_regex in self.phrases:
+                if is_regex:
+                    if pattern.search(sentence):
+                        return True
+                    continue
+                spans += [(m.start(), m.end()) for m in pattern.finditer(normalized)]
+            # "security clearance" also contains "clearance": judge the whole phrase once.
+            merged: list[tuple[int, int]] = []
+            for start, end in sorted(spans):
+                if merged and start <= merged[-1][1]:
+                    merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+                else:
+                    merged.append((start, end))
+            for start, end in merged:
+                before = _words(normalized[:start])[-NEGATION_WINDOW:]
+                after = _words(normalized[end:])[:NEGATION_WINDOW]
+                negated = any(w in NEGATION_BEFORE or w.endswith("n't") for w in before) or any(
+                    w == "not" or w.endswith("n't") for w in after
+                )
+                if not negated:
+                    return True
+        return False
 
 
 def norm_company(name: str) -> str:
@@ -146,7 +187,7 @@ class Rules:
         return any(self.place_ok(p) for p in places)
 
     def flags_for(self, text: str) -> list[str]:
-        return [name for name, s in self.flag_sets.items() if s.any(text)]
+        return [name for name, s in self.flag_sets.items() if s.any_affirmed(text)]
 
     def search_terms(self) -> list[str]:
         """`title_include` phrases a site's search box can take (regex entries left out)."""

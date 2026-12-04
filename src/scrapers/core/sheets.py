@@ -63,7 +63,7 @@ class SheetsClient(Protocol):
     ) -> None: ...
 
     def insert_header_column(
-        self, spreadsheet_id: str, sheet_id: int, index: int, name: str
+        self, spreadsheet_id: str, sheet_id: int, index: int, name: str, hidden: bool = False
     ) -> None: ...
 
 
@@ -194,9 +194,24 @@ class GoogleSheets:
         self.update(spreadsheet_id, [(a1(title, row=1), [list(header)])], "RAW")
 
     def insert_header_column(
-        self, spreadsheet_id: str, sheet_id: int, index: int, name: str
+        self, spreadsheet_id: str, sheet_id: int, index: int, name: str, hidden: bool = False
     ) -> None:
         # Insert + header in one batch, as AiRG does, so two writers never share a cell.
+        column = {
+            "sheetId": sheet_id,
+            "dimension": "COLUMNS",
+            "startIndex": index,
+            "endIndex": index + 1,
+        }
+        hide = [
+            {
+                "updateDimensionProperties": {
+                    "range": column,
+                    "properties": {"hiddenByUser": True},
+                    "fields": "hiddenByUser",
+                }
+            }
+        ]
         self._call(
             "POST",
             f"{API}/{spreadsheet_id}:batchUpdate",
@@ -220,6 +235,7 @@ class GoogleSheets:
                             "fields": "userEnteredValue",
                         }
                     },
+                    *(hide if hidden else []),
                 ]
             },
         )

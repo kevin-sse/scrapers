@@ -25,6 +25,9 @@ STATUS_COLUMNS = (
     "last_error",
     *PACE_COLUMNS,
 )
+# Written by the merger and the timer; with STATUS_COLUMNS, the only cells services write.
+TRACKING_COLUMNS = ("next_run_at", "last_started_at", "merged_through")
+WRITABLE = frozenset(STATUS_COLUMNS + TRACKING_COLUMNS)
 DEFAULT_INTERVAL_H = 6.0  # a blank interval_hours cell
 EARLY_MAX_H = 0.5  # how early a site may run, so sites due close together share one run
 
@@ -119,13 +122,15 @@ def write_site_status(
     """Write status cells of the named sites' rows; returns cells written.
 
     Re-reads the tab first, so rows you moved or sorted are still found by `site`.
-    Status columns the tab lacks are added at its right edge.
+    Columns the tab lacks are added at its right edge. Only status and tracking
+    columns are ever written; your settings columns are never touched.
     """
     if not updates:
         return 0
     (grid,) = client.get(jobs_sheet_id, [a1(SCRAPERS_TAB)])
     header = Header(grid[0] if grid else [])
-    missing = header.missing(STATUS_COLUMNS)
+    used = [n for n in STATUS_COLUMNS + TRACKING_COLUMNS if any(n in v for v in updates.values())]
+    missing = header.missing(used)
     if missing:
         tab_id = {t.title: t.sheet_id for t in client.tabs(jobs_sheet_id)}[SCRAPERS_TAB]
         for name in missing:
@@ -140,7 +145,7 @@ def write_site_status(
             continue  # the row was deleted during the run
         for name, value in values.items():
             col = header.find(name)
-            if col is not None and name in STATUS_COLUMNS:
+            if col is not None and name in WRITABLE:
                 data.append((a1(SCRAPERS_TAB, row, col), [[value]]))
     client.update(jobs_sheet_id, data, "RAW")
     return len(data)

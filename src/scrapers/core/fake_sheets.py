@@ -19,6 +19,7 @@ class FakeTab:
     sheet_id: int
     grid: list[list[str]] = field(default_factory=list)
     hidden: bool = False
+    hidden_columns: list[str] = field(default_factory=list)
 
 
 def _parse(range_: str) -> tuple[str, int | None, int | None, int | None, int | None]:
@@ -176,7 +177,7 @@ class FakeSheets:
         self.put_tab(spreadsheet_id, title, [list(header)], hidden)
 
     def insert_header_column(
-        self, spreadsheet_id: str, sheet_id: int, index: int, name: str
+        self, spreadsheet_id: str, sheet_id: int, index: int, name: str, hidden: bool = False
     ) -> None:
         self.calls.append("insert_header_column")
         for t in self.book(spreadsheet_id).values():
@@ -185,5 +186,7 @@ class FakeSheets:
                     while len(row) < index:
                         row.append("")
                     row.insert(index, name if i == 0 else "")
+                if hidden:
+                    t.hidden_columns.append(name)
                 return
         raise SheetsError(400, "no such sheet")

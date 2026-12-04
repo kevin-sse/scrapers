@@ -163,3 +163,24 @@ def test_country_code() -> None:
     assert country_code("United States") == "US"
     assert country_code("Canada") == "CA"
     assert country_code("Narnia") is None
+
+
+@pytest.mark.parametrize(
+    ("text", "flagged"),
+    [
+        ("Active security clearance required.", True),
+        ("No security clearance required.", False),
+        ("Security clearance is not required for this role.", False),
+        ("This role doesn't need a security clearance.", False),
+        ("Clearance not required; remote OK.", False),
+        ("Without a security clearance, you can still apply.", False),
+        # Negation in another sentence doesn't cancel the requirement.
+        ("Security clearance required. Not a contract role.", True),
+        ("No relocation. Security clearance required.", True),
+        ("<li>No visa sponsorship</li><li>Security clearance required</li>", True),
+        ("Must hold TS/SCI, no exceptions.", True),
+    ],
+)
+def test_negated_flag_phrases_do_not_count(text: str, flagged: bool) -> None:
+    r = rules(json.dumps({"flags": {"clearance": ["security clearance", "clearance", "ts sci"]}}))
+    assert (r.flags_for(text) == ["clearance"]) is flagged, text

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -133,7 +133,11 @@ def run(
             f" error={outcome.error}" if outcome.error else "",
         )
         if not dry_run:
-            write_site_status(client, jobs_sheet_id, {site: status_values(outcome, now, today_tab)})
+            write_site_status(
+                client,
+                jobs_sheet_id,
+                {site: status_values(outcome, now, today_tab, row.interval_hours)},
+            )
 
     failed = [o for o in outcomes if o.status in ("error", "bad_criteria", "changed")]
     return 1 if failed else 0
@@ -225,11 +229,15 @@ def _run_site(
     return SiteOutcome(site, status, counts=counts, error=changed, pace=pace_cells(pace))
 
 
-def status_values(outcome: SiteOutcome, now: datetime, today_tab: str) -> dict[str, str]:
+def status_values(
+    outcome: SiteOutcome, now: datetime, today_tab: str, interval_h: float
+) -> dict[str, str]:
     """Status cells to write; cells left out keep their last value (e.g. last_run_at on a skip)."""
     values = {"status": outcome.status, "last_error": outcome.error}
     if outcome.status in ("ok", "error", "changed"):  # it fetched
         values["last_run_at"] = iso(now)
+        # The Apps Script timer starts the next run from this cell; edit it to run sooner.
+        values["next_run_at"] = iso(now + timedelta(hours=interval_h))
     if outcome.status in ("ok", "changed"):
         values["last_tab"] = today_tab
     if outcome.counts:

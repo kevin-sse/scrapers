@@ -198,6 +198,7 @@ def test_interval_skips_until_due_and_keeps_last_run_at() -> None:
     go(fake, {"a": src})
     first_run = status(fake)["a"]["last_run_at"]
     assert first_run == "2026-12-04T15:00:00Z"
+    assert status(fake)["a"]["next_run_at"] == "2026-12-04T20:00:00Z"  # + 5 h
 
     go(fake, {"a": src}, now=NOW + timedelta(hours=3))
     s = status(fake)["a"]
@@ -336,7 +337,7 @@ def test_status_columns_added_to_scrapers_tab_and_rows_found_by_site() -> None:
     go(fake, {"a": FakeSource("a", [job("a", 1)]), "b": FakeSource("b", [job("b", 1)])})
     header = fake.grid(JOBS, "Scrapers")[0]
     assert header[:7] == SCRAPERS_HEADER  # your columns stay where they are
-    assert header[-4:] == ["new_per_day", "measured_h", "window_h", "suggested_interval_h"]
+    assert {"new_per_day", "suggested_interval_h", "next_run_at"} <= set(header[7:])
 
     grid = fake.grid(JOBS, "Scrapers")
     grid[2], grid[3] = grid[3], grid[2]  # you sort the tab between runs
