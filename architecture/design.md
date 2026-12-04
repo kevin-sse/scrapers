@@ -67,7 +67,7 @@ read Scrapers tab ─► rows where scraper == "scrapers"
 read own sheet: list tabs, batchGet job_id column of every date tab ─► seen
         │
 for each enabled site:
-   skip if not due (interval_hours column)         (status skipped; --site/--force override)
+   skip if not due (interval_hours column)         (status kept, next_run_at refreshed; --site/--force override)
    fetch → Job records                              (company errors → run log)
    criteria filter → matched
    drop job_id in seen → new; add to seen
