@@ -9,13 +9,13 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from scrapers.core.cells import parse_hyperlink
-from scrapers.core.control import is_due, read_scrapers_tab
+from scrapers.core.control import is_due, read_scrapers_tab, write_site_status
 from scrapers.core.criteria import CriteriaError, Rules, resolve
 from scrapers.core.desc_sig import text_of
 from scrapers.core.job import Job, row_cells
 from scrapers.core.sheets import SheetsClient
 from scrapers.http import Http
-from scrapers.own_sheet import PACE_COLUMNS, OwnSheet
+from scrapers.own_sheet import OwnSheet
 from scrapers.pacing import cells as pace_cells
 from scrapers.pacing import measure
 from scrapers.sources.base import Source, field_changes
@@ -95,7 +95,8 @@ def run(
             log.error("site %s has no row for scraper %s in the Scrapers tab", only_site, SCRAPER)
             return 1
     own = OwnSheet(client, own_sheet_id)
-    previous = own.read_status()
+    # Status lives in each site's own row of the Scrapers tab.
+    previous = {r.site: r.values for r in rows}
     seen = own.load_seen()
     outcomes: list[SiteOutcome] = []
 
@@ -132,7 +133,7 @@ def run(
             f" error={outcome.error}" if outcome.error else "",
         )
         if not dry_run:
-            _write_status(own, outcome, prev, now, today_tab)
+            write_site_status(client, jobs_sheet_id, {site: status_values(outcome, now, today_tab)})
 
     failed = [o for o in outcomes if o.status in ("error", "bad_criteria", "changed")]
     return 1 if failed else 0
@@ -224,22 +225,14 @@ def _run_site(
     return SiteOutcome(site, status, counts=counts, error=changed, pace=pace_cells(pace))
 
 
-def _write_status(
-    own: OwnSheet, outcome: SiteOutcome, prev: dict[str, str], now: datetime, today_tab: str
-) -> None:
-    fetched = outcome.status in ("ok", "error", "changed")
-    own.write_status(
-        outcome.site,
-        {
-            "status": outcome.status,
-            # skipped / disabled / bad_criteria didn't fetch: keep the last fetch time.
-            "last_run_at": iso(now) if fetched else prev.get("last_run_at", ""),
-            "last_tab": (
-                today_tab if outcome.status in ("ok", "changed") else prev.get("last_tab", "")
-            ),
-            "last_counts": outcome.counts if outcome.counts else prev.get("last_counts", ""),
-            "last_error": outcome.error,
-            # Pace is measured only on a successful fetch; otherwise the last one stays.
-            **(outcome.pace or {k: prev.get(k, "") for k in PACE_COLUMNS}),
-        },
-    )
+def status_values(outcome: SiteOutcome, now: datetime, today_tab: str) -> dict[str, str]:
+    """Status cells to write; cells left out keep their last value (e.g. last_run_at on a skip)."""
+    values = {"status": outcome.status, "last_error": outcome.error}
+    if outcome.status in ("ok", "error", "changed"):  # it fetched
+        values["last_run_at"] = iso(now)
+    if outcome.status in ("ok", "changed"):
+        values["last_tab"] = today_tab
+    if outcome.counts:
+        values["last_counts"] = outcome.counts
+    values.update(outcome.pace)  # pace is measured only on a successful fetch
+    return values

@@ -1,4 +1,4 @@
-"""The scraper's own spreadsheet: date tabs and the `_status` tab."""
+"""The scraper's own spreadsheet: one date tab per day (status lives in the Jobs sheet)."""
 
 from __future__ import annotations
 
@@ -7,21 +7,9 @@ from collections.abc import Mapping, Sequence
 
 from scrapers.core.job import CONTRACT_HEADER
 from scrapers.core.sheets import SheetsClient, SheetsError, TabInfo
-from scrapers.core.table import DATE_TAB, Header, a1, cell
+from scrapers.core.table import DATE_TAB, Header, a1
 
 log = logging.getLogger(__name__)
-
-STATUS_TAB = "_status"
-PACE_COLUMNS = ("new_per_day", "measured_h", "window_h", "suggested_interval_h")
-STATUS_HEADER = [
-    "site",
-    "status",
-    "last_run_at",
-    "last_tab",
-    "last_counts",
-    "last_error",
-    *PACE_COLUMNS,
-]
 
 
 class OwnSheet:
@@ -89,38 +77,3 @@ class OwnSheet:
         if missing:
             self.client.append(self.sheet_id, title, [v for _, v in missing], "USER_ENTERED")
         return len(rows)
-
-    # -- _status ---------------------------------------------------------------
-    def read_status(self) -> dict[str, dict[str, str]]:
-        if STATUS_TAB not in self._tabs:
-            return {}
-        (grid,) = self.client.get(self.sheet_id, [a1(STATUS_TAB)])
-        if not grid:
-            return {}
-        header = Header(grid[0])
-        out = {}
-        for row in grid[1:]:
-            site = cell(row, header.find("site")).strip()
-            if site:
-                out[site] = header.as_dict(row)
-        return out
-
-    def write_status(self, site: str, values: Mapping[str, str]) -> None:
-        if STATUS_TAB not in self._tabs:
-            self.client.add_tab(self.sheet_id, STATUS_TAB, STATUS_HEADER)
-            self.refresh_tabs()
-        (grid,) = self.client.get(self.sheet_id, [a1(STATUS_TAB)])
-        header = Header(grid[0] if grid else STATUS_HEADER)
-        missing = header.missing(STATUS_HEADER) if grid else []
-        if missing:
-            tabs = {t.title: t.sheet_id for t in self.client.tabs(self.sheet_id)}
-            tab_id = tabs[STATUS_TAB]
-            for name in missing:
-                self.client.insert_header_column(self.sheet_id, tab_id, len(header.cells), name)
-                header = Header([*header.cells, name])
-        row = header.row_from({"site": site, **values})
-        for i, existing in enumerate(grid[1:], start=2):
-            if cell(existing, header.find("site")).strip() == site:
-                self.client.update(self.sheet_id, [(a1(STATUS_TAB, row=i), [row])], "RAW")
-                return
-        self.client.append(self.sheet_id, STATUS_TAB, [row], "RAW")

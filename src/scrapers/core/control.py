@@ -1,7 +1,12 @@
-"""The Jobs sheet's `Scrapers` tab: one row per site (jobs-sheet.md)."""
+"""The Jobs sheet's `Scrapers` tab: one row per site, settings and status (jobs-sheet.md).
+
+Settings columns (`enabled`, `interval_hours`, `criteria`, …) are yours; each
+service writes only the status columns of its own rows.
+"""
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -11,6 +16,15 @@ from scrapers.core.table import Header, a1, cell
 SCRAPERS_TAB = "Scrapers"
 DEFAULT_ROW = "_default"
 TRUE_VALUES = {"true", "yes", "1", "on"}
+PACE_COLUMNS = ("new_per_day", "measured_h", "window_h", "suggested_interval_h")
+STATUS_COLUMNS = (
+    "status",
+    "last_run_at",
+    "last_tab",
+    "last_counts",
+    "last_error",
+    *PACE_COLUMNS,
+)
 DEFAULT_INTERVAL_H = 6.0  # a blank interval_hours cell
 EARLY_MAX_H = 0.5  # how early a site may run, so sites due close together share one run
 
@@ -97,3 +111,36 @@ def sheet_id_from_url(url: str) -> str | None:
         part = url.split("/d/", 1)[1]
         return part.split("/", 1)[0] or None
     return url or None
+
+
+def write_site_status(
+    client: SheetsClient, jobs_sheet_id: str, updates: Mapping[str, Mapping[str, str]]
+) -> int:
+    """Write status cells of the named sites' rows; returns cells written.
+
+    Re-reads the tab first, so rows you moved or sorted are still found by `site`.
+    Status columns the tab lacks are added at its right edge.
+    """
+    if not updates:
+        return 0
+    (grid,) = client.get(jobs_sheet_id, [a1(SCRAPERS_TAB)])
+    header = Header(grid[0] if grid else [])
+    missing = header.missing(STATUS_COLUMNS)
+    if missing:
+        tab_id = {t.title: t.sheet_id for t in client.tabs(jobs_sheet_id)}[SCRAPERS_TAB]
+        for name in missing:
+            client.insert_header_column(jobs_sheet_id, tab_id, len(header.cells), name)
+            header = Header([*header.cells, name])
+    site_col = header.find("site")
+    rows = {cell(r, site_col).strip(): i for i, r in enumerate(grid[1:], start=2)}
+    data = []
+    for site, values in updates.items():
+        row = rows.get(site)
+        if row is None:
+            continue  # the row was deleted during the run
+        for name, value in values.items():
+            col = header.find(name)
+            if col is not None and name in STATUS_COLUMNS:
+                data.append((a1(SCRAPERS_TAB, row, col), [[value]]))
+    client.update(jobs_sheet_id, data, "RAW")
+    return len(data)

@@ -94,7 +94,7 @@ def go(fake: FakeSheets, sources: dict[str, Source], now: datetime = NOW, **kw: 
 
 
 def status(fake: FakeSheets) -> dict[str, dict[str, str]]:
-    grid = fake.grid(OWN, "_status")
+    grid = fake.grid(JOBS, "Scrapers")
     header = grid[0]
     return {
         r[0]: dict(zip(header, r + [""] * (len(header) - len(r)), strict=True)) for r in grid[1:]
@@ -120,7 +120,8 @@ def test_first_run_writes_rows_then_second_run_adds_nothing() -> None:
     assert go(fake, {"a": src}, now=NOW + timedelta(hours=6)) == 0
     assert len(fake.grid(OWN, "2026-12-04")) == 3
     assert status(fake)["a"]["last_counts"] == "fetched 3 · matched 2 · new 0"
-    assert len(fake.grid(OWN, "_status")) == 2  # one row per site, overwritten
+    assert "_status" not in fake.book(OWN)  # status lives only in the Jobs sheet
+    assert len(fake.grid(JOBS, "Scrapers")) == 3  # header, _default, a: no rows added
 
 
 def test_tab_date_uses_new_york_time() -> None:
@@ -147,7 +148,7 @@ class TimeoutAfterWrite(FakeSheets):
         self, spreadsheet_id: str, tab: str, rows: Sequence[Sequence[str]], option: InputOption
     ) -> None:
         super().append(spreadsheet_id, tab, rows, option)
-        if tab != "_status" and not self.failed:
+        if not self.failed:
             self.failed = True
             raise SheetsError(503, "deadline exceeded")
 
@@ -330,19 +331,24 @@ def test_status_records_pace_and_skips_keep_it() -> None:
     assert (s["new_per_day"], s["suggested_interval_h"]) == ("2.0", "12")
 
 
-def test_old_status_tab_gets_pace_columns() -> None:
-    fake = sheets([row("a")])
-    fake.put_tab(
-        OWN, "_status", [["site", "status", "last_run_at", "last_tab", "last_counts", "last_error"]]
+def test_status_columns_added_to_scrapers_tab_and_rows_found_by_site() -> None:
+    fake = sheets([row("a"), row("b")])
+    go(fake, {"a": FakeSource("a", [job("a", 1)]), "b": FakeSource("b", [job("b", 1)])})
+    header = fake.grid(JOBS, "Scrapers")[0]
+    assert header[:7] == SCRAPERS_HEADER  # your columns stay where they are
+    assert header[-4:] == ["new_per_day", "measured_h", "window_h", "suggested_interval_h"]
+
+    grid = fake.grid(JOBS, "Scrapers")
+    grid[2], grid[3] = grid[3], grid[2]  # you sort the tab between runs
+    go(
+        fake,
+        {"a": FakeSource("a", [job("a", 1)]), "b": FakeSource("b", [])},
+        now=NOW + timedelta(hours=6),
     )
-    go(fake, {"a": FakeSource("a", [job("a", 1)])})
-    assert fake.grid(OWN, "_status")[0][-4:] == [
-        "new_per_day",
-        "measured_h",
-        "window_h",
-        "suggested_interval_h",
-    ]
-    assert status(fake)["a"]["status"] == "ok"
+    s = status(fake)
+    assert s["a"]["last_counts"] == "fetched 1 · matched 1 · new 0"
+    assert s["b"]["last_counts"] == "fetched 0 · matched 0 · new 0"
+    assert s["a"]["criteria"] == "" and s["b"]["scraper"] == "scrapers"  # settings untouched
 
 
 def test_short_feed_window_is_reported() -> None:
