@@ -14,7 +14,7 @@ doc covers what is specific to this scraper.
 ## What it does
 
 Every 6 hours, GitHub Actions runs `python -m json_api_scraper run`. For each
-enabled site in the Links `Scrapers` tab (sites listed in
+enabled site in the Jobs `Scrapers` tab (sites listed in
 [sources.md](sources.md)), it calls the site's JSON API, keeps jobs that match
 the site's criteria, skips jobs already in its sheet, and appends the new ones
 to today's date tab.
@@ -117,7 +117,7 @@ are retried next time. Failures are listed in the run log. The site is
 | Network error, 5xx, 429 | Retry 3× with exponential backoff (1 s, 2 s, 4 s + jitter); then fail that request |
 | One company's board fails | Logged in `_companies`; site continues |
 | Whole site fails (job board down, every company failed) | Site `status = error`; next site runs |
-| Links sheet unreadable | Run stops, exit 1 (no criteria) |
+| Jobs sheet unreadable | Run stops, exit 1 (no criteria) |
 | Own sheet append fails or times out | Re-read the tab's `job_id` column (a timed-out append may have gone through), retry only the missing ids. Still failing → site `status = error`; the next run rebuilds `seen` from the sheet, so the rows are written then and never twice |
 | Sheets `429` | Backoff as Google advises; a run makes ~5 + 2 × sites requests, well under 60/min |
 
@@ -134,8 +134,8 @@ tool, no personal details.
   `architecture/trigger.md`). No `schedule` trigger.
 - `concurrency: group: scrape, cancel-in-progress: false`.
 - `ubuntu-latest`, Python 3.12, `pip install -r requirements.txt`.
-- Secrets: `GOOGLE_CREDS_JSON`, `SHEET_ID`, `LINKS_SPREADSHEET_ID`. The
-  account is the shared one (merger repo, D25); the code opens Links only to
+- Secrets: `GOOGLE_CREDS_JSON`, `SHEET_ID`, `JOBS_SPREADSHEET_ID`. The
+  account is the shared one (merger repo, D25); the code opens Jobs only to
   read the `Scrapers` tab.
 - `timeout-minutes: 30` (a warning is logged past 20 minutes).
 

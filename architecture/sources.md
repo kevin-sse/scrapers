@@ -7,7 +7,7 @@ ashby; smartrecruiters later. Facts below come from live responses
 fetched on 2026-12-02. Items marked **verify** were not confirmed and must be
 checked when building that adapter.
 
-Each source is one `site` row in the Links `Scrapers` tab.
+Each source is one `site` row in the Jobs `Scrapers` tab.
 
 ## Summary
 
