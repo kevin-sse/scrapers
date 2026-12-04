@@ -129,8 +129,9 @@ tool, no personal details.
 
 `.github/workflows/scrape.yml`:
 
-- `on: schedule: cron "17 */6 * * *"` and `workflow_dispatch` (with an optional
-  `site` input for running one site).
+- `on: workflow_dispatch` (with an optional `site` input for running one
+  site), started every 6 h at :15 UTC by the Apps Script timer (merger repo,
+  `architecture/trigger.md`); plus a daily backup `schedule: cron "37 5 * * *"`.
 - `concurrency: group: scrape, cancel-in-progress: false`.
 - `ubuntu-latest`, Python 3.12, `pip install -r requirements.txt`.
 - Secrets: `GOOGLE_CREDS_JSON`, `SHEET_ID`, `LINKS_SPREADSHEET_ID`. The
