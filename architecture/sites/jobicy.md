@@ -9,8 +9,32 @@
 
 ## How it's fetched
 
-`GET https://jobicy.com/api/v2/remote-jobs?count={n}&tag=software`
-answered 200 on 2026-12-03.
+`GET https://jobicy.com/api/jobs` — the current endpoint. The
+`/api/v2/remote-jobs` URL we probed on 2026-12-03 is flagged legacy in its
+own response (`migrationNotice`).
 
-To check before building: the maximum `count`, the other filters
-(geo, industry), the fields, the terms, and a stable id.
+- Parameters: `count` (1–100), `cursor` (valid 24 h), `geo`, `industry`,
+  `level`, `type`, `employer` (comma = OR), `tag` (keyword in title and
+  description, 2–140 characters), `order`. No date parameter.
+- Coverage: only the last 7 days, with a 3-hour delay.
+- Limits: 30 requests/second per IP, but poll **at most hourly and not at
+  minute :00**.
+- Id: `id` (number) → `job_id` `jcy-{id}`.
+
+## What the API gives
+
+Per job: `id, url, jobSlug, jobTitle, companySlug, companyName,
+companyLogo, jobIndustry, jobType, jobTypeSlugs, jobLevelSlugs, jobGeo,
+jobLevel, jobExcerpt, jobDescription, pubDate, expiryDate, salaryMin,
+salaryMax, salaryCurrency, salaryPeriod`.
+
+## Flags
+
+`jobLevel` and salary are structured. No clearance or citizenship field.
+
+## References
+
+| What | Link | Checked |
+|---|---|---|
+| API docs | <https://jobicy.com/jobs-rss-feed> (`jobi.cy/apidocs` redirects there); docs updated 2026-11-26, `apiVersion` 2.4.1 | 2026-12-04 |
+| Terms (from the docs) | credit Jobicy and link to the source; caching and redistribution allowed with credit | 2026-12-04 |

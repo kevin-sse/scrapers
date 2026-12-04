@@ -29,7 +29,7 @@ src/scrapers/
   http.py            httpx client: timeouts, retries with backoff, per-host spacing
   core/              shared with the merger (copied by scripts/sync_core.sh)
     control.py       read the Scrapers tab (read-only)
-    criteria.py      criteria schema (pydantic), phrase/regex matching, flags, stack
+    criteria.py      criteria schema (pydantic), phrase/regex matching, flags, search terms
     location.py      work mode + country from location text
     job.py           Job record → sheet row
     ids.py urls.py   job_id rules; URL cleanup, job-specific test, ATS keys
@@ -66,12 +66,13 @@ read Scrapers tab ─► rows where scraper == "scrapers"
 read own sheet: list tabs, batchGet job_id column of every date tab ─► seen
         │
 for each enabled site:
-   skip if min_interval_hours not reached          (status skipped)
+   skip if not due (interval_hours column)         (status skipped; --site/--force override)
    fetch → Job records                              (company errors → run log)
    criteria filter → matched
    drop job_id in seen → new; add to seen
    append new rows to today's tab (one call; on failure re-read ids, then retry)
-   write the site's row in own _status tab
+   compare the response's fields with the adapter's lists (missing → status changed)
+   write the site's row in own _status tab (incl. pace columns)
         │
 exit 1 if any site error / bad_criteria
 ```
@@ -133,9 +134,10 @@ tool, no personal details.
 
 `.github/workflows/scrape.yml`:
 
-- `on: workflow_dispatch` (with an optional `site` input for running one
-  site), started every 6 h at :15 UTC by the Apps Script timer (merger repo,
-  `architecture/trigger.md`). No `schedule` trigger.
+- `on: workflow_dispatch` (inputs: `site` to run one site now, `force` to
+  run every site now), started by the Apps Script timer whenever one of the
+  sites is due (merger repo, `architecture/trigger.md`). No `schedule`
+  trigger.
 - `concurrency: group: scrape, cancel-in-progress: false`.
 - `ubuntu-latest`, Python 3.12, `pip install -r requirements.txt`.
 - Secrets: `GOOGLE_CREDS_JSON`, `SHEET_ID`, `JOBS_SPREADSHEET_ID`. The

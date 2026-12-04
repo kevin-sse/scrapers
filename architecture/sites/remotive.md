@@ -24,8 +24,8 @@ From the response:
 - jobs are **delayed 24 hours**;
 - call "a couple of times a day (we advise max. 4 times a day)".
 
-So this site has `min_interval_hours: 5` in its `criteria` cell. 6 would
-skip every run GitHub starts a little late.
+So this site runs weekly: `interval_hours` = **168** (set 2026-12-04).
+Never set it below 6. More than 2 requests a minute are blocked.
 
 ## What the site gives
 
@@ -48,13 +48,24 @@ Not used: `job_type` (`full_time`, `contract`, …), `tags`, `category`.
 | Key | Meaning | Default |
 |---|---|---|
 | `category` | API category (currently ignored by the free feed) | `software-development` |
-| `min_interval_hours` | Skip runs until this long after the last fetch | `0`; set to `5` in the sheet |
 
 ## Check frequency
 
 The 16 jobs span about a month, so the window is long. The terms cap us at
-about 4 calls a day: never set `min_interval_hours` below 5, whatever
+about 4 calls a day: never set `interval_hours` below 6, whatever
 `suggested_interval_h` says.
+
+## Flags
+
+No structured clearance or citizenship field; `salary` is free text.
+`job_type` (`full_time`, `contract`, …) is available but not used.
+
+## Not used yet
+
+The docs list `search` (title and description), `company_name` and `limit`
+parameters. `search` could take the `title_include` phrases, but each phrase
+is one more call against a 4-a-day budget, so only worth it if the plain
+feed proves too small.
 
 ## When it changes
 
@@ -65,3 +76,15 @@ about 4 calls a day: never set `min_interval_hours` below 5, whatever
 ## History
 
 - 2026-12-04: live; found that the free feed ignores the category.
+
+## References
+
+| What | Link | Checked |
+|---|---|---|
+| API docs | <https://github.com/remotive-io/remote-jobs-api> (remotive.com/api-documentation redirects there) | 2026-12-04 |
+| Terms (from the docs) | jobs delayed 24 h; link back and name Remotive; max ~4 calls a day; **don't pass jobs on to other job sites** (Jooble, Google Jobs, LinkedIn named) or use them to collect signups. A paid private API exists | 2026-12-04 |
+
+Our use: jobs go into your own sheet and AiRG, not to another job board.
+
+Live keys seen 2026-12-04: top level `00-warning, 0-legal-notice, job-count,
+total-job-count, jobs`.

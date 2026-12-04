@@ -32,3 +32,13 @@
 ## Check frequency
 
 Full board each call (`complete`); polled through the shared company budget.
+
+## Flags
+
+No clearance field; `compensation` is structured when the company shows it.
+
+## References
+
+| What | Link | Checked |
+|---|---|---|
+| Public job posting API | <https://developers.ashbyhq.com/docs/public-job-posting-api> (`apiVersion` "1"); no rate limits or terms on the page | 2026-12-04 |

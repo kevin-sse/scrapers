@@ -33,3 +33,16 @@
 ## Check frequency
 
 Full board each call (`complete`); polled through the shared company budget.
+
+## Flags
+
+No clearance field. `level`, `commitment` and `team` can be filtered on
+(`level` = seniority).
+
+## References
+
+| What | Link | Checked |
+|---|---|---|
+| Postings API docs | <https://github.com/lever/postings-api> | 2026-12-04 |
+| Parameters | `skip, limit, location, commitment, team, department, level, group, mode=json`; `workplaceType` and `country` are returned but can't be filtered | 2026-12-04 |
+| Terms (from the docs) | published postings "may be scraped by third parties"; no limit stated for reads | 2026-12-04 |

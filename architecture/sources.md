@@ -5,21 +5,22 @@ status, how it's fetched, what data it gives, its options, how often it's
 worth checking, its quirks, and what to edit when it changes. This page is
 the index plus the rules shared by every site.
 
-Each site is one row in the Jobs sheet's `Scrapers` tab. The row's
-`criteria` cell holds that site's filters and options. Change a cell to
-change behaviour; no deploy is needed.
+Each site is one row in the Jobs sheet's `Scrapers` tab. Its
+`interval_hours` cell sets how often it is fetched, and its `criteria` cell
+holds its filters and options. Change a cell to change behaviour; no deploy
+is needed.
 
 ## Status
 
 | Site | Status | Method | Prefix | Company list | Window | Page |
 |---|---|---|---|---|---|---|
-| `workable` | **live** 2026-12-04 | JSON search API (undocumented) | `wk` | no | none (all pages read) | [workable.md](sites/workable.md) |
-| `remoteok` | **live** 2026-12-04 | JSON API | `rok` | no | newest ~100 jobs (~4 days) | [remoteok.md](sites/remoteok.md) |
-| `remotive` | **live** 2026-12-04 | JSON API, max ~4 calls/day | `rmt` | no | ~16 jobs (~1 month) | [remotive.md](sites/remotive.md) |
+| `workable` | **live** 2026-12-04, every 3 h | JSON search API (undocumented) | `wk` | no | none (all pages read) | [workable.md](sites/workable.md) |
+| `remoteok` | **live** 2026-12-04, every 24 h | JSON API | `rok` | no | newest ~100 jobs (~4 days) | [remoteok.md](sites/remoteok.md) |
+| `remotive` | **live** 2026-12-04, every 168 h | JSON API, max ~4 calls/day | `rmt` | no | ~16 jobs (~1 month) | [remotive.md](sites/remotive.md) |
 | `himalayas` | planned, step 2 | JSON search API | `him` | no | `max_pages` of search | [himalayas.md](sites/himalayas.md) |
-| `wwr` | planned, step 2 | RSS | — | no | to check | [wwr.md](sites/wwr.md) |
-| `workingnomads` | planned, step 2 | JSON API | — | no | to check | [workingnomads.md](sites/workingnomads.md) |
-| `jobicy` | planned, step 2 | JSON API | — | no | to check | [jobicy.md](sites/jobicy.md) |
+| `wwr` | planned, step 2: **terms may forbid storing** | RSS | — | no | ~25 items | [wwr.md](sites/wwr.md) |
+| `workingnomads` | planned, step 2 | JSON API (no docs) | — | no | ~38 jobs | [workingnomads.md](sites/workingnomads.md) |
+| `jobicy` | planned, step 2 | JSON API (new endpoint `api/jobs`) | — | no | last 7 days | [jobicy.md](sites/jobicy.md) |
 | `greenhouse` | planned, step 2 | JSON API per board | `gh` | yes | none (whole board) | [greenhouse.md](sites/greenhouse.md) |
 | `lever` | planned, step 2 | JSON API per company | `lv` | yes | none (whole board) | [lever.md](sites/lever.md) |
 | `ashby` | planned, step 2 | JSON API per board | `ab` | yes | none (whole board) | [ashby.md](sites/ashby.md) |
@@ -45,15 +46,34 @@ Live numbers for each site (last run, counts, errors, pace) are in the
   first.
 - One site failing never stops the next; its error goes to `last_error`.
 
-## Options every site takes (`criteria.source`)
+## How often each site is fetched (`interval_hours`)
 
-| Key | Meaning | Default |
-|---|---|---|
-| `min_interval_hours` | Skip runs until this long after the site's last fetch | `0` |
+The `interval_hours` column of the `Scrapers` tab, per site: `3` = every 3
+hours, `24` = daily, `168` = weekly; blank = 6. The Apps Script timer reads
+it every 10 minutes and starts this workflow only when a site is due; the
+scraper fetches only the sites that are due (merger repo, `trigger.md`).
+Respect each site's own limits (Remotive: at most ~4 calls a day; Jobicy:
+at most hourly).
 
-Site-specific keys (`queries`, `max_pages`, `category`, …) are on each
-site's page. An unknown key makes the row `bad_criteria`, so a typo is
-never silently ignored.
+To fetch now: Actions tab → Scrape → **Run workflow**, with `site` set to
+one site, or `force` ticked to fetch all.
+
+## What to fetch: titles, options, flags
+
+- **Titles:** `title_include` in the criteria is both the filter and the
+  search terms. Each search site (Workable now; Himalayas, Jobicy and
+  Remotive's `search` later) asks for each phrase, so adding
+  `"platform engineer"` or `"data engineer"` there is the only edit needed.
+  A site's `source.queries` overrides the list for that site. Format:
+  merger repo, `criteria.md`.
+- **Site options** (`criteria.source`): `queries`, `max_pages`, `category`,
+  … are listed on each site's page. An unknown key makes the row
+  `bad_criteria`, so a typo is never silently ignored.
+- **Flags** (clearance, public trust, government) never change what is
+  fetched. They are set after fetching: from a site's own field when it has
+  one, otherwise from phrases in the title and description. None of the
+  sites checked on 2026-12-04 has a structured clearance or citizenship
+  field. Each page's "Flags" section says what the site offers.
 
 ## Check frequency (pacing)
 
@@ -78,15 +98,35 @@ If the window is already shorter than the time since the last fetch,
 `last_counts` says *"feed window shorter than time since last fetch: jobs
 may be missed"*. That site needs checking more often.
 
-**Using it today:** the timer starts this workflow every 6 hours, so a site
-can be slowed down but not sped up.
-- To check a site less often, set `min_interval_hours` in its `criteria`
-  cell to the suggestion, e.g. `{"source": {"min_interval_hours": 24}}`.
-- Keep a site's own limits above any suggestion: Remotive asks for at most
-  ~4 calls a day.
+**Using it:** the suggestion is advice, not automatic. Copy it into the
+site's `interval_hours` cell when it looks right, but keep the site's own
+limits (Remotive: at most ~4 calls a day). Going much longer than the
+suggestion risks missing jobs; going much shorter costs Actions minutes for
+nothing.
 
-Checking some sites hourly needs the timer to start runs more often. That
-change is planned in the merger repo's `ROADMAP.md` ("Per-site pacing").
+## Keeping site pages current
+
+Sites change their APIs and terms without telling us. Three things catch it:
+
+1. **Every run checks the response's fields.** Each adapter lists the
+   fields it reads (`used_fields`) and every field seen at the last check
+   (`known_fields`).
+   - A missing used field sets the site's status to `changed`, names the
+     field in `last_error`, and fails the workflow, so GitHub emails you.
+   - A field never seen before is noted in `last_counts` as `new site
+     fields: …`. It may be worth using.
+2. **Zero matches or a `cap hit`** in `last_counts`, or a `stale` status,
+   are signs to look at the site.
+3. **References on each page** link the site's official docs and terms,
+   with the date they were checked. Recheck them when a site changes, before
+   building or widening a site, and at least every 3 months.
+
+When something changes:
+1. Fetch one response and save it trimmed as the site's test fixture.
+2. Fix the adapter and its two field lists.
+3. Update the site page: field table, References date, and a History line.
+4. Commit. The test `test_saved_responses_match_each_sources_field_lists`
+   keeps the lists and the fixture in step.
 
 ## Adding or changing a site
 
@@ -94,11 +134,14 @@ change is planned in the merger repo's `ROADMAP.md` ("Per-site pacing").
    `tests/fixtures/<site>*.json`.
 2. Write `src/scrapers/sources/<site>.py` with a `fetch()` that:
    - returns `Job` records,
-   - calls `result.saw(<posted time>)` for every item (this feeds
-     `window_h`),
+   - calls `result.saw(item, "<posted-time field>")` for every raw item
+     (this feeds `window_h` and the field check),
    - sets `complete=True` only when it read everything.
-3. Register it in `SOURCES` in `run.py`. Add tests in `test_sources.py`.
-4. Write `sites/<site>.md` with the same sections as the live pages, and
-   add it to the status table above.
-5. Add a row to the `Scrapers` tab (`enabled` FALSE first). Run
-   `python -m scrapers run --site <site> --dry-run`, then enable it.
+3. Set `used_fields` and `known_fields`. Register it in `SOURCES` in
+   `run.py`. Add tests in `test_sources.py`.
+4. Write `sites/<site>.md` with the same sections as the live pages,
+   including References (official docs and terms, checked date). Add it
+   to the status table above.
+5. Add a row to the `Scrapers` tab with `enabled` FALSE and an
+   `interval_hours`. Run `python -m scrapers run --site <site> --dry-run`,
+   then enable it.

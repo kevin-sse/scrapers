@@ -2,8 +2,9 @@
 
 Collects jobs from free JSON job APIs (Greenhouse, Lever, Ashby, Workable,
 SmartRecruiters, RemoteOK, Remotive, Himalayas) into this scraper's Google
-Sheet, one tab per day. Runs every 6 hours on GitHub Actions, started by the Apps Script timer. What to keep is
-controlled from the Jobs sheet's `Scrapers` tab.
+Sheet, one tab per day. Runs on GitHub Actions, started by the Apps Script
+timer when a site is due. What to keep, and how often each site is fetched
+(`interval_hours`), is controlled from the Jobs sheet's `Scrapers` tab.
 
 One of several scraper services; the system docs live in the `merger` repo
 (`merger/architecture/system.md`).

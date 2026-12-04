@@ -44,7 +44,7 @@ Not used: `tags`, `logo`, `company_logo`.
 
 ## Options (`criteria.source`)
 
-Only `min_interval_hours` (default `0`).
+None. How often: `interval_hours` = **24** (set 2026-12-04).
 
 ## Check frequency
 
@@ -54,6 +54,12 @@ matters here. If `window_h` falls below the time between runs,
 may be missed"*. Measured 2026-12-04: `window_h` 89 (the newest 100 jobs
 went back 3.7 days). The 6-hour schedule is far inside that, and the window
 caps the suggestion at 24 h even when no matching jobs appear.
+
+## Flags
+
+No structured clearance or citizenship field; flags come from the
+description text. `tags` (e.g. `engineer`, `python`) are available but not
+used.
 
 ## Quirks
 
@@ -71,3 +77,14 @@ caps the suggestion at 24 h even when no matching jobs appear.
 ## History
 
 - 2026-12-04: live; text repair added.
+
+## References
+
+| What | Link | Checked |
+|---|---|---|
+| API docs | none beyond the `legal` item in the response | 2026-12-04 |
+| Terms | <https://remoteok.com/legal> (updated 2026-10-26) | 2026-12-04 |
+| Attribution | "link back (with follow, and without nofollow!) to the URL on Remote OK and mention Remote OK as a source… If you do not we'll have to suspend API access." No logo without permission | 2026-12-04 |
+| robots.txt | 1-second crawl delay; blocks AI-training bots and `?action=get_jobs`; `/api` not blocked | 2026-12-04 |
+
+A field `verified` appeared on 2026-12-04 (caught by the field check).

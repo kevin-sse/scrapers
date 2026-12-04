@@ -27,3 +27,20 @@
 | `work_mode` | `location.remote`, `location.hybrid` | |
 | country | `location.country` | lowercase ISO, e.g. `pl` |
 | description | none in the list | flags and stack from the title only |
+
+## Search instead of a company list
+
+The Posting API takes `q` (title and location), `limit` (max 100),
+`offset`, `locationType=REMOTE`, `country`, `releasedAfter` (ISO time) and
+more. Per company only, so it still needs a company list.
+
+## Flags
+
+`experienceLevel` is structured. No clearance field.
+
+## References
+
+| What | Link | Checked |
+|---|---|---|
+| Posting API docs | <https://developers.smartrecruiters.com/reference/v1listpostings> | 2026-12-04 |
+| Rate limits | not checked | — |

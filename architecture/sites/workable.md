@@ -46,13 +46,12 @@ the size gate ([company-discovery.md](../company-discovery.md)).
 
 | Key | Meaning | Default |
 |---|---|---|
-| `queries` | Search terms, one paged search each | `["software engineer", "software developer", "full stack", "backend", "frontend"]` |
+| `queries` | Search terms, one paged search each | the plain phrases of `title_include` (9 today: 63 pages, ~50 s) |
 | `max_pages` | Page cap per search (20 jobs a page). Hitting it adds `cap hit: 'query'` to `last_counts` | `20` |
-| `min_interval_hours` | Skip runs until this long after the last fetch | `0` |
 
 ## Check frequency
 
-Every page is read, so no job can fall off between runs: no window
+`interval_hours` = **3** (set 2026-12-04). Every page is read, so no job can fall off between runs: no window
 (`window_h` stays blank). The suggested interval comes only from how many
 new matching jobs appear. The first day had 13 matches out of 381. If a
 `cap hit` shows up, the fetch is no longer complete; raise `max_pages`.
@@ -76,6 +75,12 @@ gives `{results, total, nextPage}` for one company. It has the shortcode
 `nextPage` is sent back, and the exact `workplace` spelling. Its ids would
 use the prefix `wka-`.
 
+## Flags
+
+No structured clearance, citizenship or visa field; flags come from the
+description text. `employmentType` (full-time, contract, …) is available
+but not used yet.
+
 ## When it changes
 
 - A field is renamed or missing: fix `parse()`, save a fresh response as
@@ -87,3 +92,15 @@ use the prefix `wka-`.
 
 - 2026-12-03: switched from per-company calls to the all-company search.
 - 2026-12-04: live; city copies merged.
+
+## References
+
+| What | Link | Checked |
+|---|---|---|
+| Search API docs | none found: `jobs.workable.com/api/v1/jobs` is undocumented | 2026-12-04 |
+| Official per-account API (fallback) | <https://help.workable.com/hc/en-us/articles/115012771647> (`www.workable.com/api/accounts/{subdomain}?details=true`) | 2026-12-04 |
+| Terms | <https://www.workable.com/terms> (updated 2026-11-24): no scraping clause; §4.5.2 limits use to what is permitted, §4.5.3 bans interfering with the service | 2026-12-04 |
+| robots.txt | `jobs.workable.com/robots.txt` disallows `/search*?*`, not `/api`; sets `ai-train=no` | 2026-12-04 |
+
+Live keys seen 2026-12-04: top level `title, totalSize, nextPageToken, jobs,
+autoAppliedFilters`.

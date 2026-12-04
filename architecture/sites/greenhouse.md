@@ -35,3 +35,16 @@
 A full board is read every time, so there's no window (`complete`). The
 rate is per board, and boards change slowly. Discovery decides which boards
 are polled how often ([company-discovery.md](../company-discovery.md) §4.2).
+
+## Flags
+
+No clearance field. `metadata` holds each company's own custom fields
+(e.g. "Workplace Type"); some companies may put clearance there
+(unverified). Pay ranges exist only on the single-job endpoint.
+
+## References
+
+| What | Link | Checked |
+|---|---|---|
+| Job Board API docs | <https://docs.greenhouse.io/job-board.html> (developers.greenhouse.io redirects there) | 2026-12-04 |
+| Limits | "Requests may be rate limited for security and traffic reasons"; no number given. Only `content=true`; no paging or filters (`meta.total` gives the count) | 2026-12-04 |
