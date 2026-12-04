@@ -5,7 +5,7 @@ Status: draft for review, 2026-12-03 (rev 3: aimed at small, newer companies).
 **Goal (owner, 2026-12-03):** small-to-mid, newer companies that are hiring.
 Big companies are out: after one rejection they block re-applying for months.
 
-How `json-api-scraper` builds and keeps the list of companies it polls on
+How `scrapers` builds and keeps the list of companies it polls on
 Greenhouse, Lever and Ashby, aiming at **every company that hires remote US
 software engineers** on those systems.
 

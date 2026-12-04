@@ -55,7 +55,7 @@ same rules.
 ## Run loop
 
 ```
-read Scrapers tab ─► rows where scraper == "json-api-scraper"
+read Scrapers tab ─► rows where scraper == "scrapers"
         │
         ├─ resolve criteria per site (bad → status bad_criteria, skip site)
         │

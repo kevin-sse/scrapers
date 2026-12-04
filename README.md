@@ -1,4 +1,4 @@
-# json-api-scraper
+# scrapers
 
 Collects jobs from free JSON job APIs (Greenhouse, Lever, Ashby, Workable,
 SmartRecruiters, RemoteOK, Remotive, Himalayas) into this scraper's Google
