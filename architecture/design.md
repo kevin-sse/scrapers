@@ -135,7 +135,8 @@ tool, no personal details.
 - `concurrency: group: scrape, cancel-in-progress: false`.
 - `ubuntu-latest`, Python 3.12, `pip install -r requirements.txt`.
 - Secrets: `GOOGLE_CREDS_JSON`, `SHEET_ID`, `LINKS_SPREADSHEET_ID`. The
-  service account is Viewer on the Links sheet, Editor on its own sheet.
+  account is the shared one (merger repo, D25); the code opens Links only to
+  read the `Scrapers` tab.
 - `timeout-minutes: 30` (a warning is logged past 20 minutes).
 
 No Playwright in this repo, so runs are fast and cheap.
