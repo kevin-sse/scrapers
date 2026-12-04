@@ -22,6 +22,10 @@ Each source is one `site` row in the Links `Scrapers` tab.
 | `remotive` | job board | 1 | no | `rmt` | all remote | `candidate_required_location` text | yes (HTML) |
 | `himalayas` | job board | 1–few (search) | no | `him` | all remote | `locationRestrictions[]` | yes |
 
+`desc_sig` (the merger's description signature, see the merger repo's
+`scraper-contract.md`) is filled from the description wherever the list has
+one, and left blank otherwise; no extra calls are made just for it.
+
 ATS = applicant tracking system, the software a company posts its jobs with.
 ATS feeds give the company's own posting, so their apply link goes straight to
 the company's form; job boards often link to their own page first.
