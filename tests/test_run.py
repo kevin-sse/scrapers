@@ -202,8 +202,9 @@ def test_interval_skips_until_due_and_keeps_last_run_at() -> None:
 
     go(fake, {"a": src}, now=NOW + timedelta(hours=3))
     s = status(fake)["a"]
-    assert s["status"] == "skipped"
-    assert s["last_run_at"] == first_run  # a skip never moves last_run_at
+    assert s["status"] == "ok"  # a skip keeps the last real status
+    assert s["last_run_at"] == first_run  # and never moves last_run_at
+    assert s["next_run_at"] == "2026-12-04T20:00:00Z"  # last run + interval
     assert s["last_counts"] == "fetched 1 · matched 1 · new 1"
     assert src.calls == 1
 
@@ -328,7 +329,7 @@ def test_status_records_pace_and_skips_keep_it() -> None:
 
     go(fake, {"a": FakeSource("a", [])}, now=NOW + timedelta(hours=25))
     s = status(fake)["a"]
-    assert s["status"] == "skipped"
+    assert s["status"] == "ok"
     assert (s["new_per_day"], s["suggested_interval_h"]) == ("2.0", "12")
 
 

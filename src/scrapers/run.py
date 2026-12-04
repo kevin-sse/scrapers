@@ -136,7 +136,7 @@ def run(
             write_site_status(
                 client,
                 jobs_sheet_id,
-                {site: status_values(outcome, now, today_tab, row.interval_hours)},
+                {site: status_values(outcome, now, today_tab, row.interval_hours, row.values)},
             )
 
     failed = [o for o in outcomes if o.status in ("error", "bad_criteria", "changed")]
@@ -230,9 +230,17 @@ def _run_site(
 
 
 def status_values(
-    outcome: SiteOutcome, now: datetime, today_tab: str, interval_h: float
+    outcome: SiteOutcome,
+    now: datetime,
+    today_tab: str,
+    interval_h: float,
+    prev: dict[str, str] | None = None,
 ) -> dict[str, str]:
     """Status cells to write; cells left out keep their last value (e.g. last_run_at on a skip)."""
+    if outcome.status == "skipped":
+        # Not due: the last real status stays; only next_run_at follows a changed interval.
+        last = parse_iso((prev or {}).get("last_run_at", ""))
+        return {"next_run_at": iso(last + timedelta(hours=interval_h))} if last else {}
     values = {"status": outcome.status, "last_error": outcome.error}
     if outcome.status in ("ok", "error", "changed"):  # it fetched
         values["last_run_at"] = iso(now)
