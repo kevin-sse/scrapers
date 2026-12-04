@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 
 from scrapers.core.sheets import SheetsClient
 from scrapers.core.table import Header, a1, cell
@@ -10,6 +11,28 @@ from scrapers.core.table import Header, a1, cell
 SCRAPERS_TAB = "Scrapers"
 DEFAULT_ROW = "_default"
 TRUE_VALUES = {"true", "yes", "1", "on"}
+DEFAULT_INTERVAL_H = 6.0  # a blank interval_hours cell
+EARLY_MAX_H = 0.5  # how early a site may run, so sites due close together share one run
+
+
+def parse_interval(text: str) -> float:
+    """Hours from the `interval_hours` cell; blank or unreadable means the default."""
+    try:
+        value = float((text or "").strip())
+    except ValueError:
+        return DEFAULT_INTERVAL_H
+    return value if value > 0 else DEFAULT_INTERVAL_H
+
+
+def early_by(interval_h: float) -> timedelta:
+    return timedelta(hours=min(EARLY_MAX_H, interval_h / 4))
+
+
+def is_due(last_fetch: datetime | None, interval_h: float, now: datetime) -> bool:
+    """The Apps Script timer uses the same rule (merger repo, trigger/Code.gs)."""
+    if last_fetch is None:
+        return True
+    return now >= last_fetch + timedelta(hours=interval_h) - early_by(interval_h)
 
 
 @dataclass(frozen=True)
@@ -21,6 +44,10 @@ class SiteRow:
     criteria: str
     row_number: int  # 1-based sheet row
     values: dict[str, str]
+
+    @property
+    def interval_hours(self) -> float:
+        return parse_interval(self.values.get("interval_hours", ""))
 
 
 @dataclass(frozen=True)

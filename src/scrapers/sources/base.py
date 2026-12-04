@@ -6,6 +6,7 @@ gets the same rules.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any, Protocol
@@ -22,10 +23,13 @@ class FetchResult:
     oldest_posted: datetime | None = None
     # True when the fetch read everything the site has for our query, so no window applies.
     complete: bool = False
+    # Top-level field names seen in the raw items, to notice when the site changes.
+    fields_seen: set[str] = field(default_factory=set)
 
-    def saw(self, value: object) -> None:
-        """Note one raw item's posting time (before any filtering)."""
-        dt = utc_datetime(value)
+    def saw(self, item: Mapping[str, Any], posted_key: str) -> None:
+        """Note one raw item (before any filtering): its fields and posting time."""
+        self.fields_seen.update(item.keys())
+        dt = utc_datetime(item.get(posted_key))
         if dt and (self.oldest_posted is None or dt < self.oldest_posted):
             self.oldest_posted = dt
 
@@ -33,6 +37,10 @@ class FetchResult:
 class Source(Protocol):
     name: str
     option_keys: frozenset[str]
+    # Fields the adapter reads; one missing means the site changed and parsing may be wrong.
+    used_fields: frozenset[str]
+    # Every field seen when the site's page was last checked; others are reported as new.
+    known_fields: frozenset[str]
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult: ...
 
@@ -71,3 +79,12 @@ def repair_text(value: str) -> str:
         return value.encode("latin-1").decode("utf-8")
     except (UnicodeEncodeError, UnicodeDecodeError):
         return value
+
+
+def field_changes(source: Source, result: FetchResult) -> tuple[list[str], list[str]]:
+    """(used fields now missing, fields never seen before); empty when nothing was fetched."""
+    if not result.fields_seen:
+        return [], []
+    missing = sorted(source.used_fields - result.fields_seen)
+    new = sorted(result.fields_seen - source.known_fields - source.used_fields)
+    return missing, new

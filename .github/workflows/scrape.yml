@@ -5,9 +5,14 @@ on:
   workflow_dispatch:
     inputs:
       site:
-        description: "Run only this site (blank = all enabled sites)"
+        description: "Run only this site now (blank = every site that is due)"
         required: false
         default: ""
+      force:
+        description: "Run every enabled site now, due or not"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -36,6 +41,9 @@ jobs:
           JOBS_SPREADSHEET_ID: ${{ secrets.JOBS_SPREADSHEET_ID }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
           SITE: ${{ inputs.site }}
+          FORCE: ${{ inputs.force }}
           PYTHONUNBUFFERED: "1"
         run: |
-          if [ -n "$SITE" ]; then python -m scrapers run --site "$SITE"; else python -m scrapers run; fi
+          if [ -n "$SITE" ]; then python -m scrapers run --site "$SITE"
+          elif [ "$FORCE" = "true" ]; then python -m scrapers run --force
+          else python -m scrapers run; fi

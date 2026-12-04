@@ -19,7 +19,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scrapers")
     sub = parser.add_subparsers(dest="command", required=True)
     run_p = sub.add_parser("run", help="scrape enabled sites into the scraper sheet")
-    run_p.add_argument("--site", help="run only this site")
+    run_p.add_argument("--site", help="run only this site, due or not")
+    run_p.add_argument("--force", action="store_true", help="run every site, due or not")
     run_p.add_argument("--dry-run", action="store_true", help="print new rows; write nothing")
     sub.add_parser("check", help="print each site's resolved criteria")
     args = parser.parse_args(argv)
@@ -46,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
             cfg.tab_tz,
             only_site=args.site or None,
             dry_run=args.dry_run,
+            # Asking for one site by name means run it now.
+            force=args.force or bool(args.site),
         )
     finally:
         http.close()

@@ -22,6 +22,11 @@ DEFAULT_CATEGORY = "software-development"
 class Remotive:
     name = "remotive"
     option_keys = frozenset({"category"})
+    used_fields = frozenset(
+        {"id", "title", "url", "company_name", "candidate_required_location"}
+        | {"publication_date", "salary", "description"}
+    )
+    known_fields = frozenset({"category", "company_logo", "company_logo_url", "job_type", "tags"})
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         category = str(options.get("category", DEFAULT_CATEGORY))
@@ -33,7 +38,7 @@ class Remotive:
         for item in items:
             if isinstance(item, dict) and (job := parse(item)):
                 result.jobs.append(job)
-                result.saw(item.get("publication_date"))
+                result.saw(item, "publication_date")
         return result
 
 

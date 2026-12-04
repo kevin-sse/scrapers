@@ -7,7 +7,7 @@ from datetime import date
 
 import pytest
 
-from scrapers.core.criteria import CriteriaError, resolve
+from scrapers.core.criteria import CriteriaError, PhraseSet, resolve
 from scrapers.core.location import classify, country_code
 
 DEFAULT = json.dumps(
@@ -16,7 +16,6 @@ DEFAULT = json.dumps(
         "title_exclude": ["staff", "manager", "intern"],
         "max_age_days": 7,
         "flags": {"clearance": ["security clearance"]},
-        "stack": ["java", "go", "python", "c#", ".net", "node"],
     }
 )
 
@@ -36,10 +35,22 @@ def test_title_matching() -> None:
 
 
 def test_whole_words() -> None:
-    r = rules()
-    assert r.stack_for("We use JavaScript and Google Cloud") == []
-    assert r.stack_for("Java, Go and Python") == ["java", "go", "python"]
-    assert r.stack_for("C# and ASP.NET, Node.js") == ["c#", ".net", "node"]
+    words = PhraseSet(["java", "go", "python", "c#", ".net", "node"])
+    assert words.matches("We use JavaScript and Google Cloud") == []
+    assert words.matches("Java, Go and Python") == ["java", "go", "python"]
+    assert words.matches("C# and ASP.NET, Node.js") == ["c#", ".net", "node"]
+
+
+def test_search_terms_follow_title_include() -> None:
+    r = rules('{"title_include": ["data engineer", "re:^platform", " platform engineer "]}')
+    assert r.search_terms() == ["data engineer", "platform engineer"]
+
+
+def test_stack_and_min_interval_keys_are_gone() -> None:
+    with pytest.raises(CriteriaError, match='unknown key "stack"'):
+        rules('{"stack": ["python"]}')
+    with pytest.raises(CriteriaError, match="moved to the interval_hours column"):
+        rules('{"source": {"min_interval_hours": 5}}', ("queries",))
 
 
 def test_regex_entries() -> None:
@@ -79,8 +90,8 @@ def test_bad_criteria(cell: str, message: str) -> None:
 
 
 def test_source_keys_allowed_per_site() -> None:
-    r = rules('{"source": {"queries": ["x"], "min_interval_hours": 5}}', ("queries",))
-    assert r.criteria.source == {"queries": ["x"], "min_interval_hours": 5}
+    r = rules('{"source": {"queries": ["x"]}}', ("queries",))
+    assert r.criteria.source == {"queries": ["x"]}
 
 
 def test_missing_title_include() -> None:

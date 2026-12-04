@@ -23,7 +23,7 @@ OWN = "own-sheet"
 TZ = ZoneInfo("America/New_York")
 NOW = datetime(2026, 12, 4, 15, 0, tzinfo=UTC)
 DEFAULT = json.dumps({"title_include": ["software engineer"], "title_exclude": ["staff"]})
-SCRAPERS_HEADER = ["site", "scraper", "enabled", "sheet", "criteria", "status"]
+SCRAPERS_HEADER = ["site", "scraper", "enabled", "interval_hours", "sheet", "criteria", "status"]
 
 
 def job(site: str, n: int, title: str = "Software Engineer", **kw: Any) -> Job:
@@ -53,26 +53,36 @@ class FakeSource:
         self._jobs = jobs
         self.calls = 0
         self.oldest: datetime | None = None
+        self.options: dict[str, Any] = {}
+        self.used_fields: frozenset[str] = frozenset()
+        self.known_fields: frozenset[str] = frozenset()
+        self.fields: set[str] = set()
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         self.calls += 1
+        self.options = dict(options)
         if isinstance(self._jobs, Exception):
             raise self._jobs
-        return FetchResult(list(self._jobs), oldest_posted=self.oldest)
+        return FetchResult(
+            list(self._jobs), oldest_posted=self.oldest, fields_seen=set(self.fields)
+        )
 
 
 def sheets(rows: list[list[str]], default: str = DEFAULT) -> FakeSheets:
     fake = FakeSheets()
-    fake.put_tab(JOBS, "Scrapers", [SCRAPERS_HEADER, ["_default", "", "", "", default, ""], *rows])
+    fake.put_tab(
+        JOBS, "Scrapers", [SCRAPERS_HEADER, ["_default", "", "", "", "", default, ""], *rows]
+    )
     fake.book(OWN)
     return fake
 
 
-def row(site: str, enabled: str = "TRUE", criteria: str = "") -> list[str]:
+def row(site: str, enabled: str = "TRUE", criteria: str = "", every: str = "") -> list[str]:
     return [
         site,
         "scrapers",
         enabled,
+        every,
         "https://docs.google.com/spreadsheets/d/own/edit",
         criteria,
         "",
@@ -102,7 +112,7 @@ def test_first_run_writes_rows_then_second_run_adds_nothing() -> None:
     first = dict(zip(CONTRACT_HEADER, grid[1], strict=False))
     assert first["title"].startswith('=HYPERLINK("https://a.example/jobs/1"')
     assert first["posted_at"] == "2026-12-03"  # stored as text, the "'" consumed
-    assert first["stack"] == ""  # default criteria has no stack list
+    assert "stack" not in CONTRACT_HEADER
     assert len(first["desc_sig"]) == 16
     assert status(fake)["a"]["status"] == "ok"
     assert status(fake)["a"]["last_counts"] == "fetched 3 · matched 2 · new 2"
@@ -145,7 +155,7 @@ class TimeoutAfterWrite(FakeSheets):
 def test_append_timeout_after_write_is_not_duplicated() -> None:
     fake = TimeoutAfterWrite()
     fake.put_tab(
-        JOBS, "Scrapers", [SCRAPERS_HEADER, ["_default", "", "", "", DEFAULT, ""], row("a")]
+        JOBS, "Scrapers", [SCRAPERS_HEADER, ["_default", "", "", "", "", DEFAULT, ""], row("a")]
     )
     fake.book(OWN)
     assert go(fake, {"a": FakeSource("a", [job("a", 1), job("a", 2)])}) == 0
@@ -181,9 +191,8 @@ def test_bad_criteria_and_disabled() -> None:
     assert a.calls == 0 and b.calls == 0
 
 
-def test_min_interval_skips_and_keeps_last_run_at() -> None:
-    criteria = '{"source": {"min_interval_hours": 5}}'
-    fake = sheets([row("a", criteria=criteria)])
+def test_interval_skips_until_due_and_keeps_last_run_at() -> None:
+    fake = sheets([row("a", every="5")])
     src = FakeSource("a", [job("a", 1)])
     go(fake, {"a": src})
     first_run = status(fake)["a"]["last_run_at"]
@@ -196,9 +205,75 @@ def test_min_interval_skips_and_keeps_last_run_at() -> None:
     assert s["last_counts"] == "fetched 1 · matched 1 · new 1"
     assert src.calls == 1
 
-    go(fake, {"a": src}, now=NOW + timedelta(hours=5, minutes=1))
+    # Up to 30 min early counts as due, so sites due close together share one run.
+    go(fake, {"a": src}, now=NOW + timedelta(hours=4, minutes=31))
     assert status(fake)["a"]["status"] == "ok"
     assert src.calls == 2
+
+
+def test_force_runs_sites_that_are_not_due() -> None:
+    fake = sheets([row("a", every="168")])
+    src = FakeSource("a", [job("a", 1)])
+    go(fake, {"a": src})
+    go(fake, {"a": src}, now=NOW + timedelta(hours=1))
+    assert src.calls == 1
+    go(fake, {"a": src}, now=NOW + timedelta(hours=1), force=True)
+    assert src.calls == 2
+
+
+def test_blank_or_bad_interval_means_every_6_hours() -> None:
+    fake = sheets([row("a"), row("b", every="soon")])
+    a, b = FakeSource("a", [job("a", 1)]), FakeSource("b", [job("b", 1)])
+    go(fake, {"a": a, "b": b})
+    go(fake, {"a": a, "b": b}, now=NOW + timedelta(hours=5))
+    assert (a.calls, b.calls) == (1, 1)
+    go(fake, {"a": a, "b": b}, now=NOW + timedelta(hours=5, minutes=31))
+    assert (a.calls, b.calls) == (2, 2)
+
+
+def test_queries_default_to_title_include() -> None:
+    fake = sheets([row("a")], default=json.dumps({"title_include": ["data engineer", "re:x"]}))
+    src = FakeSource("a", [], option_keys=frozenset({"queries"}))
+    go(fake, {"a": src})
+    assert src.options == {"queries": ["data engineer"]}
+    fake = sheets([row("a", criteria='{"source": {"queries": ["etl"]}}')])
+    go(fake, {"a": src})
+    assert src.options == {"queries": ["etl"]}
+
+
+def test_site_flags_join_text_flags_and_can_drop() -> None:
+    default = json.dumps(
+        {
+            "title_include": ["software engineer"],
+            "flags": {"clearance": ["security clearance"], "visa": ["visa sponsorship"]},
+            "drop_flags": ["clearance"],
+        }
+    )
+    fake = sheets([row("a")], default=default)
+    jobs = [
+        job("a", 1, flags=["clearance"]),  # the site's own field says so
+        job("a", 2, description_html="<p>Visa sponsorship offered</p>"),
+    ]
+    go(fake, {"a": FakeSource("a", jobs)})
+    grid = fake.grid(OWN, "2026-12-04")
+    assert [r[0] for r in grid[1:]] == ["a-2"]
+    assert (
+        dict(zip(CONTRACT_HEADER, grid[1], strict=False))["flags"] == "visa"
+    )  # fake sheet consumes the text marker
+
+
+def test_missing_site_fields_mark_the_site_changed() -> None:
+    fake = sheets([row("a")])
+    src = FakeSource("a", [job("a", 1)])
+    src.used_fields = frozenset({"id", "title"})
+    src.known_fields = frozenset({"logo"})
+    src.fields = {"id", "logo", "salary_band"}
+    assert go(fake, {"a": src}) == 1  # fails the workflow, so GitHub emails the owner
+    s = status(fake)["a"]
+    assert s["status"] == "changed"
+    assert s["last_error"].startswith("site changed: fields missing title")
+    assert "new site fields: salary_band" in s["last_counts"]
+    assert len(fake.grid(OWN, "2026-12-04")) == 2  # rows still written
 
 
 def test_dry_run_writes_nothing(capsys: Any) -> None:
@@ -238,8 +313,7 @@ def test_existing_tab_missing_columns_get_added() -> None:
 
 
 def test_status_records_pace_and_skips_keep_it() -> None:
-    criteria = '{"source": {"min_interval_hours": 5}}'
-    fake = sheets([row("a", criteria=criteria)])
+    fake = sheets([row("a", every="5")])
     go(fake, {"a": FakeSource("a", [job("a", 1)])})
     first = status(fake)["a"]
     assert first["new_per_day"] == "" and first["suggested_interval_h"] == ""

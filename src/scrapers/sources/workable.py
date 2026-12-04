@@ -23,9 +23,17 @@ MODES = {"remote": "remote", "hybrid": "hybrid", "on_site": "onsite", "onsite": 
 class Workable:
     name = "workable"
     option_keys = frozenset({"queries", "max_pages"})
+    used_fields = frozenset(
+        {"id", "title", "url", "company", "location", "locations", "workplace", "created"}
+        | {"description", "requirementsSection", "benefitsSection"}
+    )
+    known_fields = frozenset(
+        {"department", "employmentType", "isFeatured", "language"}
+        | {"socialSharingDescription", "state", "updated"}
+    )
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
-        queries = options.get("queries", DEFAULT_QUERIES)
+        queries = options.get("queries") or DEFAULT_QUERIES
         max_pages = int(options.get("max_pages", DEFAULT_MAX_PAGES))
         if not isinstance(queries, list) or not all(isinstance(q, str) for q in queries):
             raise ValueError("source.queries must be a list of text")
@@ -44,7 +52,7 @@ class Workable:
                 for item in data.get("jobs") or []:
                     job = parse(item)
                     if job:
-                        result.saw(item.get("created"))
+                        result.saw(item, "created")
                     if job and job.job_id not in seen:
                         seen.add(job.job_id)
                         result.jobs.append(job)
@@ -59,7 +67,9 @@ class Workable:
         if len(merged) < len(result.jobs):
             notes.append(f"city copies merged {len(result.jobs) - len(merged)}")
         # Every page of every query read: nothing older can fall off between runs.
-        return FetchResult(merged, notes + result.notes, result.oldest_posted, not capped)
+        return FetchResult(
+            merged, notes + result.notes, result.oldest_posted, not capped, result.fields_seen
+        )
 
 
 def merge_city_copies(jobs: list[Job]) -> list[Job]:

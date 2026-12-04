@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from scrapers.core.cells import parse_hyperlink
-from scrapers.core.control import read_scrapers_tab
+from scrapers.core.control import is_due, read_scrapers_tab
 from scrapers.core.criteria import CriteriaError, Rules, resolve
 from scrapers.core.desc_sig import text_of
 from scrapers.core.job import Job, row_cells
@@ -18,7 +18,7 @@ from scrapers.http import Http
 from scrapers.own_sheet import PACE_COLUMNS, OwnSheet
 from scrapers.pacing import cells as pace_cells
 from scrapers.pacing import measure
-from scrapers.sources.base import Source
+from scrapers.sources.base import Source, field_changes
 from scrapers.sources.remoteok import RemoteOK
 from scrapers.sources.remotive import Remotive
 from scrapers.sources.workable import Workable
@@ -51,19 +51,19 @@ def parse_iso(value: str) -> datetime | None:
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
-def keep(job: Job, rules: Rules, today: Any) -> tuple[bool, list[str], list[str]]:
-    """(keep?, flags, stack) for one job under one site's rules."""
+def keep(job: Job, rules: Rules, today: Any) -> tuple[bool, list[str]]:
+    """(keep?, flags) for one job under one site's rules."""
     if not rules.title_ok(job.title) or not rules.company_ok(job.company):
-        return False, [], []
+        return False, []
     if not rules.age_ok(job.posted_at, today) or not rules.mode_ok(job.work_mode):
-        return False, [], []
+        return False, []
     if not rules.location_ok(job.places):
-        return False, [], []
+        return False, []
     text = f"{job.title}\n{text_of(job.description_html)}"
-    flags = rules.flags_for(text)
+    flags = list(dict.fromkeys([*job.flags, *rules.flags_for(text)]))
     if rules.dropped_by_flags(flags):
-        return False, [], []
-    return True, flags, rules.stack_for(text)
+        return False, []
+    return True, flags
 
 
 def short(error: BaseException) -> str:
@@ -79,6 +79,7 @@ def run(
     now: datetime | None = None,
     only_site: str | None = None,
     dry_run: bool = False,
+    force: bool = False,
     sources: dict[str, Source] | None = None,
 ) -> int:
     sources = sources if sources is not None else SOURCES
@@ -109,6 +110,8 @@ def run(
         else:
             outcome = _run_site(
                 source,
+                row.interval_hours,
+                force,
                 row.criteria,
                 control.default_criteria,
                 prev,
@@ -131,12 +134,14 @@ def run(
         if not dry_run:
             _write_status(own, outcome, prev, now, today_tab)
 
-    failed = [o for o in outcomes if o.status in ("error", "bad_criteria")]
+    failed = [o for o in outcomes if o.status in ("error", "bad_criteria", "changed")]
     return 1 if failed else 0
 
 
 def _run_site(
     source: Source,
+    interval_h: float,
+    force: bool,
     site_criteria: str,
     default_criteria: str,
     prev: dict[str, str],
@@ -154,10 +159,12 @@ def _run_site(
     except CriteriaError as e:
         return SiteOutcome(site, "bad_criteria", error=str(e)[:ERROR_LIMIT])
     options = dict(rules.criteria.source)
-    interval = float(options.pop("min_interval_hours", 0) or 0)
+    if "queries" in source.option_keys and "queries" not in options:
+        # The titles we want are also what we search for, so a new title needs one edit.
+        options["queries"] = rules.search_terms()
     last = parse_iso(prev.get("last_run_at", ""))
-    if interval and last and now - last < timedelta(hours=interval):
-        log.info("site=%s next fetch after %s", site, iso(last + timedelta(hours=interval)))
+    if not force and not is_due(last, interval_h, now):
+        log.info("site=%s not due (every %g h)", site, interval_h)
         return SiteOutcome(site, "skipped")
     try:
         result = source.fetch(http, options)
@@ -167,14 +174,14 @@ def _run_site(
     matched = 0
     new_rows: list[tuple[str, dict[str, str]]] = []
     for job in result.jobs:
-        ok, flags, stack = keep(job, rules, today_utc)
+        ok, flags = keep(job, rules, today_utc)
         if not ok:
             continue
         matched += 1
         if job.job_id in seen:
             continue
         seen.add(job.job_id)
-        new_rows.append((job.job_id, row_cells(job, now, flags, stack)))
+        new_rows.append((job.job_id, row_cells(job, now, flags)))
     pace = measure(
         len(new_rows),
         now,
@@ -188,6 +195,14 @@ def _run_site(
     notes = list(result.notes)
     if pace.gap:
         notes.append("feed window shorter than time since last fetch: jobs may be missed")
+    missing, new_fields = field_changes(source, result)
+    if new_fields:
+        notes.append("new site fields: " + ", ".join(new_fields))
+    changed = (
+        "site changed: fields missing " + ", ".join(missing) + " (see architecture/sites)"
+        if missing
+        else ""
+    )
     if notes:
         counts += " · " + " · ".join(notes)
     if dry_run:
@@ -200,25 +215,28 @@ def _run_site(
                 rest[0] = company[1]
             print(" | ".join([row["job_id"].lstrip("'"), title, *rest]))
         log.info("site=%s pace %s", site, pace_cells(pace))
-        return SiteOutcome(site, "ok", counts=counts)
+        return SiteOutcome(site, "changed" if changed else "ok", counts=counts, error=changed)
     try:
         own.append_rows(today_tab, new_rows)
     except Exception as e:
         return SiteOutcome(site, "error", counts=counts, error=short(e))
-    return SiteOutcome(site, "ok", counts=counts, pace=pace_cells(pace))
+    status = "changed" if changed else "ok"
+    return SiteOutcome(site, status, counts=counts, error=changed, pace=pace_cells(pace))
 
 
 def _write_status(
     own: OwnSheet, outcome: SiteOutcome, prev: dict[str, str], now: datetime, today_tab: str
 ) -> None:
-    fetched = outcome.status in ("ok", "error")
+    fetched = outcome.status in ("ok", "error", "changed")
     own.write_status(
         outcome.site,
         {
             "status": outcome.status,
             # skipped / disabled / bad_criteria didn't fetch: keep the last fetch time.
             "last_run_at": iso(now) if fetched else prev.get("last_run_at", ""),
-            "last_tab": today_tab if outcome.status == "ok" else prev.get("last_tab", ""),
+            "last_tab": (
+                today_tab if outcome.status in ("ok", "changed") else prev.get("last_tab", "")
+            ),
             "last_counts": outcome.counts if outcome.counts else prev.get("last_counts", ""),
             "last_error": outcome.error,
             # Pace is measured only on a successful fetch; otherwise the last one stays.

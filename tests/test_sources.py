@@ -133,3 +133,16 @@ def test_workable_complete_only_without_cap_hit() -> None:
     assert full.complete
     capped = Workable().fetch(StubHttp(pages[:1]), {"queries": ["a"], "max_pages": 1})
     assert not capped.complete
+
+
+def test_saved_responses_match_each_sources_field_lists() -> None:
+    from scrapers.sources.base import field_changes
+
+    cases = [
+        (Workable(), [fixture("workable_page1.json"), fixture("workable_page2.json")], {}),
+        (RemoteOK(), [fixture("remoteok.json")], {}),
+        (Remotive(), [fixture("remotive.json")], {}),
+    ]
+    for source, pages, options in cases:
+        result = source.fetch(StubHttp(pages), {"queries": ["a"], **options})
+        assert field_changes(source, result) == ([], []), source.name

@@ -100,7 +100,6 @@ class Criteria(BaseModel):
     companies_exclude: list[str] = Field(default_factory=list)
     flags: dict[str, list[str]] = Field(default_factory=dict)
     drop_flags: list[str] = Field(default_factory=list)
-    stack: list[str] = Field(default_factory=list)
     source: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -112,7 +111,6 @@ class Rules:
         self.include = PhraseSet(criteria.title_include)
         self.exclude = PhraseSet(criteria.title_exclude)
         self.flag_sets = {name: PhraseSet(p) for name, p in criteria.flags.items()}
-        self.stack_set = PhraseSet(criteria.stack)
         self.countries = {c.upper() for c in criteria.countries}
         self.excluded_companies = {norm_company(c) for c in criteria.companies_exclude}
 
@@ -150,8 +148,11 @@ class Rules:
     def flags_for(self, text: str) -> list[str]:
         return [name for name, s in self.flag_sets.items() if s.any(text)]
 
-    def stack_for(self, text: str) -> list[str]:
-        return self.stack_set.matches(text)
+    def search_terms(self) -> list[str]:
+        """`title_include` phrases a site's search box can take (regex entries left out)."""
+        return [
+            t.strip() for t in self.criteria.title_include if t.strip() and not t.startswith("re:")
+        ]
 
     def dropped_by_flags(self, flags: Iterable[str]) -> bool:
         return bool(set(flags) & set(self.criteria.drop_flags))
@@ -184,8 +185,10 @@ def resolve(default_cell: str, site_cell: str, source_keys: Iterable[str] = ()) 
         if err["type"] == "missing":
             raise CriteriaError(f'criteria: missing key "{where}"') from None
         raise CriteriaError(f"criteria: {where}: {err['msg']}") from None
-    allowed = set(source_keys) | {"min_interval_hours"}
+    allowed = set(source_keys)
     for key in criteria.source:
+        if key == "min_interval_hours":
+            raise CriteriaError('criteria: "min_interval_hours" moved to the interval_hours column')
         if key not in allowed:
             raise CriteriaError(f'criteria: unknown source key "{key}"')
     unknown_flags = set(criteria.drop_flags) - set(criteria.flags)

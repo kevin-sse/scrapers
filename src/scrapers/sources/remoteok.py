@@ -21,6 +21,13 @@ URL = "https://remoteok.com/api"
 class RemoteOK:
     name = "remoteok"
     option_keys: frozenset[str] = frozenset()
+    used_fields = frozenset(
+        {"id", "position", "url", "apply_url", "company", "location", "date", "description"}
+        | {"salary_min", "salary_max"}
+    )
+    known_fields = frozenset(
+        {"company_logo", "epoch", "logo", "original", "slug", "tags", "legal", "verified"}
+    )
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         data = http.get_json(URL)
@@ -30,7 +37,7 @@ class RemoteOK:
         for item in data:
             if isinstance(item, dict) and (job := parse(item)):
                 result.jobs.append(job)
-                result.saw(item.get("date"))
+                result.saw(item, "date")
         return result
 
 

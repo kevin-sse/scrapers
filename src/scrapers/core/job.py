@@ -24,7 +24,6 @@ CONTRACT_HEADER = [
     "posted_at",
     "salary",
     "flags",
-    "stack",
     "desc_sig",
 ]
 
@@ -44,6 +43,8 @@ class Job:
     posted_at: date | None = None
     salary: str = ""
     description_html: str = ""
+    # Flags the site states in its own fields (e.g. a clearance field); text matches add more.
+    flags: list[str] = field(default_factory=list)
 
 
 def ordered_links(links: list[str]) -> list[str]:
@@ -60,7 +61,7 @@ def ordered_links(links: list[str]) -> list[str]:
     return sorted(out, key=lambda u: 0 if ats_ref(u) else 1)
 
 
-def row_cells(job: Job, scraped_at: datetime, flags: list[str], stack: list[str]) -> dict[str, str]:
+def row_cells(job: Job, scraped_at: datetime, flags: list[str]) -> dict[str, str]:
     """Cell values for a USER_ENTERED append, keyed by contract header name."""
     job_url = clean(job.job_url) or ""
     company_url = clean(job.company_url) if job.company_url else None
@@ -78,6 +79,5 @@ def row_cells(job: Job, scraped_at: datetime, flags: list[str], stack: list[str]
         "posted_at": cells.text(job.posted_at.isoformat() if job.posted_at else ""),
         "salary": cells.text(job.salary),
         "flags": cells.text(", ".join(flags)),
-        "stack": cells.text(", ".join(stack)),
         "desc_sig": cells.text(desc_sig(job.description_html)),
     }
