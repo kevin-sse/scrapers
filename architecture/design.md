@@ -25,28 +25,32 @@ to today's date tab.
 src/scrapers/
   __main__.py        CLI: run [--site X] [--dry-run], check (print resolved criteria)
   run.py             the run loop: control → seen → sites → status
-  control.py         read Scrapers tab (read-only), resolve criteria, write own _status tab
-  criteria.py        criteria schema (pydantic), phrase/regex matching, flags, stack
-  location.py        work mode + country from structured fields or location text
-  job.py             Job record → sheet row; job_id rules; URL cleanup
-  sheet.py           own sheet: date tabs, header-by-name, batched read, safe append
-  http.py            httpx client: timeouts, retries with backoff, per-host delay
+  own_sheet.py       own sheet: date tabs, seen ids, safe append, _status tab
+  http.py            httpx client: timeouts, retries with backoff, per-host spacing
+  core/              shared with the merger (copied by scripts/sync_core.sh)
+    control.py       read the Scrapers tab (read-only)
+    criteria.py      criteria schema (pydantic), phrase/regex matching, flags, stack
+    location.py      work mode + country from location text
+    job.py           Job record → sheet row
+    ids.py urls.py   job_id rules; URL cleanup, job-specific test, ATS keys
+    cells.py         HYPERLINK and text cells for USER_ENTERED writes
+    desc_sig.py      description SimHash
+    sheets.py        Sheets API client with retries; fake_sheets.py for tests
+    table.py         header-by-name, A1 ranges
+    settings.py      env / .env settings
   sources/
-    base.py          Source protocol: fetch(ctx) -> Iterable[Job]
+    base.py          Source protocol: fetch(http, options) -> FetchResult
     workable.py  remoteok.py  remotive.py                     (roadmap step 1)
     wwr.py  workingnomads.py  jobicy.py  himalayas.py
     greenhouse.py  lever.py  ashby.py                         (step 2)
-    smartrecruiters.py                                        (later)
-  discovery/         yc.py  hn.py  check.py   (company-discovery.md)
 tests/
-  fixtures/          one saved response per source
-  test_<source>.py   fixture → Job fields
-  test_criteria.py  test_location.py  test_job_id.py
+  fixtures/          saved API responses (trimmed)
+  test_sources.py    fixture → Job fields
+  test_criteria.py  test_core_basics.py  test_run.py (fake sheet)
 ```
 
-`sheet.py`, `control.py`, `criteria.py` and `job.py` are the parts every
-scraper will need; they're written so they can be copied as-is into the next
-scraper repo (decision D10).
+`core/` is shared with the merger: `scripts/sync_core.sh` copies it into
+`merger/src/merger/core/` (decision D10). Edit it here, then sync.
 
 A source adapter only turns API responses into `Job` records. Filtering,
 repeat checks and writing are the run loop's job, so every source gets the

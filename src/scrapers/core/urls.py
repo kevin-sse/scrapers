@@ -85,13 +85,20 @@ def path_segments(normalized: str) -> list[str]:
 
 
 def is_job_specific(normalized: str, company_url_normalized: str | None = None) -> bool:
-    """True if the URL points at one job, not a company or careers page."""
+    """True if the URL points at one job, not a company or careers page.
+
+    Two path segments (acme.com/jobs/123), or one segment plus a query that
+    names the job (indeed.com/viewjob?jk=abc). A bare careers index never counts.
+    """
     if company_url_normalized and normalized == company_url_normalized:
         return False
-    if len(path_segments(normalized)) < 2:
+    parts = urlsplit(normalized)
+    segments = path_segments(normalized)
+    if parts.query and segments:
+        return True
+    if len(segments) < 2:
         return False
-    path = urlsplit(normalized).path.lower()
-    return not path.endswith(CAREERS_INDEX)
+    return not parts.path.lower().endswith(CAREERS_INDEX)
 
 
 @dataclass(frozen=True)

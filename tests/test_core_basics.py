@@ -46,6 +46,9 @@ def test_job_specific() -> None:
     assert not is_job_specific(normalize("https://acme.com/careers") or "", company)
     assert not is_job_specific(normalize("https://acme.com/about/careers") or "", company)
     assert not is_job_specific(normalize("https://acme.com/jobs") or "", company)
+    assert is_job_specific(normalize("https://www.indeed.com/viewjob?jk=abc") or "", company)
+    assert is_job_specific(normalize("https://acme.com/careers?gh_jid=42") or "", company)
+    assert not is_job_specific(normalize("https://acme.com/?utm_source=x") or "", company)
 
 
 @pytest.mark.parametrize(
