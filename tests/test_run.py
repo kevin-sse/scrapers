@@ -52,12 +52,13 @@ class FakeSource:
         self.option_keys = option_keys
         self._jobs = jobs
         self.calls = 0
+        self.oldest: datetime | None = None
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         self.calls += 1
         if isinstance(self._jobs, Exception):
             raise self._jobs
-        return FetchResult(list(self._jobs))
+        return FetchResult(list(self._jobs), oldest_posted=self.oldest)
 
 
 def sheets(rows: list[list[str]], default: str = DEFAULT) -> FakeSheets:
@@ -234,3 +235,49 @@ def test_existing_tab_missing_columns_get_added() -> None:
     assert set(CONTRACT_HEADER) <= set(grid[0])
     new = dict(zip(grid[0], grid[2], strict=False))
     assert new["job_id"] == "a-1" and new["job_site"] == "a"
+
+
+def test_status_records_pace_and_skips_keep_it() -> None:
+    criteria = '{"source": {"min_interval_hours": 5}}'
+    fake = sheets([row("a", criteria=criteria)])
+    go(fake, {"a": FakeSource("a", [job("a", 1)])})
+    first = status(fake)["a"]
+    assert first["new_per_day"] == "" and first["suggested_interval_h"] == ""
+
+    three = FakeSource("a", [job("a", n) for n in range(1, 4)])
+    go(fake, {"a": three}, now=NOW + timedelta(hours=24))
+    s = status(fake)["a"]
+    assert (s["new_per_day"], s["measured_h"]) == ("2.0", "24")  # 2 new in 24 h
+    assert s["suggested_interval_h"] == "12"
+
+    go(fake, {"a": FakeSource("a", [])}, now=NOW + timedelta(hours=25))
+    s = status(fake)["a"]
+    assert s["status"] == "skipped"
+    assert (s["new_per_day"], s["suggested_interval_h"]) == ("2.0", "12")
+
+
+def test_old_status_tab_gets_pace_columns() -> None:
+    fake = sheets([row("a")])
+    fake.put_tab(
+        OWN, "_status", [["site", "status", "last_run_at", "last_tab", "last_counts", "last_error"]]
+    )
+    go(fake, {"a": FakeSource("a", [job("a", 1)])})
+    assert fake.grid(OWN, "_status")[0][-4:] == [
+        "new_per_day",
+        "measured_h",
+        "window_h",
+        "suggested_interval_h",
+    ]
+    assert status(fake)["a"]["status"] == "ok"
+
+
+def test_short_feed_window_is_reported() -> None:
+    fake = sheets([row("a")])
+    go(fake, {"a": FakeSource("a", [job("a", 1)])})
+    src = FakeSource("a", [job("a", 2)])
+    src.oldest = NOW + timedelta(hours=10)  # feed starts after the last fetch
+    go(fake, {"a": src}, now=NOW + timedelta(hours=12))
+    s = status(fake)["a"]
+    assert "jobs may be missed" in s["last_counts"]
+    assert s["window_h"] == "2"
+    assert s["suggested_interval_h"] == ""  # only 12 h measured so far

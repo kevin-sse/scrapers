@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, date, datetime
 
 from helpers import StubHttp, fixture
 
@@ -117,3 +117,19 @@ def test_repair_text() -> None:
     assert repair_text("Engineer \u00e2\u0080\u0093 Java") == "Engineer – Java"
     assert repair_text("Zürich") == "Zürich"
     assert repair_text("plain") == "plain"
+
+
+def test_sources_report_how_far_back_the_feed_reaches() -> None:
+    rok = RemoteOK().fetch(StubHttp([fixture("remoteok.json")]), {})
+    assert rok.oldest_posted == datetime(2026, 12, 3, 10, 0, 6, tzinfo=UTC)
+    assert not rok.complete
+    rmt = Remotive().fetch(StubHttp([fixture("remotive.json")]), {})
+    assert rmt.oldest_posted == datetime(2026, 11, 4, 13, 39, 6, tzinfo=UTC)  # no zone = UTC
+
+
+def test_workable_complete_only_without_cap_hit() -> None:
+    pages = [fixture("workable_page1.json"), fixture("workable_page2.json")]
+    full = Workable().fetch(StubHttp(pages), {"queries": ["a"]})
+    assert full.complete
+    capped = Workable().fetch(StubHttp(pages[:1]), {"queries": ["a"], "max_pages": 1})
+    assert not capped.complete

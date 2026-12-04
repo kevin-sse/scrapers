@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -15,7 +15,9 @@ from scrapers.core.desc_sig import text_of
 from scrapers.core.job import Job, row_cells
 from scrapers.core.sheets import SheetsClient
 from scrapers.http import Http
-from scrapers.own_sheet import OwnSheet
+from scrapers.own_sheet import PACE_COLUMNS, OwnSheet
+from scrapers.pacing import cells as pace_cells
+from scrapers.pacing import measure
 from scrapers.sources.base import Source
 from scrapers.sources.remoteok import RemoteOK
 from scrapers.sources.remotive import Remotive
@@ -34,6 +36,7 @@ class SiteOutcome:
     status: str
     counts: str = ""
     error: str = ""
+    pace: dict[str, str] = field(default_factory=dict)
 
 
 def iso(dt: datetime) -> str:
@@ -172,9 +175,21 @@ def _run_site(
             continue
         seen.add(job.job_id)
         new_rows.append((job.job_id, row_cells(job, now, flags, stack)))
+    pace = measure(
+        len(new_rows),
+        now,
+        last if prev.get("last_run_at") else None,
+        prev.get("new_per_day", ""),
+        prev.get("measured_h", ""),
+        result.oldest_posted,
+        result.complete,
+    )
     counts = f"fetched {len(result.jobs)} · matched {matched} · new {len(new_rows)}"
-    if result.notes:
-        counts += " · " + " · ".join(result.notes)
+    notes = list(result.notes)
+    if pace.gap:
+        notes.append("feed window shorter than time since last fetch: jobs may be missed")
+    if notes:
+        counts += " · " + " · ".join(notes)
     if dry_run:
         for _, row in new_rows:
             link = parse_hyperlink(row["title"])
@@ -184,12 +199,13 @@ def _run_site(
             if company:
                 rest[0] = company[1]
             print(" | ".join([row["job_id"].lstrip("'"), title, *rest]))
+        log.info("site=%s pace %s", site, pace_cells(pace))
         return SiteOutcome(site, "ok", counts=counts)
     try:
         own.append_rows(today_tab, new_rows)
     except Exception as e:
         return SiteOutcome(site, "error", counts=counts, error=short(e))
-    return SiteOutcome(site, "ok", counts=counts)
+    return SiteOutcome(site, "ok", counts=counts, pace=pace_cells(pace))
 
 
 def _write_status(
@@ -205,5 +221,7 @@ def _write_status(
             "last_tab": today_tab if outcome.status == "ok" else prev.get("last_tab", ""),
             "last_counts": outcome.counts if outcome.counts else prev.get("last_counts", ""),
             "last_error": outcome.error,
+            # Pace is measured only on a successful fetch; otherwise the last one stays.
+            **(outcome.pace or {k: prev.get(k, "") for k in PACE_COLUMNS}),
         },
     )

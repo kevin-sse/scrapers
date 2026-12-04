@@ -1,4 +1,4 @@
-"""Remote OK's public API (sources.md, "remoteok").
+"""Remote OK's public API (architecture/sites/remoteok.md).
 
 Terms: link back to the Remote OK page and name Remote OK as the source, so
 `job_url` is always Remote OK's URL and `job_site` is `remoteok`.
@@ -26,8 +26,12 @@ class RemoteOK:
         data = http.get_json(URL)
         if not isinstance(data, list):
             raise ValueError("unexpected response: not a list")
-        jobs = [j for j in (parse(item) for item in data if isinstance(item, dict)) if j]
-        return FetchResult(jobs)
+        result = FetchResult()
+        for item in data:
+            if isinstance(item, dict) and (job := parse(item)):
+                result.jobs.append(job)
+                result.saw(item.get("date"))
+        return result
 
 
 def _salary(item: dict[str, Any]) -> str:

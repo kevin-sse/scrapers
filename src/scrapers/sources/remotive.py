@@ -1,4 +1,4 @@
-"""Remotive's public API (sources.md, "remotive").
+"""Remotive's public API (architecture/sites/remotive.md).
 
 Terms: link back and name Remotive; jobs are delayed 24 hours; at most ~4
 calls a day (hence `min_interval_hours` on this site). The free feed currently
@@ -29,8 +29,12 @@ class Remotive:
         items = data.get("jobs") if isinstance(data, dict) else None
         if not isinstance(items, list):
             raise ValueError("unexpected response: no jobs list")
-        jobs = [j for j in (parse(i) for i in items if isinstance(i, dict)) if j]
-        return FetchResult(jobs)
+        result = FetchResult()
+        for item in items:
+            if isinstance(item, dict) and (job := parse(item)):
+                result.jobs.append(job)
+                result.saw(item.get("publication_date"))
+        return result
 
 
 def parse(item: dict[str, Any]) -> Job | None:

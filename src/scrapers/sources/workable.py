@@ -1,4 +1,4 @@
-"""Workable's all-company job search (sources.md, "workable").
+"""Workable's all-company job search (architecture/sites/workable.md).
 
 Undocumented public API; results are sorted by relevance, not date, so every
 page of every query is read (up to `max_pages`).
@@ -32,6 +32,7 @@ class Workable:
         result = FetchResult()
         seen: set[str] = set()
         pages = 0
+        capped = False
         for query in queries:
             token: str | None = None
             for page in range(max_pages):
@@ -42,6 +43,8 @@ class Workable:
                 pages += 1
                 for item in data.get("jobs") or []:
                     job = parse(item)
+                    if job:
+                        result.saw(item.get("created"))
                     if job and job.job_id not in seen:
                         seen.add(job.job_id)
                         result.jobs.append(job)
@@ -50,11 +53,13 @@ class Workable:
                     break
                 if page == max_pages - 1:
                     result.notes.append(f"cap hit: {query!r}")
+                    capped = True
         merged = merge_city_copies(result.jobs)
         notes = [f"pages {pages}"]
         if len(merged) < len(result.jobs):
             notes.append(f"city copies merged {len(result.jobs) - len(merged)}")
-        return FetchResult(merged, notes + result.notes)
+        # Every page of every query read: nothing older can fall off between runs.
+        return FetchResult(merged, notes + result.notes, result.oldest_posted, not capped)
 
 
 def merge_city_copies(jobs: list[Job]) -> list[Job]:

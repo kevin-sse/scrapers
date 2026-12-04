@@ -12,7 +12,16 @@ from scrapers.core.table import DATE_TAB, Header, a1, cell
 log = logging.getLogger(__name__)
 
 STATUS_TAB = "_status"
-STATUS_HEADER = ["site", "status", "last_run_at", "last_tab", "last_counts", "last_error"]
+PACE_COLUMNS = ("new_per_day", "measured_h", "window_h", "suggested_interval_h")
+STATUS_HEADER = [
+    "site",
+    "status",
+    "last_run_at",
+    "last_tab",
+    "last_counts",
+    "last_error",
+    *PACE_COLUMNS,
+]
 
 
 class OwnSheet:
@@ -102,6 +111,13 @@ class OwnSheet:
             self.refresh_tabs()
         (grid,) = self.client.get(self.sheet_id, [a1(STATUS_TAB)])
         header = Header(grid[0] if grid else STATUS_HEADER)
+        missing = header.missing(STATUS_HEADER) if grid else []
+        if missing:
+            tabs = {t.title: t.sheet_id for t in self.client.tabs(self.sheet_id)}
+            tab_id = tabs[STATUS_TAB]
+            for name in missing:
+                self.client.insert_header_column(self.sheet_id, tab_id, len(header.cells), name)
+                header = Header([*header.cells, name])
         row = header.row_from({"site": site, **values})
         for i, existing in enumerate(grid[1:], start=2):
             if cell(existing, header.find("site")).strip() == site:
