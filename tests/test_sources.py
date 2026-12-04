@@ -1,0 +1,119 @@
+"""Source adapters against saved responses."""
+
+from __future__ import annotations
+
+from datetime import date
+
+from helpers import StubHttp, fixture
+
+from scrapers.sources.remoteok import RemoteOK
+from scrapers.sources.remotive import Remotive
+from scrapers.sources.workable import Workable
+
+
+def test_workable_fields_and_paging() -> None:
+    page1, page2 = fixture("workable_page1.json"), fixture("workable_page2.json")
+    http = StubHttp([page1, page2])
+    result = Workable().fetch(http, {"queries": ["software engineer"]})
+
+    assert len(http.requests) == 2
+    assert "pageToken" not in (http.requests[0][1] or {})
+    assert (http.requests[1][1] or {})["pageToken"] == page1["nextPageToken"]
+    assert (http.requests[0][1] or {})["workplace"] == "remote"
+    assert result.notes[0] == "pages 2"
+
+    first = page1["jobs"][0]
+    job = result.jobs[0]
+    assert job.job_id == f"wk-{first['id']}"
+    assert job.site == "workable"
+    assert job.title == first["title"]
+    assert job.job_url == first["url"]
+    assert job.apply_links == [first["url"]]
+    assert job.company == first["company"]["title"]
+    assert job.company_url == first["company"]["website"]
+    assert job.work_mode == "remote"
+    assert job.posted_at == date.fromisoformat(first["created"][:10])
+    assert any("US" in p.countries for p in job.places)
+    assert job.description_html
+
+
+def test_workable_dedups_across_queries() -> None:
+    page = fixture("workable_page2.json")
+    one = Workable().fetch(StubHttp([page]), {"queries": ["a"]})
+    two = Workable().fetch(StubHttp([page, page]), {"queries": ["a", "b"]})
+    assert [j.job_id for j in two.jobs] == [j.job_id for j in one.jobs]
+
+
+def test_workable_merges_city_copies() -> None:
+    page = fixture("workable_page2.json")
+    titles = [(j["company"]["title"], j["title"]) for j in page["jobs"]]
+    copies = titles.count(("Terabase Energy", "Software Engineering Manager"))
+    assert copies == 4  # the fixture lists one role in four cities
+    result = Workable().fetch(StubHttp([page]), {"queries": ["a"]})
+    terabase = [j for j in result.jobs if j.company == "Terabase Energy"]
+    assert len(terabase) == 1
+    ids = sorted(
+        f"wk-{j['id']}" for j in page["jobs"] if j["company"]["title"] == "Terabase Energy"
+    )
+    assert terabase[0].job_id == ids[0]  # smallest id kept, stable across runs
+    assert terabase[0].location.count(" / ") == 3
+    assert "city copies merged 3" in result.notes
+
+
+def test_workable_reports_cap_hit() -> None:
+    page1 = fixture("workable_page1.json")
+    http = StubHttp([page1])
+    result = Workable().fetch(http, {"queries": ["software engineer"], "max_pages": 1})
+    assert result.notes[0] == "pages 1"
+    assert result.notes[-1] == "cap hit: 'software engineer'"
+
+
+def test_remoteok_skips_legal_notice_and_maps_fields() -> None:
+    data = fixture("remoteok.json")
+    result = RemoteOK().fetch(StubHttp([data]), {})
+    assert len(result.jobs) == len(data) - 1  # element 0 is the legal notice
+    item = data[1]
+    job = result.jobs[0]
+    assert job.job_id == f"rok-{item['id']}"
+    assert job.title == item["position"]
+    assert job.job_url == item["url"]
+    assert job.work_mode == "remote"
+    assert job.location == item["location"]
+    salaried = [j for j in result.jobs if j.salary]
+    assert salaried and salaried[0].salary.startswith("$")
+    assert all(j.salary == "" for j in result.jobs[:2])  # 0/0 = no salary in the fixture
+
+
+def test_remoteok_salary_forms() -> None:
+    from scrapers.sources.remoteok import _salary
+
+    assert _salary({"salary_min": "0", "salary_max": "0"}) == ""
+    assert _salary({"salary_min": "100000", "salary_max": "140000"}) == "$100,000–$140,000"
+    assert _salary({"salary_min": "0", "salary_max": "90000"}) == "$90,000"
+
+
+def test_remotive_fields() -> None:
+    data = fixture("remotive.json")
+    result = Remotive().fetch(StubHttp([data]), {})
+    assert len(result.jobs) == len(data["jobs"])
+    item = data["jobs"][0]
+    job = result.jobs[0]
+    assert job.job_id == f"rmt-{item['id']}"
+    assert job.company == item["company_name"].strip()
+    assert job.posted_at == date.fromisoformat(item["publication_date"][:10])
+    assert job.location == item["candidate_required_location"]
+
+
+def test_remotive_bad_response_raises() -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="no jobs list"):
+        Remotive().fetch(StubHttp([{"oops": 1}]), {})
+
+
+def test_repair_text() -> None:
+    from scrapers.sources.base import repair_text
+
+    assert repair_text("Engineer \u00e2\u0080\u0093 Java") == "Engineer – Java"
+    assert repair_text("Zürich") == "Zürich"
+    assert repair_text("plain") == "plain"

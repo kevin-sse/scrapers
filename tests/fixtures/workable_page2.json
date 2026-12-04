@@ -1,0 +1,218 @@
+{
+ "title": "Workable",
+ "totalSize": 287,
+ "nextPageToken": null,
+ "jobs": [
+  {
+   "department": "Cloud",
+   "id": "858967cf-23d5-4cea-94e0-b18bb03e93a9",
+   "title": "Principal Software Engineer (Cloud and AI Platforms)",
+   "state": "published",
+   "description": "<p>BlueFlag is seeking a principal-level software engineer to lead the design and delivery of cloud-native applications, services, and data platform capabilities. This opportunity is remote. In this role, you will be a hands-on technical leader who can build production software end-to-end\u2014while also owning the cloud, Kubernetes, and data engineering patterns required to run secure, enterprise-grade platforms.</p><p>This is not a platform-only role. We need a leader who can matrix across initiatives that are software-engineering-centric (APIs, backend services, full stack web applications), and also lead teams in deploying and operating the underlying cloud/data tooling that those applications depend on (e.g., Databricks, Synapse, Starburst, Immuta, Collibra). You will also help shape how we enable AI-powered applications, including agent-based workflows, on top of governed data and reliable infrastructure.</p><p></p><p><strong>What You'll Do</strong></p><p><strong>Software Engineering Leadership</strong></p><ul><li> Architect, build, and maintain production-grade software (services, APIs, and web applications) with strong engineering discipline: code quality, testing, observability, and operational readiness. </li><li> Lead design reviews, establish engineering standards, and mentor engineers across multiple projects\u2014especially software-heavy initiatives. </li><li> Build integration layers and service patterns that connect applications to data platforms, identity systems, and",
+   "socialSharingDescription": "BlueFlag is seeking a principal-level software engineer to lead the design and delivery of cloud-native applications, services, and data platform capabilities. This opportunity is remote. In this role, you will be a hands-on technical leader who can bu...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<ul> <li>Competitive salary</li> <li>Generous annual leave and paid holidays</li> <li>Comprehensive group health and dental plans</li> <li>401(k) with company match</li> <li>Life insurance and AD&amp;D coverage</li> <li>Ongoing training and professional development opportunities</li> </ul>",
+   "requirementsSection": "<p><strong>Software Engineering</strong></p><ul><li> Principal-level experience building and leading delivery of production software (backend services and/or full stack applications) with strong design and implementation depth. </li><li> Demonstrated ability to lead engineering across multiple efforts (mentorship, design leadership, code reviews, technical standards). </li><li> Strong proficiency in at least one backend language commonly used for enterprise software (e.g., C#/.NET, Java, Python, Go, or similar) and comfort working across the stack as needed. </li><li> Strong understanding of API design, distributed systems fundamentals, performance, and operational reliability. </li></ul><p><strong>Cloud / Kubernetes / DevOps</strong></p><ul><li> Strong Kubernetes experience operating production workloads (not just deploying to someone else\u2019s cluster). </li><li> Hands-on experience engineering and operating solutions on Azure or AWS (networking, identity, security, and operations). </li><li> Experience with CI/CD, automation, and infrastructure-as-code (e.g., Terraform). </li><li> Experience with observability (monitoring, logging, tracing), incident response, and root-cause remediation. </li></ul><p><strong>AI</strong></p><ul><li>Demonstrated interest in AI agents, AI infrastructure, or AI-enabled applications (professional work, personal projects, research, or equivalent).</li></ul><p><strong>Other</strong></p><ul><li> <strong>US Citizen:</strong> Must be a citizen of the U",
+   "url": "https://jobs.workable.com/view/hupiBtLWP8enuaLgEMrtEa/remote-principal-software-engineer-(cloud-and-ai-platforms)-in-salt-lake-city-at-blueflag-llp",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Salt Lake City, Utah, United States"
+   ],
+   "location": {
+    "city": "Salt Lake City",
+    "subregion": "Utah",
+    "countryName": "United States"
+   },
+   "created": "2026-11-28T12:45:28.713Z",
+   "updated": "2026-11-28T12:45:28.713Z",
+   "company": {
+    "id": "dc33292f-9bac-431f-a03c-25816871e1a2",
+    "title": "BlueFlag LLP",
+    "website": "http://blueflag.co",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/545726/logo",
+    "url": "https://jobs.workable.com/company/tc6fvUpySwW49Xv4ZVbpcG/jobs-at-blueflag-llp",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/545726/social",
+    "socialSharingDescription": "We provide leading technology services and want to be part of your success story."
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "epay US",
+   "id": "a2dd058f-dcb4-49ca-a1e7-ba8b012d5ed0",
+   "title": "C++ Software Developer",
+   "state": "published",
+   "description": "<p></p><p>Since 1996, epay, a business segment of Euronet Worldwide, has connected leading local and global brands with consumers wherever they shop\u2014from retail stores to online platforms, mobile devices, digital wallets and ATMs. Our technology supports payment experiences across mobile, gaming, entertainment and other rapidly evolving digital categories.</p><p>We\u2019re looking for an experienced <strong>C++ Software Developer</strong> to join our Las Vegas team and work closely with a strategic fintech partner. You\u2019ll develop new capabilities, solve challenging technical problems and strengthen software where performance and reliability matter.</p><p>Bring your ideas and technical expertise to a collaborative team\u2014and see your work contribute to the evolving world of payments and financial technology.</p><p>This position Remote.</p><p><strong>Ready to put your C++ expertise to work in fintech? We\u2019d love to hear from you.</strong></p><p></p><p><strong>What You'll Do:</strong></p><ul><li>Design and write efficient, maintainable, high-quality C++ code.</li><li>Collaborate with the team to develop new software solutions and enhance existing capabilities.</li><li>Translate design specifications into software modules and classes.</li><li>Review code and provide constructive feedback to improve quality.</li><li>Work across teams to troubleshoot issues, identify root causes and implement solutions.</li><li>Help shape software engineering practices and development standards.</li><li>Ex",
+   "socialSharingDescription": "Since 1996, epay, a business segment of Euronet Worldwide, has connected leading local and global brands with consumers wherever they shop\u2014from retail stores to online platforms, mobile devices, digital wallets and ATMs. Our technology supports payment...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<ul><li>401(k) Plan</li><li>Health/Dental/Vision Insurance</li><li>Employee Stock Purchase Plan</li><li>Company-paid Life Insurance</li><li>Company-paid disability insurance</li><li>Tuition Reimbursement</li><li>Paid Time Off</li><li>Paid Volunteer Days</li><li>Paid Holidays</li><li>Casual Office Attire</li><li>Plus many more employee perks &amp; incentives!</li></ul><p>We are an Equal Opportunity Employer, and all qualified applicants will receive consideration for employment without regard to race, color, religion, gender, sexual orientation, gender identity, or national origin, age, disability status, genetic information, protected veteran status, or any other characteristic protected by law.</p>",
+   "requirementsSection": "<ul><li>Bachelor\u2019s degree in Computer Science or a related field.</li><li>At least five years of C++ development experience and strong command of the language.</li><li>Experience with Git, Visual Studio and Jira.</li><li>Experience developing software in an Agile environment.</li><li>Knowledge of database technologies, including SQL and Oracle.</li><li>Strong analytical skills and a practical approach to problem-solving.</li><li>Clear communication and a collaborative working style.</li></ul><p></p>",
+   "url": "https://jobs.workable.com/view/m7rBFqb2fGuYWTmDCst9ZN/remote-c%2B%2B-software-developer-in-las-vegas-at-euronet-worldwide%2C-inc.",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Las Vegas, Nevada, United States"
+   ],
+   "location": {
+    "city": "Las Vegas",
+    "subregion": "Nevada",
+    "countryName": "United States"
+   },
+   "created": "2026-08-20T16:51:04.800Z",
+   "updated": "2026-08-20T16:51:04.800Z",
+   "company": {
+    "id": "8394571e-be53-4d9c-9d06-b87590d1be5b",
+    "title": "Euronet Worldwide, Inc.",
+    "website": "http://euronetworldwide.com",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/539399/logo",
+    "url": "https://jobs.workable.com/company/hfofdcVHSfcB4SzpxcKaxa/jobs-at-euronet-worldwide%2C-inc.",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/539399/social",
+    "socialSharingDescription": "Euronet has built a unique network of networks that drives transactions in the quickly evolving global payments landscape through diverse cash-based and digitally driven services for consumers and businesses. These capabilities combined with the worldw..."
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "SDIA",
+   "id": "673835d6-3342-461a-898e-f02f3300a2b9",
+   "title": "Software Engineering Manager",
+   "state": "published",
+   "description": "<p><strong>Description</strong></p><p>At Terabase Energy, we believe that digitalization and automation will drive the next wave of innovation and cost reduction in large scale solar. To fully unlock the potential of this opportunity, Terabase is developing an interconnected software and construction automation platform. We work alongside project developers, owners, and engineering &amp; construction firms to support the design, optimization, and construction of huge solar projects around the world. Our team is a blend of solar-industry veterans and newbies, thought-leaders, dreamers, software, electrical and mechanical engineers, coders, product managers, project managers, and sales and marketing professionals. We are based in Northern California, with several other offices in the United States and around the world.\u00a0</p><p><strong>Position Overview\u00a0</strong></p><p>The Software Engineering Manager is a senior-level, \u201cplayer-coach\u201d engineering role that combines direct technical contribution with team leadership responsibilities within the Terafab product area. This role is responsible for guiding the day-to-day execution, coordination, and technical direction of a team of software engineers while remaining a strong individual contributor. The manager serves as the primary interface between the Terafab software engineering team and adjacent hardware-focused teams including Autonomy, IoT, and Controls, defining and maintaining clear cross-team technical interfaces. This role re",
+   "socialSharingDescription": "DescriptionAt Terabase Energy, we believe that digitalization and automation will drive the next wave of innovation and cost reduction in large scale solar. To fully unlock the potential of this opportunity, Terabase is developing an interconnected sof...",
+   "employmentType": "",
+   "benefitsSection": "<p><strong>Compensation And Benefits</strong></p><p>Our salary ranges are determined by role, level, and location. This role offers a base salary of $145,000\u2013 $180,000. Within each posted range, individual pay is determined, dependent on work location and additional factors, including job-related skills, experience, and relevant education or training. Terabase offers competitive compensation along with a comprehensive benefits package, including:</p><p>\u2022 Generous time off and holiday policy</p><p>\u2022 Hybrid flexibility</p><p>\u2022 Flexible time off</p><p>\u2022 Comprehensive benefits package</p><p>\u2022 Career progression</p><p>\u2022 401k match</p><p>\u2022 Stock options</p><p>\u2022 Home office set up allowance</p><p>\u2022 And much more!</p><p>Terabase is an equal opportunity employer. We recruit, hire, employ, train, promote, and compensate individuals based on job-related qualifications and abilities. We strongly encourage people of all backgrounds to apply.</p><p>We do not discriminate for any reason including race, color, sex, gender, age, religion or religious creed, national origin, ancestry, citizenship, marital status, sexual orientation, gender identity, gender expression, genetic information, physical or mental disability, military/ veteran status, or any other characteristic protected by law.</p><p>We offer a welcoming and inclusive environment in service to one another, our products, the diverse consumers we represent, and the communities we call home.</p><p>Principals only. This role is not ope",
+   "requirementsSection": "<p>Required\u00a0</p><ul><li>10+ years of professional software engineering experience</li><li>1+ years of experience managing or leading a small engineering team, including people management, performance feedback, and career development</li><li>Passion for developing other engineers through mentorship, goal-setting, and clear, direct communication</li></ul><ul><li>Recent experience shipping production code that you have written\u00a0</li></ul><ul><li>Expert proficiency in Python and building scalable backend services with modern frameworks (e.g., Django)</li></ul><ul><li>Strong architectural thinking with proven ability to design systems that scale across multiple dimensions (performance, team size, feature complexity)\u00a0</li></ul><ul><li>Strong experience with modern frontend frameworks (e.g., Angular, React), including complex state management and performance optimization\u00a0</li></ul><ul><li>Experience with relational databases (PostgreSQL, MySQL) and query optimization\u00a0</li></ul><ul><li>Productive, non-dependent use of AI-assisted coding tools (e.g., Claude Code, Cursor), with demonstrated ability to set appropriate guardrails for junior engineers; balances velocity gains against code quality, long-term maintainability, and ensuring the team develops durable technical skills\u00a0</li></ul><ul><li>Proven experience designing and implementing complex data models with intricate relationships and constraints\u00a0</li></ul><ul><li>Demonstrated experience defining and maintaining technical interface",
+   "url": "https://jobs.workable.com/view/dKgw8NKKPLcywb6J77DNpB/remote-software-engineering-manager-in-phoenix-at-terabase-energy",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Phoenix, Arizona, United States"
+   ],
+   "location": {
+    "city": "Phoenix",
+    "subregion": "Arizona",
+    "countryName": "United States"
+   },
+   "created": "2026-11-25T22:07:45.277Z",
+   "updated": "2026-11-25T22:07:45.277Z",
+   "company": {
+    "id": "8fc922eb-1f44-43bf-9d12-7f5e3396fbcc",
+    "title": "Terabase Energy",
+    "website": "https://www.terabase.energy/",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/700029/logo",
+    "url": "https://jobs.workable.com/company/iKNJdxjrahJDzxtCibKDoC/jobs-at-terabase-energy",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/700029/social",
+    "socialSharingDescription": ""
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "SDIA",
+   "id": "aa013033-c096-4739-a3e1-4121269c4b47",
+   "title": "Software Engineering Manager",
+   "state": "published",
+   "description": "<p><strong>Description</strong></p><p>At Terabase Energy, we believe that digitalization and automation will drive the next wave of innovation and cost reduction in large scale solar. To fully unlock the potential of this opportunity, Terabase is developing an interconnected software and construction automation platform. We work alongside project developers, owners, and engineering &amp; construction firms to support the design, optimization, and construction of huge solar projects around the world. Our team is a blend of solar-industry veterans and newbies, thought-leaders, dreamers, software, electrical and mechanical engineers, coders, product managers, project managers, and sales and marketing professionals. We are based in Northern California, with several other offices in the United States and around the world.\u00a0</p><p><strong>Position Overview\u00a0</strong></p><p>The Software Engineering Manager is a senior-level, \u201cplayer-coach\u201d engineering role that combines direct technical contribution with team leadership responsibilities within the Terafab product area. This role is responsible for guiding the day-to-day execution, coordination, and technical direction of a team of software engineers while remaining a strong individual contributor. The manager serves as the primary interface between the Terafab software engineering team and adjacent hardware-focused teams including Autonomy, IoT, and Controls, defining and maintaining clear cross-team technical interfaces. This role re",
+   "socialSharingDescription": "DescriptionAt Terabase Energy, we believe that digitalization and automation will drive the next wave of innovation and cost reduction in large scale solar. To fully unlock the potential of this opportunity, Terabase is developing an interconnected sof...",
+   "employmentType": "",
+   "benefitsSection": "<p><strong>Compensation And Benefits</strong></p><p>Our salary ranges are determined by role, level, and location. This role offers a base salary of $145,000\u2013 $180,000. Within each posted range, individual pay is determined, dependent on work location and additional factors, including job-related skills, experience, and relevant education or training. Terabase offers competitive compensation along with a comprehensive benefits package, including:</p><p>\u2022 Generous time off and holiday policy</p><p>\u2022 Hybrid flexibility</p><p>\u2022 Flexible time off</p><p>\u2022 Comprehensive benefits package</p><p>\u2022 Career progression</p><p>\u2022 401k match</p><p>\u2022 Stock options</p><p>\u2022 Home office set up allowance</p><p>\u2022 And much more!</p><p>Terabase is an equal opportunity employer. We recruit, hire, employ, train, promote, and compensate individuals based on job-related qualifications and abilities. We strongly encourage people of all backgrounds to apply.</p><p>We do not discriminate for any reason including race, color, sex, gender, age, religion or religious creed, national origin, ancestry, citizenship, marital status, sexual orientation, gender identity, gender expression, genetic information, physical or mental disability, military/ veteran status, or any other characteristic protected by law.</p><p>We offer a welcoming and inclusive environment in service to one another, our products, the diverse consumers we represent, and the communities we call home.</p><p>Principals only. This role is not ope",
+   "requirementsSection": "<p>Required\u00a0</p><ul><li>10+ years of professional software engineering experience</li><li>1+ years of experience managing or leading a small engineering team, including people management, performance feedback, and career development</li><li>Passion for developing other engineers through mentorship, goal-setting, and clear, direct communication</li></ul><ul><li>Recent experience shipping production code that you have written\u00a0</li></ul><ul><li>Expert proficiency in Python and building scalable backend services with modern frameworks (e.g., Django)</li></ul><ul><li>Strong architectural thinking with proven ability to design systems that scale across multiple dimensions (performance, team size, feature complexity)\u00a0</li></ul><ul><li>Strong experience with modern frontend frameworks (e.g., Angular, React), including complex state management and performance optimization\u00a0</li></ul><ul><li>Experience with relational databases (PostgreSQL, MySQL) and query optimization\u00a0</li></ul><ul><li>Productive, non-dependent use of AI-assisted coding tools (e.g., Claude Code, Cursor), with demonstrated ability to set appropriate guardrails for junior engineers; balances velocity gains against code quality, long-term maintainability, and ensuring the team develops durable technical skills\u00a0</li></ul><ul><li>Proven experience designing and implementing complex data models with intricate relationships and constraints\u00a0</li></ul><ul><li>Demonstrated experience defining and maintaining technical interface",
+   "url": "https://jobs.workable.com/view/mZA7iu81gGPDqKaNp28JF2/remote-software-engineering-manager-in-berkeley-at-terabase-energy",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Berkeley, California, United States"
+   ],
+   "location": {
+    "city": "Berkeley",
+    "subregion": "California",
+    "countryName": "United States"
+   },
+   "created": "2026-11-25T22:07:44.480Z",
+   "updated": "2026-11-25T22:07:44.480Z",
+   "company": {
+    "id": "8fc922eb-1f44-43bf-9d12-7f5e3396fbcc",
+    "title": "Terabase Energy",
+    "website": "https://www.terabase.energy/",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/700029/logo",
+    "url": "https://jobs.workable.com/company/iKNJdxjrahJDzxtCibKDoC/jobs-at-terabase-energy",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/700029/social",
+    "socialSharingDescription": ""
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "SDIA",
+   "id": "063163df-f2ac-4da9-bd78-67207904b53d",
+   "title": "Software Engineering Manager",
+   "state": "published",
+   "description": "<p><strong>Description</strong></p><p>At Terabase Energy, we believe that digitalization and automation will drive the next wave of innovation and cost reduction in large scale solar. To fully unlock the potential of this opportunity, Terabase is developing an interconnected software and construction automation platform. We work alongside project developers, owners, and engineering &amp; construction firms to support the design, optimization, and construction of huge solar projects around the world. Our team is a blend of solar-industry veterans and newbies, thought-leaders, dreamers, software, electrical and mechanical engineers, coders, product managers, project managers, and sales and marketing professionals. We are based in Northern California, with several other offices in the United States and around the world.\u00a0</p><p><strong>Position Overview\u00a0</strong></p><p>The Software Engineering Manager is a senior-level, \u201cplayer-coach\u201d engineering role that combines direct technical contribution with team leadership responsibilities within the Terafab product area. This role is responsible for guiding the day-to-day execution, coordination, and technical direction of a team of software engineers while remaining a strong individual contributor. The manager serves as the primary interface between the Terafab software engineering team and adjacent hardware-focused teams including Autonomy, IoT, and Controls, defining and maintaining clear cross-team technical interfaces. This role re",
+   "socialSharingDescription": "DescriptionAt Terabase Energy, we believe that digitalization and automation will drive the next wave of innovation and cost reduction in large scale solar. To fully unlock the potential of this opportunity, Terabase is developing an interconnected sof...",
+   "employmentType": "",
+   "benefitsSection": "<p><strong>Compensation And Benefits</strong></p><p>Our salary ranges are determined by role, level, and location. This role offers a base salary of $145,000\u2013 $180,000. Within each posted range, individual pay is determined, dependent on work location and additional factors, including job-related skills, experience, and relevant education or training. Terabase offers competitive compensation along with a comprehensive benefits package, including:</p><p>\u2022 Generous time off and holiday policy</p><p>\u2022 Hybrid flexibility</p><p>\u2022 Flexible time off</p><p>\u2022 Comprehensive benefits package</p><p>\u2022 Career progression</p><p>\u2022 401k match</p><p>\u2022 Stock options</p><p>\u2022 Home office set up allowance</p><p>\u2022 And much more!</p><p>Terabase is an equal opportunity employer. We recruit, hire, employ, train, promote, and compensate individuals based on job-related qualifications and abilities. We strongly encourage people of all backgrounds to apply.</p><p>We do not discriminate for any reason including race, color, sex, gender, age, religion or religious creed, national origin, ancestry, citizenship, marital status, sexual orientation, gender identity, gender expression, genetic information, physical or mental disability, military/ veteran status, or any other characteristic protected by law.</p><p>We offer a welcoming and inclusive environment in service to one another, our products, the diverse consumers we represent, and the communities we call home.</p><p>Principals only. This role is not ope",
+   "requirementsSection": "<p>Required\u00a0</p><ul><li>10+ years of professional software engineering experience</li><li>1+ years of experience managing or leading a small engineering team, including people management, performance feedback, and career development</li><li>Passion for developing other engineers through mentorship, goal-setting, and clear, direct communication</li></ul><ul><li>Recent experience shipping production code that you have written\u00a0</li></ul><ul><li>Expert proficiency in Python and building scalable backend services with modern frameworks (e.g., Django)</li></ul><ul><li>Strong architectural thinking with proven ability to design systems that scale across multiple dimensions (performance, team size, feature complexity)\u00a0</li></ul><ul><li>Strong experience with modern frontend frameworks (e.g., Angular, React), including complex state management and performance optimization\u00a0</li></ul><ul><li>Experience with relational databases (PostgreSQL, MySQL) and query optimization\u00a0</li></ul><ul><li>Productive, non-dependent use of AI-assisted coding tools (e.g., Claude Code, Cursor), with demonstrated ability to set appropriate guardrails for junior engineers; balances velocity gains against code quality, long-term maintainability, and ensuring the team develops durable technical skills\u00a0</li></ul><ul><li>Proven experience designing and implementing complex data models with intricate relationships and constraints\u00a0</li></ul><ul><li>Demonstrated experience defining and maintaining technical interface",
+   "url": "https://jobs.workable.com/view/1LmxTtXjUH66Tg3TyD3rkc/remote-software-engineering-manager-in-sacramento-at-terabase-energy",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Sacramento, California, United States"
+   ],
+   "location": {
+    "city": "Sacramento",
+    "subregion": "California",
+    "countryName": "United States"
+   },
+   "created": "2026-11-25T22:07:44.003Z",
+   "updated": "2026-11-25T22:07:44.003Z",
+   "company": {
+    "id": "8fc922eb-1f44-43bf-9d12-7f5e3396fbcc",
+    "title": "Terabase Energy",
+    "website": "https://www.terabase.energy/",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/700029/logo",
+    "url": "https://jobs.workable.com/company/iKNJdxjrahJDzxtCibKDoC/jobs-at-terabase-energy",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/700029/social",
+    "socialSharingDescription": ""
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "SDIA",
+   "id": "2c8a1da8-a633-41fc-a7a9-0ace431a5496",
+   "title": "Software Engineering Manager",
+   "state": "published",
+   "description": "<p><strong>Description</strong></p><p>At Terabase Energy, we believe that digitalization and automation will drive the next wave of innovation and cost reduction in large scale solar. To fully unlock the potential of this opportunity, Terabase is developing an interconnected software and construction automation platform. We work alongside project developers, owners, and engineering &amp; construction firms to support the design, optimization, and construction of huge solar projects around the world. Our team is a blend of solar-industry veterans and newbies, thought-leaders, dreamers, software, electrical and mechanical engineers, coders, product managers, project managers, and sales and marketing professionals. We are based in Northern California, with several other offices in the United States and around the world.\u00a0</p><p><strong>Position Overview\u00a0</strong></p><p>The Software Engineering Manager is a senior-level, \u201cplayer-coach\u201d engineering role that combines direct technical contribution with team leadership responsibilities within the Terafab product area. This role is responsible for guiding the day-to-day execution, coordination, and technical direction of a team of software engineers while remaining a strong individual contributor. The manager serves as the primary interface between the Terafab software engineering team and adjacent hardware-focused teams including Autonomy, IoT, and Controls, defining and maintaining clear cross-team technical interfaces. This role re",
+   "socialSharingDescription": "DescriptionAt Terabase Energy, we believe that digitalization and automation will drive the next wave of innovation and cost reduction in large scale solar. To fully unlock the potential of this opportunity, Terabase is developing an interconnected sof...",
+   "employmentType": "",
+   "benefitsSection": "<p><strong>Compensation And Benefits</strong></p><p>Our salary ranges are determined by role, level, and location. This role offers a base salary of $145,000\u2013 $180,000. Within each posted range, individual pay is determined, dependent on work location and additional factors, including job-related skills, experience, and relevant education or training. Terabase offers competitive compensation along with a comprehensive benefits package, including:</p><p>\u2022 Generous time off and holiday policy</p><p>\u2022 Hybrid flexibility</p><p>\u2022 Flexible time off</p><p>\u2022 Comprehensive benefits package</p><p>\u2022 Career progression</p><p>\u2022 401k match</p><p>\u2022 Stock options</p><p>\u2022 Home office set up allowance</p><p>\u2022 And much more!</p><p>Terabase is an equal opportunity employer. We recruit, hire, employ, train, promote, and compensate individuals based on job-related qualifications and abilities. We strongly encourage people of all backgrounds to apply.</p><p>We do not discriminate for any reason including race, color, sex, gender, age, religion or religious creed, national origin, ancestry, citizenship, marital status, sexual orientation, gender identity, gender expression, genetic information, physical or mental disability, military/ veteran status, or any other characteristic protected by law.</p><p>We offer a welcoming and inclusive environment in service to one another, our products, the diverse consumers we represent, and the communities we call home.</p><p>Principals only. This role is not ope",
+   "requirementsSection": "<p>Required\u00a0</p><ul><li>10+ years of professional software engineering experience</li><li>1+ years of experience managing or leading a small engineering team, including people management, performance feedback, and career development</li><li>Passion for developing other engineers through mentorship, goal-setting, and clear, direct communication</li></ul><ul><li>Recent experience shipping production code that you have written\u00a0</li></ul><ul><li>Expert proficiency in Python and building scalable backend services with modern frameworks (e.g., Django)</li></ul><ul><li>Strong architectural thinking with proven ability to design systems that scale across multiple dimensions (performance, team size, feature complexity)\u00a0</li></ul><ul><li>Strong experience with modern frontend frameworks (e.g., Angular, React), including complex state management and performance optimization\u00a0</li></ul><ul><li>Experience with relational databases (PostgreSQL, MySQL) and query optimization\u00a0</li></ul><ul><li>Productive, non-dependent use of AI-assisted coding tools (e.g., Claude Code, Cursor), with demonstrated ability to set appropriate guardrails for junior engineers; balances velocity gains against code quality, long-term maintainability, and ensuring the team develops durable technical skills\u00a0</li></ul><ul><li>Proven experience designing and implementing complex data models with intricate relationships and constraints\u00a0</li></ul><ul><li>Demonstrated experience defining and maintaining technical interface",
+   "url": "https://jobs.workable.com/view/6uZLbNRZtvx5cFP3qaf7iC/remote-software-engineering-manager-in-denver-at-terabase-energy",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Denver, Colorado, United States"
+   ],
+   "location": {
+    "city": "Denver",
+    "subregion": "Colorado",
+    "countryName": "United States"
+   },
+   "created": "2026-11-25T22:07:45.654Z",
+   "updated": "2026-11-25T22:07:45.654Z",
+   "company": {
+    "id": "8fc922eb-1f44-43bf-9d12-7f5e3396fbcc",
+    "title": "Terabase Energy",
+    "website": "https://www.terabase.energy/",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/700029/logo",
+    "url": "https://jobs.workable.com/company/iKNJdxjrahJDzxtCibKDoC/jobs-at-terabase-energy",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/700029/social",
+    "socialSharingDescription": ""
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  }
+ ],
+ "autoAppliedFilters": {}
+}

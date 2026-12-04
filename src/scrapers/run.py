@@ -1,0 +1,209 @@
+"""The run loop (scraper-contract.md, "Run, step by step")."""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from scrapers.core.cells import parse_hyperlink
+from scrapers.core.control import read_scrapers_tab
+from scrapers.core.criteria import CriteriaError, Rules, resolve
+from scrapers.core.desc_sig import text_of
+from scrapers.core.job import Job, row_cells
+from scrapers.core.sheets import SheetsClient
+from scrapers.http import Http
+from scrapers.own_sheet import OwnSheet
+from scrapers.sources.base import Source
+from scrapers.sources.remoteok import RemoteOK
+from scrapers.sources.remotive import Remotive
+from scrapers.sources.workable import Workable
+
+log = logging.getLogger(__name__)
+
+SCRAPER = "scrapers"
+SOURCES: dict[str, Source] = {s.name: s for s in (Workable(), RemoteOK(), Remotive())}
+ERROR_LIMIT = 300
+
+
+@dataclass
+class SiteOutcome:
+    site: str
+    status: str
+    counts: str = ""
+    error: str = ""
+
+
+def iso(dt: datetime) -> str:
+    return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_iso(value: str) -> datetime | None:
+    try:
+        dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+
+
+def keep(job: Job, rules: Rules, today: Any) -> tuple[bool, list[str], list[str]]:
+    """(keep?, flags, stack) for one job under one site's rules."""
+    if not rules.title_ok(job.title) or not rules.company_ok(job.company):
+        return False, [], []
+    if not rules.age_ok(job.posted_at, today) or not rules.mode_ok(job.work_mode):
+        return False, [], []
+    if not rules.location_ok(job.places):
+        return False, [], []
+    text = f"{job.title}\n{text_of(job.description_html)}"
+    flags = rules.flags_for(text)
+    if rules.dropped_by_flags(flags):
+        return False, [], []
+    return True, flags, rules.stack_for(text)
+
+
+def short(error: BaseException) -> str:
+    return f"{type(error).__name__}: {error}"[:ERROR_LIMIT]
+
+
+def run(
+    client: SheetsClient,
+    jobs_sheet_id: str,
+    own_sheet_id: str,
+    http: Http,
+    tab_tz: ZoneInfo,
+    now: datetime | None = None,
+    only_site: str | None = None,
+    dry_run: bool = False,
+    sources: dict[str, Source] | None = None,
+) -> int:
+    sources = sources if sources is not None else SOURCES
+    now = now or datetime.now(UTC)
+    today_tab = now.astimezone(tab_tz).date().isoformat()
+    today_utc = now.astimezone(UTC).date()
+
+    control = read_scrapers_tab(client, jobs_sheet_id)
+    rows = control.for_scraper(SCRAPER)
+    if only_site:
+        rows = [r for r in rows if r.site == only_site]
+        if not rows:
+            log.error("site %s has no row for scraper %s in the Scrapers tab", only_site, SCRAPER)
+            return 1
+    own = OwnSheet(client, own_sheet_id)
+    previous = own.read_status()
+    seen = own.load_seen()
+    outcomes: list[SiteOutcome] = []
+
+    for row in rows:
+        site = row.site
+        prev = previous.get(site, {})
+        source = sources.get(site)
+        if source is None:
+            outcome = SiteOutcome(site, "error", error=f"no adapter for site {site!r}")
+        elif not row.enabled:
+            outcome = SiteOutcome(site, "disabled")
+        else:
+            outcome = _run_site(
+                source,
+                row.criteria,
+                control.default_criteria,
+                prev,
+                own,
+                seen,
+                now,
+                today_utc,
+                today_tab,
+                http,
+                dry_run,
+            )
+        outcomes.append(outcome)
+        log.info(
+            "site=%s status=%s %s%s",
+            site,
+            outcome.status,
+            outcome.counts,
+            f" error={outcome.error}" if outcome.error else "",
+        )
+        if not dry_run:
+            _write_status(own, outcome, prev, now, today_tab)
+
+    failed = [o for o in outcomes if o.status in ("error", "bad_criteria")]
+    return 1 if failed else 0
+
+
+def _run_site(
+    source: Source,
+    site_criteria: str,
+    default_criteria: str,
+    prev: dict[str, str],
+    own: OwnSheet,
+    seen: set[str],
+    now: datetime,
+    today_utc: Any,
+    today_tab: str,
+    http: Http,
+    dry_run: bool,
+) -> SiteOutcome:
+    site = source.name
+    try:
+        rules = resolve(default_criteria, site_criteria, source.option_keys)
+    except CriteriaError as e:
+        return SiteOutcome(site, "bad_criteria", error=str(e)[:ERROR_LIMIT])
+    options = dict(rules.criteria.source)
+    interval = float(options.pop("min_interval_hours", 0) or 0)
+    last = parse_iso(prev.get("last_run_at", ""))
+    if interval and last and now - last < timedelta(hours=interval):
+        log.info("site=%s next fetch after %s", site, iso(last + timedelta(hours=interval)))
+        return SiteOutcome(site, "skipped")
+    try:
+        result = source.fetch(http, options)
+    except Exception as e:  # one site failing never stops the next
+        return SiteOutcome(site, "error", error=short(e))
+
+    matched = 0
+    new_rows: list[tuple[str, dict[str, str]]] = []
+    for job in result.jobs:
+        ok, flags, stack = keep(job, rules, today_utc)
+        if not ok:
+            continue
+        matched += 1
+        if job.job_id in seen:
+            continue
+        seen.add(job.job_id)
+        new_rows.append((job.job_id, row_cells(job, now, flags, stack)))
+    counts = f"fetched {len(result.jobs)} · matched {matched} · new {len(new_rows)}"
+    if result.notes:
+        counts += " · " + " · ".join(result.notes)
+    if dry_run:
+        for _, row in new_rows:
+            link = parse_hyperlink(row["title"])
+            title = link[1] if link else row["title"].lstrip("'")
+            rest = [row[k].lstrip("'") for k in ("company", "location", "posted_at")]
+            company = parse_hyperlink(row["company"])
+            if company:
+                rest[0] = company[1]
+            print(" | ".join([row["job_id"].lstrip("'"), title, *rest]))
+        return SiteOutcome(site, "ok", counts=counts)
+    try:
+        own.append_rows(today_tab, new_rows)
+    except Exception as e:
+        return SiteOutcome(site, "error", counts=counts, error=short(e))
+    return SiteOutcome(site, "ok", counts=counts)
+
+
+def _write_status(
+    own: OwnSheet, outcome: SiteOutcome, prev: dict[str, str], now: datetime, today_tab: str
+) -> None:
+    fetched = outcome.status in ("ok", "error")
+    own.write_status(
+        outcome.site,
+        {
+            "status": outcome.status,
+            # skipped / disabled / bad_criteria didn't fetch: keep the last fetch time.
+            "last_run_at": iso(now) if fetched else prev.get("last_run_at", ""),
+            "last_tab": today_tab if outcome.status == "ok" else prev.get("last_tab", ""),
+            "last_counts": outcome.counts if outcome.counts else prev.get("last_counts", ""),
+            "last_error": outcome.error,
+        },
+    )

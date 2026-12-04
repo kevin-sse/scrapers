@@ -95,6 +95,10 @@ per-company calls, so no company list is needed:
 `url` (`jobs.workable.com/view/…`), `created`, `updated`, `workplace`,
 `location`, `locations[]`, `employmentType`, `description` (HTML) and
 `company {id, title, website, url}`. Not in Workable's public docs → may
+**City copies:** the search lists one role once per office city, each with
+its own id. Jobs with the same company, title and posted date become one row:
+the smallest id is kept (stable from run to run) and the cities are joined
+with ` / `. Counted in `last_counts` as `city copies merged N`.
 change without notice. `job_id`: `wk-{id}` (the search's UUID). The search
 never gives the company's `apply.workable.com/{acct}/j/{shortcode}` link
 (tested 2026-12-03: no shortcode, `linkoutUrl` empty), so these jobs match
@@ -128,6 +132,8 @@ stay as a fallback.
 
 ### remoteok
 
+- Text fields come double-encoded (UTF-8 read as Latin-1, e.g. `â\x80\x93` for `–`);
+  the adapter repairs them when the repaired text decodes cleanly.
 - `GET https://remoteok.com/api` → array; **element 0 is a legal notice**,
   jobs follow. Returns the latest ~100 jobs (on 2026-12-02: about 5 days' worth).
 - Terms (in the response): link back to the Remote OK URL and name Remote OK as
@@ -141,8 +147,8 @@ stay as a fallback.
 
 ### remotive
 
-- `GET https://remotive.com/api/remote-jobs?category=software-dev` (16 jobs on
-  2026-12-02).
+- `GET https://remotive.com/api/remote-jobs?category=software-development` (16 jobs on
+  2026-12-02; the category is ignored by the free feed).
 - Terms (in the response): link back and name Remotive; jobs are **delayed 24
   hours**; "you only need to GET … a couple of times a day (we advise max. 4
   times a day)". → this site gets `source.min_interval_hours: 5` (a value equal to the 6 h
@@ -175,7 +181,7 @@ stay as a fallback.
 | Site | Key | Meaning | Default |
 |---|---|---|---|
 | any | `min_interval_hours` | Skip this site if its `last_run_at` is more recent than this | `0` (`5` for remotive) |
-| remotive | `category` | API category | `software-dev` |
+| remotive | `category` | API category. The free feed currently ignores it and returns ~16 jobs from all categories (tested 2026-12-04); the title filter does the work | `software-development` |
 | workable | `queries` | Search terms, one paged search each (results are sorted by relevance, not date, so every page is read) | `["software engineer", "software developer", "full stack", "backend", "frontend"]` |
 | workable | `max_pages` | Page cap per search (20 jobs a page); hitting it is reported in `last_counts` as `cap hit` | `20` |
 | himalayas | `queries` | Search keywords, one call each | `["software engineer"]` |

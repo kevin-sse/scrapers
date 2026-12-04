@@ -2,7 +2,7 @@
 
 Collects jobs from free JSON job APIs (Greenhouse, Lever, Ashby, Workable,
 SmartRecruiters, RemoteOK, Remotive, Himalayas) into this scraper's Google
-Sheet, one tab per day. Runs every 6 hours on GitHub Actions. What to keep is
+Sheet, one tab per day. Runs every 6 hours on GitHub Actions, started by the Apps Script timer. What to keep is
 controlled from the Jobs sheet's `Scrapers` tab.
 
 One of several scraper services; the system docs live in the `merger` repo
@@ -12,4 +12,15 @@ One of several scraper services; the system docs live in the `merger` repo
 - [architecture/sources.md](architecture/sources.md) — each API, field by field
 - [architecture/company-discovery.md](architecture/company-discovery.md) — how the Greenhouse/Lever/Ashby company list is found and kept fresh
 
-Status: architecture draft, no code yet.
+Status: step 1 built — `workable`, `remoteok`, `remotive`.
+
+```bash
+uv venv -p 3.12 .venv && uv pip install -r requirements-dev.txt && uv pip install --no-deps -e .
+.venv/bin/python -m scrapers check              # print each site's resolved criteria
+.venv/bin/python -m scrapers run --dry-run      # print new rows, write nothing
+.venv/bin/python -m scrapers run [--site X]     # scrape into the sheet
+.venv/bin/pytest -q && .venv/bin/ruff check src tests && .venv/bin/mypy src
+```
+
+Local runs read `.env` (git-ignored): `GOOGLE_CREDS_JSON`, `JOBS_SPREADSHEET_ID`,
+`SHEET_ID`.

@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/scrapers.egg-info/PKG-INFO
+src/scrapers.egg-info/SOURCES.txt
+src/scrapers.egg-info/dependency_links.txt
+src/scrapers.egg-info/requires.txt
+src/scrapers.egg-info/top_level.txt
+src/scrapers/core/cells.py
+src/scrapers/core/desc_sig.py
+src/scrapers/core/ids.py
+src/scrapers/core/urls.py

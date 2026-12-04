@@ -1,0 +1,215 @@
+{
+ "title": "Workable",
+ "totalSize": 287,
+ "nextPageToken": "eyJzZWFyY2hBdCI6IjIwMjYtMTItMDRUMTc6NTk6NTkuOTk5WiIsIm9mZnNldCI6WzQyLjUxMzAxMiwwLDE3OTU4Njk5Mjg1MjUsIjM3ZTQ5ODEyLTk2YTYtNDFiNi04YWY4LWE4NTNjYWZmMDRhMiJdfQ==",
+ "jobs": [
+  {
+   "id": "e5b8203b-9244-4c12-93de-d8b8c55694d9",
+   "title": "Software Engineer",
+   "state": "published",
+   "description": "<p>We are seeking a motivated and innovative Software Engineer to support the development of next-generation AI-enabled solutions for mission-driven environments across the Department of Defense and other federal initiatives. This role is ideal for candidates who are passionate about software engineering, curious about Generative AI, and eager to help modernize how technology supports national security and operational effectiveness.</p><p>You do not need to be an AI expert to succeed in this role. We are looking for engineers with strong technical foundations, problem-solving ability, and a willingness to learn emerging technologies in a fast-paced environment.</p><p>This position offers the opportunity to work alongside experienced engineers, architects, and mission stakeholders to explore and implement Generative AI capabilities that improve automation, data analysis, decision support, and product innovation.</p><p></p><p><strong>Salary: 85,000 - 155,000</strong></p><p></p><p>Key Responsibilities</p><ul><li> Support the design, development, testing, and deployment of modern software applications and AI-enabled tools </li><li> Assist with integrating Generative AI technologies into internal and customer-facing products </li><li> Collaborate with cross-functional engineering teams to prototype emerging capabilities </li><li> Develop APIs, automation workflows, and scalable backend services </li><li> Participate in Agile software development activities including sprint plannin",
+   "socialSharingDescription": "We are seeking a motivated and innovative Software Engineer to support the development of next-generation AI-enabled solutions for mission-driven environments across the Department of Defense and other federal initiatives. This role is ideal for candid...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<ul><li>401K: up to 3% discretionary profit sharing contribution + 100% match on the 1st\u00a07% of pay</li></ul><ul><li>PTO: 20 days per year</li><li>Healthcare, dental, vision, Free for a single participant</li><li>$50,000 Life insurance provided, additional voluntary life insurance available</li></ul><p><br />InterImage is an Equal Opportunity Employer. All qualified applicants will receive consideration for employment without regard to race, color, religion, sex, sexual orientation, gender identity, national origin, age, disability or veteran status, or any other applicable state or federal protected class. InterImage provides affirmative action in employment for qualified Individuals with a Disability and Protected Veterans in compliance with Section 503 of the Rehabilitation Act and the Vietnam Era Veterans\u2019 Readjustment Assistance Act.</p>",
+   "requirementsSection": "<h3>Basic Qualifications</h3><ul><li> Bachelor\u2019s degree in Computer Science, Software Engineering, Information Systems, Cybersecurity, Mathematics, or related technical field </li><li> Internship, academic project, research, or personal project experience in software development </li><li> Strong analytical and problem-solving skills </li><li> Desire to learn and adapt to emerging technologies, particularly Generative AI </li><li> Ability to work effectively within a collaborative team environment </li><li> Strong written and verbal communication skills </li><li> Active US Security Clearance - TS</li></ul><p></p><h3>Desired Technical Exposure</h3><p>Experience or familiarity with some of the following is preferred:</p><ul><li> Python, Java, JavaScript, or Go </li><li> REST APIs and microservices </li><li> Git/GitLab/GitHub version control </li><li> Cloud environments such as AWS or Azure </li><li> Docker, Kubernetes, or containerized development </li><li> Frontend frameworks such as React or Angular </li><li> Data processing and automation scripting </li><li> AI/ML concepts or exposure to tools such as OpenAI APIs, LangChain, vector databases, or LLM integrations </li><li> CI/CD pipelines and DevSecOps practices </li></ul><p></p>",
+   "url": "https://jobs.workable.com/view/ungBMgsaUnHyo1dxiRrNx4/remote-software-engineer-in-arlington-at-interimage",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Arlington, Virginia, United States"
+   ],
+   "location": {
+    "city": "Arlington",
+    "subregion": "Virginia",
+    "countryName": "United States"
+   },
+   "created": "2026-05-27T19:45:54.266Z",
+   "updated": "2026-05-27T19:45:54.266Z",
+   "company": {
+    "id": "1d06f557-c371-4441-8ea3-b1c17236b296",
+    "title": "InterImage",
+    "website": "http://iimage.com",
+    "image": "",
+    "url": "https://jobs.workable.com/company/4zTVt86KzvdQMQgQMeRv7f/jobs-at-interimage",
+    "socialSharingDescription": ""
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "IT",
+   "id": "aced713f-804e-4b35-8f2d-b1b0ca119129",
+   "title": "Software Engineer, AI-Native",
+   "state": "published",
+   "description": "<p><strong>When life gets hard, we make it easier!</strong>\u00a0Libra Solutions helps overcome the burdens created by slow-moving legal processes. Combining technical innovation and financial strength, we help speed cumbersome workflows and ease financial barriers for our customers.\u00a0<strong>And our companies are leaders in their industries!</strong>\u00a0Oasis Financial is the largest and most recognized national brand in consumer legal funding. Oasis helps consumers awaiting legal settlements to move forward with their lives. MoveDocs is a personal injury solutions platform that integrates and streamlines medical, financial, and professional services for personal injury cases. Our mission is to improve outcomes for plaintiffs, accelerate settlements for attorneys, and ensure timely payment for providers.\u00a0 We are proud of our mission and passionate about applying technology to the challenge of making healthcare more accessible. We also are the leading inheritance funding provider through Probate Advance, helping heirs access their inheritance immediately, without the lengthy process of probate.\u00a0\u00a0\u00a0\u00a0</p><p>Together, under the Libra Solutions banner, we have relationships with over 40,000 attorneys and over 7,000 healthcare providers nationwide, which gives us an amazing platform to service our customers.\u00a0\u00a0\u00a0\u00a0\u00a0</p><p></p><h3><strong>Job Description:</strong></h3><p>The Software Engineer, AI-Native is a core contributor on the software engineering team, responsible for designing, building,",
+   "socialSharingDescription": "When life gets hard, we make it easier!&amp;nbsp;Libra Solutions helps overcome the burdens created by slow-moving legal processes. Combining technical innovation and financial strength, we help speed cumbersome workflows and ease financial barriers fo...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<p>We believe taking great care of our customers starts with taking great care of our people. That\u2019s why we offer competitive compensation and a comprehensive benefits package, including a choice of multiple medical plans, dental, vision, and life insurance, a 401(k) with generous company match, flexible spending accounts for medical and dependent expenses, and time off to recharge.</p>",
+   "requirementsSection": "<ul><li>Bachelor\u2019s degree in Computer Science, Software Engineering, or related field, or equivalent professional experience</li></ul><ul><li>2+ years of professional software development experience</li><li>Proficiency in C# and ASP.NET Core for back-end development</li><li>Experience with SQL Server or Azure SQL and Entity Framework Core</li><li>Working knowledge of React or Angular for front-end development</li><li>Experience with Git-based source control, pull request workflows, and Azure DevOps</li><li>Familiarity with CI/CD practices and agile delivery environments</li><li>Hands-on experience with AI coding assistants (GitHub Copilot, Cursor) and general-purpose LLMs (Claude, ChatGPT, Azure OpenAI) for code generation, documentation, and technical exploration</li><li>Ability to write structured, context-rich prompts for AI coding tools to produce targeted output; habit of iterating on prompts to improve output quality</li><li>Consistent practice of critically evaluating AI-generated code for correctness, security risks, and alignment with team architecture and coding standards before committing</li><li>Foundational understanding of agentic development workflows: comfortable contributing in a pod model where AI agents participate in code generation and test scaffolding, able to scope generation tasks effectively and take full ownership of reviewing, integrating, and improving AI-generated output</li><li>Creative problem-solving and troubleshooting skills</li><li>Self-moti",
+   "url": "https://jobs.workable.com/view/nmwgHnabgY9cGctwoGnAF4/remote-software-engineer%2C-ai-native-in-nashville-at-libra-solutions",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Nashville, Tennessee, United States"
+   ],
+   "location": {
+    "city": "Nashville",
+    "subregion": "Tennessee",
+    "countryName": "United States"
+   },
+   "created": "2026-12-02T16:43:21.924Z",
+   "updated": "2026-12-02T16:43:21.924Z",
+   "company": {
+    "id": "db827efd-9a00-4a34-b115-33606d7a960a",
+    "title": "Libra Solutions",
+    "website": "https://www.librasolutionsgroup.com/",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/711294/logo",
+    "url": "https://jobs.workable.com/company/t79zQ4BiQaCU4vxMEFEhnG/jobs-at-libra-solutions",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/711294/social",
+    "socialSharingDescription": "Libra Solutions is a legal and financial technology company that specializes in streamlining the personal injury litigation process for plaintiffs, law firms, and healthcare providers by offering pre-settlement funding and innovative technology solutions."
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "IT",
+   "id": "0f03f5b9-1247-491e-8454-125f71fd1465",
+   "title": "Software Engineer, AI-Native",
+   "state": "published",
+   "description": "<p><strong>When life gets hard, we make it easier!</strong>\u00a0Libra Solutions helps overcome the burdens created by slow-moving legal processes. Combining technical innovation and financial strength, we help speed cumbersome workflows and ease financial barriers for our customers.\u00a0<strong>And our companies are leaders in their industries!</strong>\u00a0Oasis Financial is the largest and most recognized national brand in consumer legal funding. Oasis helps consumers awaiting legal settlements to move forward with their lives. MoveDocs is a personal injury solutions platform that integrates and streamlines medical, financial, and professional services for personal injury cases. Our mission is to improve outcomes for plaintiffs, accelerate settlements for attorneys, and ensure timely payment for providers.\u00a0 We are proud of our mission and passionate about applying technology to the challenge of making healthcare more accessible. We also are the leading inheritance funding provider through Probate Advance, helping heirs access their inheritance immediately, without the lengthy process of probate.\u00a0\u00a0\u00a0\u00a0</p><p>Together, under the Libra Solutions banner, we have relationships with over 40,000 attorneys and over 7,000 healthcare providers nationwide, which gives us an amazing platform to service our customers.\u00a0\u00a0\u00a0\u00a0\u00a0</p><p></p><h3><strong>Job Description:</strong></h3><p>The Software Engineer, AI-Native is a core contributor on the software engineering team, responsible for designing, building,",
+   "socialSharingDescription": "When life gets hard, we make it easier!&amp;nbsp;Libra Solutions helps overcome the burdens created by slow-moving legal processes. Combining technical innovation and financial strength, we help speed cumbersome workflows and ease financial barriers fo...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<p>We believe taking great care of our customers starts with taking great care of our people. That\u2019s why we offer competitive compensation and a comprehensive benefits package, including a choice of multiple medical plans, dental, vision, and life insurance, a 401(k) with generous company match, flexible spending accounts for medical and dependent expenses, and time off to recharge.</p>",
+   "requirementsSection": "<ul><li>Bachelor\u2019s degree in Computer Science, Software Engineering, or related field, or equivalent professional experience</li></ul><ul><li>2+ years of professional software development experience</li><li>Proficiency in C# and ASP.NET Core for back-end development</li><li>Experience with SQL Server or Azure SQL and Entity Framework Core</li><li>Working knowledge of React or Angular for front-end development</li><li>Experience with Git-based source control, pull request workflows, and Azure DevOps</li><li>Familiarity with CI/CD practices and agile delivery environments</li><li>Hands-on experience with AI coding assistants (GitHub Copilot, Cursor) and general-purpose LLMs (Claude, ChatGPT, Azure OpenAI) for code generation, documentation, and technical exploration</li><li>Ability to write structured, context-rich prompts for AI coding tools to produce targeted output; habit of iterating on prompts to improve output quality</li><li>Consistent practice of critically evaluating AI-generated code for correctness, security risks, and alignment with team architecture and coding standards before committing</li><li>Foundational understanding of agentic development workflows: comfortable contributing in a pod model where AI agents participate in code generation and test scaffolding, able to scope generation tasks effectively and take full ownership of reviewing, integrating, and improving AI-generated output</li><li>Creative problem-solving and troubleshooting skills</li><li>Self-moti",
+   "url": "https://jobs.workable.com/view/2RxrAWSUZCc1ADv31N8PYz/remote-software-engineer%2C-ai-native-in-rosemont-at-libra-solutions",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Rosemont, Illinois, United States"
+   ],
+   "location": {
+    "city": "Rosemont",
+    "subregion": "Illinois",
+    "countryName": "United States"
+   },
+   "created": "2026-12-02T16:43:22.149Z",
+   "updated": "2026-12-02T16:43:22.149Z",
+   "company": {
+    "id": "db827efd-9a00-4a34-b115-33606d7a960a",
+    "title": "Libra Solutions",
+    "website": "https://www.librasolutionsgroup.com/",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/711294/logo",
+    "url": "https://jobs.workable.com/company/t79zQ4BiQaCU4vxMEFEhnG/jobs-at-libra-solutions",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/711294/social",
+    "socialSharingDescription": "Libra Solutions is a legal and financial technology company that specializes in streamlining the personal injury litigation process for plaintiffs, law firms, and healthcare providers by offering pre-settlement funding and innovative technology solutions."
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "Software Engineering",
+   "id": "747efea0-09c7-4d5a-8703-e117901d7041",
+   "title": "Software Engineer",
+   "state": "published",
+   "description": "<h3>About Multi Media, LLC</h3><p>Multi Media, LLC is a global technology company operating a high-traffic live-streaming platform used by millions of people around the world. Behind the experience is a team solving challenging problems in real-time video, scalability, reliability, data, machine learning, and user experience.</p><p>We\u2019re a place for people who want their work to matter. Our teams have the autonomy to make decisions, the opportunity to work on problems at meaningful scale, and the ability to see their work shape experiences for a global audience in real time. We value curiosity, ownership, collaboration, and continuous improvement.</p><h3>The Role</h3><p>We are looking for a frontend-leaning Software Engineer to join our Viewer team and help build user-facing features that reach millions of people worldwide.</p><p>You'll primarily work with React and JavaScript/TypeScript, collaborating closely with product, design, QA, and other engineers to deliver meaningful improvements to the user experience. We're looking for someone who enjoys solving problems beyond writing code, understands the value of the features they're building, and is excited to leverage modern development tools, including AI, to work more effectively.</p><p>This is a great opportunity for an early-career engineer who is eager to grow their technical skills, take ownership of their work, and contribute to the broader product development process.</p><h3>What You\u2019ll Do</h3><ul><li>Design, develop,",
+   "socialSharingDescription": "About Multi Media, LLCMulti Media, LLC is a global technology company operating a high-traffic live-streaming platform used by millions of people around the world. Behind the experience is a team solving challenging problems in real-time video, scalabi...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<h3>What You\u2019ll Get</h3><ul><li>Fair and competitive base salary</li><li>Fully Remote Optional</li><li>Health, Vision, Dental, and Life Insurances for you and any dependents, with policy premiums covered by the Company</li><li>Long &amp; Short term disability insurance</li><li>Unlimited PTO\u00a0</li><li>Annual Year-End Company Closure</li><li>Optional 401k with 5% matching</li><li>12 Paid Holidays</li><li>Paid Lunches in-office, or if Remote, a $125/week stipend via Sharebite</li><li>EAP and Employee Recognition Programs</li><li>And much more!</li></ul><p></p><p>The base salary range for this position is<strong> $130,000 - $165,000</strong> annually, plus additional compensation and benefits. The range displayed reflects the minimum and maximum range for a new hire across the U.S. for the posted position. A candidate's specific pay will be determined on a case-by-case basis and may vary based on the candidate's job-related skills, relevant education, training, experience, certifications, and abilities, as well as other factors unique to each candidate.</p><p><em>Multi Media, LLC, is an equal opportunity employer that values diversity. We do not discriminate on the basis of race, religion, color, national origin, gender, sexual orientation, age, marital status, veteran status, or disability status.</em></p>",
+   "requirementsSection": "<h3>You Have</h3><ul><li>Bachelor's degree in Computer Science or a related field (or equivalent practical experience)</li><li>Foundational experience in web development</li><li>Experience writing production code in JavaScript/TypeScript and/or Python</li><li>Experience working with React in a professional or substantial project setting</li><li>Familiarity with backend frameworks such as Django, Flask, or similar</li><li>Strong debugging, problem-solving, and critical thinking skills</li><li>Ability to collaborate effectively with cross-functional teams, including product, design, and QA</li><li>Ownership mindset and ability to manage tasks through completion with guidance</li><li>Interest in understanding user needs and the impact of your work on the product</li><li>Curiosity and willingness to learn new technologies, including AI-assisted development tools</li><li>Collaborative, adaptable, and open to feedback</li></ul><p></p><p>Bonus Points</p><ul><li>Experience shipping full-stack features end-to-end</li><li>Hands-on experience using AI coding assistants to improve development workflows</li><li>Experience working with QA teams, writing tests, or improving software quality</li><li>Experience with AWS or GCP</li><li>Experience working on high-traffic applications</li></ul>",
+   "url": "https://jobs.workable.com/view/fomAmsTZKqLrECgi2haMeT/remote-software-engineer-in-united-states-at-multi-media-llc",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "United States"
+   ],
+   "location": {
+    "city": "",
+    "subregion": null,
+    "countryName": "United States"
+   },
+   "created": "2026-11-10T01:30:11.371Z",
+   "updated": "2026-11-10T01:30:11.371Z",
+   "company": {
+    "id": "80c9dffa-ecbe-42cc-9b13-153f6d75e5da",
+    "title": "Multi Media LLC",
+    "website": "http://multimediallc.com",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/395832/logo",
+    "url": "https://jobs.workable.com/company/gUoUNid2RSFNTLynjVyFJb/jobs-at-multi-media-llc",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/395832/social",
+    "socialSharingDescription": "We are a tech company that works on live video streaming &amp; chat platforms for millions of people worldwide, including, but not limited to the adult industry. With over 600million visitors a month, we own one of the fastest-growing sites of its kind. "
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "id": "866f88ca-fb9c-4acb-8857-6d4273289467",
+   "title": "Senior Software Engineer, Agentic AI",
+   "state": "published",
+   "description": "<h3>Who You Are:</h3><p>You\u2019re a seasoned software engineer ready for your next challenge. In this role, you\u2019ll join Invicti\u2019s newly formed AI team as a Senior Software Engineer, Agentic AI, and play a pivotal role in building our next-generation Agentic AppSec solution. As AI reshapes how software is built and how attackers exploit it, you\u2019ll help give defenders an edge by applying attacker-inspired techniques to solve modern security challenges.</p><p>You design, build, and deliver software solutions rapidly, working across the stack from agent architectures and memory systems to integrations with security tools and developer workflows. You collaborate closely with product and security teams to deliver capabilities that solve real customer problems. You thrive in a high-ownership role on a small team, where your technical decisions directly shape the product, with an initial focus on agentic pentesting.</p><p><strong>**Please note: </strong>We are currently considering candidates located in the Eastern or Central time zones.</p><h3>What You\u2019ll Be Doing:</h3><ul><li>Multi-Agent System Development: Design and implement autonomous agent systems in Python using frameworks like AWS Strands Agents, with emphasis on orchestration, reasoning, and decision-making</li><li>MCP Integrations: Create Model Context Protocol integrations connecting Octo to security tools, developer environments, and AI coding assistants like Cursor and GitHub Copilot</li><li>LLM Prompt Engineering: Develop",
+   "socialSharingDescription": "Who You Are:You\u2019re a seasoned software engineer ready for your next challenge. In this role, you\u2019ll join Invicti\u2019s newly formed AI team as a Senior Software Engineer, Agentic AI, and play a pivotal role in building our next-generation Agentic AppSec so...",
+   "employmentType": "Full-time",
+   "benefitsSection": "",
+   "requirementsSection": "",
+   "url": "https://jobs.workable.com/view/hAQJ2zZweJxF5bVEx86zte/remote-senior-software-engineer%2C-agentic-ai-in-austin-at-invicti-security",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Austin, Texas, United States"
+   ],
+   "location": {
+    "city": "Austin",
+    "subregion": "Texas",
+    "countryName": "United States"
+   },
+   "created": "2026-11-25T03:03:13.648Z",
+   "updated": "2026-11-25T03:03:13.648Z",
+   "company": {
+    "id": "19117767-c8bc-483e-a6ca-48d2e4cef078",
+    "title": "Invicti Security",
+    "website": "https://www.invicti.com/",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/719624/logo",
+    "url": "https://jobs.workable.com/company/46xno2GxHcqGc68YX9vWUQ/jobs-at-invicti-security",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/719624/social",
+    "socialSharingDescription": "Invicti is an application security leader protecting over 3,500 organizations worldwide through our DAST-first Application Security Platform. Our flagship products, Netsparker and Acunetix, enable security and development teams to continuously secure web "
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "Technology Division",
+   "id": "10d0994f-2f5b-44c5-b45d-f1c2134d6726",
+   "title": "Staff Software Engineer",
+   "state": "published",
+   "description": "<p><strong>Who We Are</strong></p><p>At Murmuration, we believe that America's promise is shaped and reshaped by the best ideas and ideals of its communities, and the dreams of the people who believe in a better life for themselves, their families, and each other.</p><p>We help organizations build power in their communities in four key ways: we organize a network of values-aligned partners; we provide deep, data-driven insights into people, places, and perspectives; we develop tools that make organizing and engagement easy and more effective; and we offer services that strengthen our partners' capacity to lead change in their communities.</p><p>We envision an America where every community has what it needs to help people lead healthy, free, and dignified lives. We work to redesign the systems and structures we all depend on \u2014 how we learn, live, govern, and solve problems \u2014 so that they are just, equitable, resilient, and rooted in shared responsibility. By strengthening the ties that hold communities together, we aim for civic life defined by collective action and care, with effective leadership that truly represents everyone.</p><p>We are a collaborative, curious, and creative team of organizers, scientists, teachers, technologists, campaign veterans, and more who share the unwavering belief that we can use our gifts in service of transforming America \u2014 together.</p><p>We've built our team guided by the belief that the whole is greater than the sum of its parts. And so we s",
+   "socialSharingDescription": "Who We AreAt Murmuration, we believe that America&#39;s promise is shaped and reshaped by the best ideas and ideals of its communities, and the dreams of the people who believe in a better life for themselves, their families, and each other.We help org...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<p><strong>Location and Compensation</strong></p><p>This is a full-time, salaried position with a comprehensive benefits package, open to candidates anywhere in the United States.\u00a0Respective starting salaries below:</p><p><strong>Staff Software Engineer (P5): $225,324</strong></p><p>We set compensation using market data and apply it consistently across the organization to ensure fairness and transparency for everyone in similar roles.\u00a0</p><p><strong>Our Culture of Care</strong></p><p>We work hard to create a culture of care to ensure that our staff are best equipped to lead happy, healthy, and balanced lives. To that end, we offer a comprehensive benefits package which includes:</p><ul><li>Health, vision, and dental insurance with 100% of premiums covered for you and qualifying family members;</li><li>Retirement benefits with a 5% employer match;</li><li>A flexible unlimited PTO plan;</li><li>Generous paid parental leave;</li><li>Pre-tax commuter benefits;</li><li>A company laptop;</li><li>A flexible remote work environment;</li><li>A home office setup stipend for all new employees;</li><li>Monthly reimbursement for remote work expenses;</li><li>A yearly professional development fund;</li><li>Mental health and wellness benefits through Calm and Better Help;\u00a0</li><li>Yearly in-person staff retreats; and</li><li>A welcoming culture that celebrates diversity, equity, inclusion, and belonging.</li></ul><p>At Murmuration, we believe a vibrant, representative democracy depends on t",
+   "requirementsSection": "<p><strong>Technical Depth and Judgement</strong></p><ul><li>Deep, hands-on expertise across critical technical domains with the proven ability to lead system design, architectural patterns, and engineering best practices; your sound technical judgment shapes important decisions;</li><li>Experience with event-driven and asynchronous processing patterns; solid understanding of the tradeoffs among different event-driven architectures with the ability to defend one choice over the other;</li><li>Ability to reason across OLAP and OLTP data architectures and make sound design decisions for the systems that depend on them;</li><li>Comfort making sound decisions with imperfect information; able to design long-term architectures with scale, reliability, security, and maintainability as first-class concerns, and to clearly articulate tradeoffs and alternatives explored;</li><li>Ability to communicate and defend well-reasoned solutions through written documentation, sharing context, what alternatives were considered, and how conclusions were reached;</li><li>Be a proactive steward of technical quality, identifying and prioritizing technical debt, defining test strategy, and evaluating risk from bugs and architectural problems before they become blockers; and</li><li>Skill at debugging the most complex problems at any level of the stack; ability to drive effective post-incident reviews with clear timelines, root cause analysis, and actionable prevention plans.</li></ul><p></p><p><strong",
+   "url": "https://jobs.workable.com/view/35qUjEzG57JyewWqtPNjXG/remote-staff-software-engineer-in-united-states-at-murmuration",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "United States"
+   ],
+   "location": {
+    "city": "",
+    "subregion": null,
+    "countryName": "United States"
+   },
+   "created": "2026-06-03T18:35:19.662Z",
+   "updated": "2026-06-03T18:35:19.662Z",
+   "company": {
+    "id": "4d3f0333-9a23-4595-ab6f-80cef86f1079",
+    "title": "Murmuration",
+    "website": "https://murmuration.org/",
+    "image": "https://workablehr.s3.amazonaws.com/uploads/account/logo/583481/logo",
+    "url": "https://jobs.workable.com/company/axf8w67J9naNzbVAchU1X4/jobs-at-murmuration",
+    "socialSharingImage": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/583481/social",
+    "socialSharingDescription": "Murmuration is a nonprofit organization that amplifies the power of civic engagement by providing data, digital tools, and research-driven insights to community-focused organizations."
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  }
+ ],
+ "autoAppliedFilters": {}
+}
