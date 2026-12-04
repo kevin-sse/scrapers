@@ -25,7 +25,8 @@ to today's date tab.
 src/scrapers/
   __main__.py        CLI: run [--site X] [--dry-run], check (print resolved criteria)
   run.py             the run loop: control → seen → sites → status
-  own_sheet.py       own sheet: date tabs, seen ids, safe append, _status tab
+  own_sheet.py       own sheet: date tabs, seen ids, safe append
+  pacing.py          per-site pace numbers (sources.md, "Check frequency")
   http.py            httpx client: timeouts, retries with backoff, per-host spacing
   core/              shared with the merger (copied by scripts/sync_core.sh)
     control.py       read the Scrapers tab (read-only)
@@ -72,7 +73,7 @@ for each enabled site:
    drop job_id in seen → new; add to seen
    append new rows to today's tab (one call; on failure re-read ids, then retry)
    compare the response's fields with the adapter's lists (missing → status changed)
-   write the site's row in own _status tab (incl. pace columns)
+   write the site's status cells in its Jobs Scrapers row (incl. pace columns)
         │
 exit 1 if any site error / bad_criteria
 ```

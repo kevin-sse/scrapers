@@ -2,7 +2,7 @@
 
 See architecture/sources.md, "Check frequency".
 
-Numbers per site, written to `_status` after every fetch:
+Numbers per site, written to its Jobs `Scrapers` row after every fetch:
 - `new_per_day`: new matching jobs per day, a running average weighted by time;
 - `measured_h`: hours of runs behind that average (no suggestion before 24 h);
 - `window_h`: how far back the site's feed reaches (blank when the fetch read everything);

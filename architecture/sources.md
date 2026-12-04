@@ -79,8 +79,7 @@ one site, or `force` ticked to fetch all.
 
 Sites differ a lot: a busy search can gain new matching jobs every hour,
 while a small board may change once a week. Each fetch therefore measures
-the site and writes four columns to `_status`. The merger copies them into
-the `Scrapers` tab.
+the site and writes four columns into its row of the Jobs `Scrapers` tab.
 
 | Column | Meaning |
 |---|---|
