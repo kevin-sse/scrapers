@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from scrapers.core.clock import SHEET_TZ
+
 
 class SettingsError(RuntimeError):
     pass
@@ -66,5 +68,5 @@ def load(need_own_sheet: bool = True) -> Settings:
         creds_info=creds,
         jobs_sheet_id=_require("JOBS_SPREADSHEET_ID"),
         own_sheet_id=_require("SHEET_ID") if need_own_sheet else "",
-        tab_tz=ZoneInfo(os.environ.get("TAB_TZ", "America/New_York")),
+        tab_tz=ZoneInfo(os.environ.get("TAB_TZ", SHEET_TZ.key)),
     )

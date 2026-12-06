@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any, Protocol
 
+from scrapers.core.clock import sheet_date
 from scrapers.core.job import Job
 from scrapers.http import Http
 
@@ -59,8 +60,9 @@ def utc_datetime(value: object) -> datetime | None:
 
 
 def utc_date(value: object) -> date | None:
+    """The posting's date in the sheets' time zone (US Central)."""
     dt = utc_datetime(value)
-    return dt.date() if dt else None
+    return sheet_date(dt) if dt else None
 
 
 def text(value: object) -> str:

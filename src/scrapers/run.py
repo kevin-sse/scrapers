@@ -9,6 +9,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from scrapers.core.cells import parse_hyperlink
+from scrapers.core.clock import parse_stamp, sheet_date, stamp
 from scrapers.core.control import is_due, read_scrapers_tab, write_site_status
 from scrapers.core.criteria import CriteriaError, Rules, resolve
 from scrapers.core.desc_sig import text_of
@@ -39,16 +40,8 @@ class SiteOutcome:
     pace: dict[str, str] = field(default_factory=dict)
 
 
-def iso(dt: datetime) -> str:
-    return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def parse_iso(value: str) -> datetime | None:
-    try:
-        dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+iso = stamp
+parse_iso = parse_stamp
 
 
 def keep(job: Job, rules: Rules, today: Any) -> tuple[bool, list[str]]:
@@ -85,7 +78,7 @@ def run(
     sources = sources if sources is not None else SOURCES
     now = now or datetime.now(UTC)
     today_tab = now.astimezone(tab_tz).date().isoformat()
-    today_utc = now.astimezone(UTC).date()
+    today_utc = sheet_date(now)
 
     control = read_scrapers_tab(client, jobs_sheet_id)
     rows = control.for_scraper(SCRAPER)

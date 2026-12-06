@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from scrapers.core import cells
+from scrapers.core.clock import stamp
 from scrapers.core.desc_sig import desc_sig
 from scrapers.core.location import Place
 from scrapers.core.urls import ats_ref, clean, normalize
@@ -67,7 +68,7 @@ def row_cells(job: Job, scraped_at: datetime, flags: list[str]) -> dict[str, str
     company_url = clean(job.company_url) if job.company_url else None
     return {
         "job_id": cells.text(job.job_id),
-        "scraped_at": cells.text(scraped_at.strftime("%Y-%m-%dT%H:%M:%SZ")),
+        "scraped_at": cells.text(stamp(scraped_at)),
         "job_site": cells.text(job.site),
         "title": cells.hyperlink(job_url, job.title),
         "job_url": cells.text(job_url),

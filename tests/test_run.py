@@ -197,14 +197,14 @@ def test_interval_skips_until_due_and_keeps_last_run_at() -> None:
     src = FakeSource("a", [job("a", 1)])
     go(fake, {"a": src})
     first_run = status(fake)["a"]["last_run_at"]
-    assert first_run == "2026-12-04T15:00:00Z"
-    assert status(fake)["a"]["next_run_at"] == "2026-12-04T20:00:00Z"  # + 5 h
+    assert first_run == "2026-12-04T09:00:00-06:00"  # US Central
+    assert status(fake)["a"]["next_run_at"] == "2026-12-04T14:00:00-06:00"  # + 5 h
 
     go(fake, {"a": src}, now=NOW + timedelta(hours=3))
     s = status(fake)["a"]
     assert s["status"] == "ok"  # a skip keeps the last real status
     assert s["last_run_at"] == first_run  # and never moves last_run_at
-    assert s["next_run_at"] == "2026-12-04T20:00:00Z"  # last run + interval
+    assert s["next_run_at"] == "2026-12-04T14:00:00-06:00"  # last run + interval
     assert s["last_counts"] == "fetched 1 · matched 1 · new 1"
     assert src.calls == 1
 
