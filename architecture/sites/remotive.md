@@ -33,7 +33,7 @@ Never set it below 6. More than 2 requests a minute are blocked.
 |---|---|---|
 | `job_id` | `id` | `rmt-{id}` |
 | `title` | `title` | |
-| `job_url`, `apply_links` | `url` | Remotive page |
+| `job_url`, `apply_links` | `url` | Remotive page. The company's link isn't given: the page's Apply button is script-only (checked 2026-12-06) |
 | `company` | `company_name` | |
 | `location` | `candidate_required_location` | free text: `Worldwide`, `USA`, … |
 | `work_mode` | none | always `remote` |

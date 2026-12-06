@@ -31,7 +31,7 @@ always Remote OK's own page and `job_site` is `remoteok`.
 |---|---|---|
 | `job_id` | `id` | `rok-{id}` |
 | `title` | `position` | |
-| `job_url` | `url` | Remote OK page |
+| `job_url` | `url` | Remote OK page. The company's own link isn't public: `apply_url` equals `url`, and `/l/{id}` redirects back to it (checked 2026-12-06) |
 | `apply_links` | `apply_url` | a Remote OK redirect page, not the company's form |
 | `company` | `company` | |
 | `location` | `location` | free text: `US Only`, `Worldwide`, … |
