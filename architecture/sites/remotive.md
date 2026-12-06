@@ -37,7 +37,7 @@ Never set it below 6. More than 2 requests a minute are blocked.
 | `company` | `company_name` | |
 | `location` | `candidate_required_location` | free text: `Worldwide`, `USA`, … |
 | `work_mode` | none | always `remote` |
-| `posted_at` | `publication_date` | no time zone given, treated as UTC |
+| `posted_at` | `publication_date` | no time zone given, treated as UTC; written as the US Central date |
 | `salary` | `salary` | free text |
 | description | `description` | HTML |
 
