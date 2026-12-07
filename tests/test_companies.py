@@ -217,3 +217,15 @@ def test_discovery_row_runs_weekly_and_saves_what_it_found() -> None:
     assert run(fake, JOBS, OWN, http, TZ, now=NOW) == 0
     assert "added 1" in status(fake)["discovery"]["last_counts"]
     assert companies.load(fake, OWN).companies[("lever", "acme")].source == "jobs"
+
+
+def test_overlapping_runs_do_not_list_a_board_twice() -> None:
+    fake = FakeSheets()
+    fake.book(OWN)
+    first, second = companies.load(fake, OWN), companies.load(fake, OWN)
+    for reg in (first, second):
+        reg.add(Company("lever", "acme"))
+        reg.reject("lever", "bigco", "hn", "500 open jobs", NOW)
+        companies.save(fake, OWN, reg)
+    assert len(fake.grid(OWN, companies.COMPANIES)) == 2
+    assert len(fake.grid(OWN, companies.REJECTED)) == 2

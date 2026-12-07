@@ -219,18 +219,43 @@ def _text(value: str) -> str:
     return "'" + value if value else ""  # keeps names like "true" or "1e5" as text
 
 
+def _listed(client: SheetsClient, sheet_id: str, title: str) -> set[tuple[str, str]]:
+    """Boards already in a tab, read again just before appending."""
+    grid = client.get(sheet_id, [a1(title)])[0]
+    if not grid:
+        return set()
+    header = Header(grid[0])
+    return {
+        key(_cell(v, "ats").lower(), _cell(v, "slug"))
+        for v in (header.as_dict(r) for r in grid[1:])
+    }
+
+
 def save(client: SheetsClient, sheet_id: str, reg: Registry) -> None:
-    """Append new companies and rejections; rewrite the state tab when anything was polled."""
+    """Append new companies and rejections; rewrite the state tab when anything was polled.
+
+    Appends skip boards another run added since this one loaded, so overlapping runs
+    never list a board twice.
+    """
     if reg.new_companies:
+        there = _listed(client, sheet_id, COMPANIES)
         rows = [
             [c.ats, _text(c.slug), c.region, _text(c.company), "TRUE", c.source, _text(c.added_at)]
             for c in reg.new_companies
+            if key(c.ats, c.slug) not in there
         ]
-        client.append(sheet_id, COMPANIES, rows, "USER_ENTERED")
+        if rows:
+            client.append(sheet_id, COMPANIES, rows, "USER_ENTERED")
         reg.new_companies.clear()
     if reg.new_rejected:
-        rows = [[r[0], _text(r[1]), r[2], _text(r[3]), r[4]] for r in reg.new_rejected]
-        client.append(sheet_id, REJECTED, rows, "USER_ENTERED")
+        there = _listed(client, sheet_id, REJECTED)
+        rows = [
+            [r[0], _text(r[1]), r[2], _text(r[3]), r[4]]
+            for r in reg.new_rejected
+            if key(r[0], r[1]) not in there
+        ]
+        if rows:
+            client.append(sheet_id, REJECTED, rows, "USER_ENTERED")
         reg.new_rejected.clear()
     if reg.polled:
         client.clear(sheet_id, [a1(STATE, row=2, row2=100_000)])
