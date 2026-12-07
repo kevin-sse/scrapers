@@ -178,3 +178,40 @@ def test_builtin_work_mode_labels() -> None:
         "Mid level",
     ]
     assert [_mode(x) for x in labels] == ["remote", "remote", "remote", "hybrid", "onsite", None]
+
+
+KEYS = {"ADZUNA_APP_ID": "id1", "ADZUNA_APP_KEY": "key1"}
+
+
+def test_adzuna_searches_titles_with_its_key_and_credits_itself() -> None:
+    from scrapers.sources.adzuna import Adzuna
+
+    source = Adzuna(KEYS)
+    http = StubHttp([fixture("adzuna.json")])
+    result = source.fetch(http, {"queries": ["software engineer"], "max_pages": 2})
+    url, params = http.requests[0]
+    assert url.endswith("/jobs/us/search/1") and params is not None
+    assert (params["title_only"], params["what_and"], params["sort_by"]) == (
+        "software engineer",
+        "remote",
+        "date",
+    )
+    assert len(http.requests) == 1  # a short page is the last one
+    assert field_changes(source, result) == ([], [])
+    first, second = result.jobs
+    assert (first.job_id, first.site, first.title) == (
+        "adz-4993512345",
+        "adzuna",
+        "Senior Software Engineer (Remote)",
+    )
+    assert first.work_mode == "remote" and first.places[0].countries == {"US"}
+    assert first.salary == "150,000–180,000 USD yearly"
+    assert second.work_mode == "hybrid"
+    assert second.salary == ""  # Adzuna's own estimate is left out
+
+
+def test_adzuna_without_keys_is_an_error() -> None:
+    from scrapers.sources.adzuna import Adzuna
+
+    with pytest.raises(ValueError, match="ADZUNA_APP_ID"):
+        Adzuna({}).fetch(StubHttp([]), {"queries": ["x"]})

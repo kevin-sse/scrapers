@@ -22,6 +22,7 @@ from scrapers.http import Http
 from scrapers.own_sheet import OwnSheet
 from scrapers.pacing import cells as pace_cells
 from scrapers.pacing import measure
+from scrapers.sources.adzuna import Adzuna
 from scrapers.sources.ashby import Ashby
 from scrapers.sources.base import FetchResult, Source, board_list, field_changes
 from scrapers.sources.builtin import BuiltIn
@@ -54,6 +55,7 @@ SOURCES: dict[str, Source] = {
         Ashby(),
         RemoteRocketship(),
         BuiltIn(),
+        Adzuna(),
     )
 }
 ERROR_LIMIT = 300

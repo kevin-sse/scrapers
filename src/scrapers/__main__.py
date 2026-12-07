@@ -28,6 +28,8 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(
         level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", stream=sys.stdout
     )
+    # httpx logs every request URL at INFO; some carry API keys (Adzuna).
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     try:
         cfg = settings_mod.load(need_own_sheet=args.command == "run")
     except settings_mod.SettingsError as e:
