@@ -23,11 +23,12 @@ is needed.
 | `jobicy` | **live** 2026-12-07, every 6 h | JSON feed API, cursor | `jcy` | no | none (whole 7-day feed read) | [jobicy.md](sites/jobicy.md) |
 | `workingnomads` | **live** 2026-12-07, every 12 h | JSON list; link-out redirect gives the company page | `wn` | no | newest ~38 jobs | [workingnomads.md](sites/workingnomads.md) |
 | `wwr` | **live** 2026-12-07, every 24 h (D34) | RSS, 3 category feeds | `wwr` | no | the feeds' items | [wwr.md](sites/wwr.md) |
-| `greenhouse` | **live** 2026-12-07, every 12 h | JSON API per board | `gh` | yes (`source.boards`) | none (whole board) | [greenhouse.md](sites/greenhouse.md) |
+| `greenhouse` | **live** 2026-12-07, every 12 h | JSON API per board | `gh` | yes (`_companies`, company-discovery.md) | none (whole board) | [greenhouse.md](sites/greenhouse.md) |
 | `lever` | **live** 2026-12-07, every 12 h | JSON API per company | `lv` | yes | none (whole board) | [lever.md](sites/lever.md) |
 | `ashby` | **live** 2026-12-07, every 12 h | JSON API per board | `ab` | yes | none (whole board) | [ashby.md](sites/ashby.md) |
 | `remoterocketship` | **live**, here since 2026-12-07, every 3 h (D32) | page data (`__NEXT_DATA__`), plain HTTP | `rr` | no | 3 pages | [remoterocketship.md](sites/remoterocketship.md) |
 | `builtin` | **live** 2026-12-07, every 12 h (D34) | HTML job cards | `bi` | no | 3 pages | [builtin.md](sites/builtin.md) |
+| `adzuna` | built 2026-12-07, **waiting for its free key**; then every 12 h | JSON search API with a key (GitHub secrets) | `adz` | no | 2 pages per search phrase | [adzuna.md](sites/adzuna.md) |
 | `smartrecruiters` | deferred | JSON API per company, paged | `sr` | yes | none | [smartrecruiters.md](sites/smartrecruiters.md) |
 
 Sites run by other services (LinkedIn and Indeed through TheirStack in
