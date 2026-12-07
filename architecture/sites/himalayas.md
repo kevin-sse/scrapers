@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **planned**, roadmap step 2 |
-| Code | `src/scrapers/sources/himalayas.py` (not built) |
+| Status | **live** 2026-12-07; how often = `interval_hours` of its `Scrapers` row (6). Design: [step2-sites.md](../step2-sites.md) |
+| Code | [`src/scrapers/sources/himalayas.py`](../../src/scrapers/sources/himalayas.py) |
 | Method | public JSON API, no key (the homepage answers 403, the API 200) |
 | `job_id` prefix | `him-` + first 12 hex of SHA-1 of the normalized `guid` |
 | Company list needed | no |

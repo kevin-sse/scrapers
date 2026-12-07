@@ -19,17 +19,19 @@ is needed.
 | `workable` | **live** 2026-12-04, every 3 h | JSON search API (undocumented) | `wk` | no | none (all pages read) | [workable.md](sites/workable.md) |
 | `remoteok` | **live** 2026-12-04, every 24 h | JSON API | `rok` | no | newest ~100 jobs (~4 days) | [remoteok.md](sites/remoteok.md) |
 | `remotive` | **live** 2026-12-04, every 168 h | JSON API, max ~4 calls/day | `rmt` | no | ~16 jobs (~1 month) | [remotive.md](sites/remotive.md) |
-| `himalayas` | planned, step 2 | JSON search API | `him` | no | `max_pages` of search | [himalayas.md](sites/himalayas.md) |
-| `wwr` | planned, step 2: **terms may forbid storing** | RSS | — | no | ~25 items | [wwr.md](sites/wwr.md) |
-| `workingnomads` | planned, step 2 | JSON API (no docs) | — | no | ~38 jobs | [workingnomads.md](sites/workingnomads.md) |
-| `jobicy` | planned, step 2 | JSON API (new endpoint `api/jobs`) | — | no | last 7 days | [jobicy.md](sites/jobicy.md) |
-| `greenhouse` | planned, step 2 | JSON API per board | `gh` | yes | none (whole board) | [greenhouse.md](sites/greenhouse.md) |
-| `lever` | planned, step 2 | JSON API per company | `lv` | yes | none (whole board) | [lever.md](sites/lever.md) |
-| `ashby` | planned, step 2 | JSON API per board | `ab` | yes | none (whole board) | [ashby.md](sites/ashby.md) |
+| `himalayas` | **live** 2026-12-07, every 6 h | JSON search API | `him` | no | 3 pages per search phrase | [himalayas.md](sites/himalayas.md) |
+| `jobicy` | **live** 2026-12-07, every 6 h | JSON feed API, cursor | `jcy` | no | none (whole 7-day feed read) | [jobicy.md](sites/jobicy.md) |
+| `workingnomads` | **live** 2026-12-07, every 12 h | JSON list; link-out redirect gives the company page | `wn` | no | newest ~38 jobs | [workingnomads.md](sites/workingnomads.md) |
+| `wwr` | **live** 2026-12-07, every 24 h (D34) | RSS, 3 category feeds | `wwr` | no | the feeds' items | [wwr.md](sites/wwr.md) |
+| `greenhouse` | **live** 2026-12-07, every 12 h | JSON API per board | `gh` | yes (`source.boards`) | none (whole board) | [greenhouse.md](sites/greenhouse.md) |
+| `lever` | **live** 2026-12-07, every 12 h | JSON API per company | `lv` | yes | none (whole board) | [lever.md](sites/lever.md) |
+| `ashby` | **live** 2026-12-07, every 12 h | JSON API per board | `ab` | yes | none (whole board) | [ashby.md](sites/ashby.md) |
+| `remoterocketship` | **live**, here since 2026-12-07, every 3 h (D32) | page data (`__NEXT_DATA__`), plain HTTP | `rr` | no | 3 pages | [remoterocketship.md](sites/remoterocketship.md) |
+| `builtin` | **live** 2026-12-07, every 12 h (D34) | HTML job cards | `bi` | no | 3 pages | [builtin.md](sites/builtin.md) |
 | `smartrecruiters` | deferred | JSON API per company, paged | `sr` | yes | none | [smartrecruiters.md](sites/smartrecruiters.md) |
 
-Sites run by other services (Remote Rocketship in `job_scraper`, LinkedIn
-and Indeed through TheirStack in `TS`) are listed in the merger repo's
+Sites run by other services (LinkedIn and Indeed through TheirStack in
+`TS`) are listed in the merger repo's
 `architecture/job-sites.md`, which covers all 102 sites surveyed.
 
 Live numbers for each site (last run, counts, errors, pace) are in the

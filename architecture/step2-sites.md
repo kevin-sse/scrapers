@@ -1,6 +1,6 @@
 # Step 2 sites: design and plan
 
-Status: plan, 2026-12-06. Every number here was measured on 2026-12-06 from
+Status: 2.1–2.6 built and live 2026-12-07; 2.7–2.8 next. Every number here was measured on 2026-12-06 from
 this machine, with the scraper's own user agent, unless a line says otherwise.
 
 Step 2 adds one site for each way of fetching jobs, so every kind of source

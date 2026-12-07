@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **planned**, roadmap step 2 |
-| Code | `src/scrapers/sources/wwr.py` (not built) |
+| Status | **live** 2026-12-07; how often = `interval_hours` of its `Scrapers` row (24). Design: [step2-sites.md](../step2-sites.md) |
+| Code | [`src/scrapers/sources/wwr.py`](../../src/scrapers/sources/wwr.py) |
 | Method | RSS feed per category, no key |
 | Company list needed | no |
 

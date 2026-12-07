@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **planned**, roadmap step 2 |
-| Code | `src/scrapers/sources/ashby.py` (not built) |
+| Status | **live** 2026-12-07; how often = `interval_hours` of its `Scrapers` row (12). Design: [step2-sites.md](../step2-sites.md) |
+| Code | [`src/scrapers/sources/ashby.py`](../../src/scrapers/sources/ashby.py) |
 | Method | public JSON API, no key |
 | `job_id` prefix | `ab-{id}` (UUID) |
 | Company list needed | **yes** ([company-discovery.md](../company-discovery.md)) |
