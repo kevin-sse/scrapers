@@ -26,7 +26,13 @@ STATUS_COLUMNS = (
     *PACE_COLUMNS,
 )
 # Written by the merger and the timer; with STATUS_COLUMNS, the only cells services write.
-TRACKING_COLUMNS = ("next_run_at", "last_started_at", "merged_through")
+TRACKING_COLUMNS = (
+    "next_run_at",
+    "last_started_at",
+    "merged_through",
+    "jobs",  # Jobs rows that list the site (merger)
+    "unique_jobs",  # of those, rows no other site found (merger)
+)
 WRITABLE = frozenset(STATUS_COLUMNS + TRACKING_COLUMNS)
 DEFAULT_INTERVAL_H = 6.0  # a blank interval_hours cell
 EARLY_MAX_H = 0.5  # how early a site may run, so sites due close together share one run
