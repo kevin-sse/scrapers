@@ -3,7 +3,9 @@
 Each job site this scraper reads has its own page in [`sites/`](sites/): its
 status, how it's fetched, what data it gives, its options, how often it's
 worth checking, its quirks, and what to edit when it changes. This page is
-the index plus the rules shared by every site.
+the index plus the rules shared by every site. The step 2 sites are designed
+in [step2-sites.md](step2-sites.md): what each supports, how it is read, its
+risks and how they are handled.
 
 Each site is one row in the Jobs sheet's `Scrapers` tab. Its
 `interval_hours` cell sets how often it is fetched, and its `criteria` cell
