@@ -25,7 +25,11 @@ def cases() -> list[tuple[Source, list[Any], dict[str, Any]]]:
         (Himalayas(), [fixture("himalayas.json"), {"jobs": []}], {"queries": ["a"]}),
         (Jobicy(), [fixture("jobicy.json")], {}),
         (WorkingNomads(), [fixture("workingnomads.json")], {}),
-        (WeWorkRemotely(), [fixture_text("wwr.xml")], {}),
+        (
+            WeWorkRemotely(),
+            [fixture_text("wwr.xml")],
+            {"feeds": ["remote-full-stack-programming-jobs"]},
+        ),
         (Greenhouse(), [fixture("greenhouse.json")], {"boards": ["chainguard"]}),
         (Lever(), [fixture("lever.json")], {"boards": {"bellese": "Bellese"}}),
         (Ashby(), [fixture("ashby.json")], {"boards": {"ramp": "Ramp"}}),
@@ -83,12 +87,15 @@ def test_working_nomads_puts_the_company_page_in_job_url() -> None:
     assert len(result.jobs) == 3  # the non-Development job is left out
 
 
-def test_wwr_splits_company_and_title() -> None:
-    result = WeWorkRemotely().fetch(StubHttp([fixture_text("wwr.xml")]), {})
-    job = result.jobs[1]
-    assert (job.company, job.title) == ("Careerflow.ai", "Code Reviewer - C++/C# (LATAM)")
-    assert job.company_url == "https://www.careerflow.ai"
-    assert result.oldest_posted is not None
+def test_wwr_reads_each_feed_and_splits_company_and_title() -> None:
+    feeds = ["remote-full-stack-programming-jobs", "remote-back-end-programming-jobs"]
+    http = StubHttp([fixture_text("wwr.xml"), fixture_text("wwr.xml")])
+    result = WeWorkRemotely().fetch(http, {"feeds": feeds})
+    assert [r[0].rsplit("/", 1)[1] for r in http.requests] == [f + ".rss" for f in feeds]
+    assert len(result.jobs) == 4  # the second feed repeats the first: no duplicates
+    job = result.jobs[0]
+    assert (job.company, job.title) == ("Mercury", "Senior Risk Strategist")
+    assert job.posted_at is not None and result.oldest_posted is not None
 
 
 def test_board_list_forms() -> None:
@@ -157,3 +164,17 @@ def test_builtin_page_without_cards_reports_a_change() -> None:
 def test_unix_times() -> None:
     assert utc_datetime(1796421930926) == utc_datetime(1796421930.926)
     assert utc_datetime(True) is None
+
+
+def test_builtin_work_mode_labels() -> None:
+    from scrapers.sources.builtin import _mode
+
+    labels = [
+        "Remote",
+        "Remote or Hybrid",
+        "In-Office or Remote",
+        "Hybrid",
+        "In-Office",
+        "Mid level",
+    ]
+    assert [_mode(x) for x in labels] == ["remote", "remote", "remote", "hybrid", "onsite", None]

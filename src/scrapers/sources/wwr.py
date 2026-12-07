@@ -20,7 +20,12 @@ from scrapers.http import Http
 from scrapers.sources.base import FetchResult, text
 
 FEED = "https://weworkremotely.com/categories/{feed}.rss"
-DEFAULT_FEEDS = ["remote-programming-jobs"]
+# The combined "remote-programming-jobs" feed stopped updating in November 2026.
+DEFAULT_FEEDS = [
+    "remote-full-stack-programming-jobs",
+    "remote-back-end-programming-jobs",
+    "remote-front-end-programming-jobs",
+]
 _HOMEPAGE = re.compile(r"<strong>URL:</strong>\s*<a href=\"([^\"]+)\"")
 
 
@@ -28,7 +33,9 @@ class WeWorkRemotely:
     name = "wwr"
     option_keys = frozenset({"feeds"})
     used_fields = frozenset({"title", "link", "guid", "pubDate", "region", "description"})
-    known_fields = frozenset({"category", "content"})
+    known_fields = frozenset(
+        {"category", "content", "country", "expires_at", "skills", "state", "type"}
+    )
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         feeds = options.get("feeds") or DEFAULT_FEEDS

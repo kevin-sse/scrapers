@@ -1,153 +1,276 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss">
   <channel>
-    <title>We Work Remotely: Remote jobs in design, programming, marketing and more</title>
-    <link>https://weworkremotely.com/categories/remote-programming-jobs.rss</link>
-    <description>We Work Remotely: Remote jobs in design, programming, marketing and more</description>
+    <title>We Work Remotely: Full-Stack Programming Jobs</title>
+    <link>https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss</link>
+    <description>We Work Remotely: Full-Stack Programming Jobs</description>
     <language>en-US</language>
     <ttl>60</ttl>
     <item>
-      <media:content url="https://wwr-pro.s3.amazonaws.com/logos/0171/6817/logo.gif" type="image/png"/>
-      <title>Elvoro: AI Creative Engineer (Social Media)</title>
+      <title>Mercury: Senior Risk Strategist</title>
       <region>Anywhere in the World</region>
-      <category>Back-End Programming</category>
-      <description>&lt;img src="https://we-work-remotely.imgix.net/logos/0171/6817/logo.gif?ixlib=rails-4.0.0&amp;w=50&amp;h=50&amp;dpr=2&amp;fit=fill&amp;auto=compress" /&gt;
-
-&lt;p&gt;
-  &lt;strong&gt;Headquarters:&lt;/strong&gt; Elvoro
-    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="https://elvoro.com/"&gt;https://elvoro.com/&lt;/a&gt;
-&lt;/p&gt;
-
-&lt;h2&gt;Python AI Creative Engineer (Social Media) – Elvoro Ltd&lt;/h2&gt;
-&lt;p&gt;&amp;nbsp;&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Engagement:&lt;/strong&gt; Project-based contract with planned expansion to Full-time&lt;br&gt;&lt;strong&gt;Location:&lt;/strong&gt; Remote, Worldwide&lt;br&gt;&lt;strong&gt;Compensation:&lt;/strong&gt; To be agreed&lt;/p&gt;
-&lt;p&gt;&amp;nbsp;&lt;/p&gt;
-&lt;h3&gt;&lt;strong&gt;About &amp;amp; Mission&lt;/strong&gt;&lt;/h3&gt;
-&lt;p&gt;Elvoro is a founder-led AI social media marketing and advertising company. We are on an important mission to deliver the world’s best AI-native marketing solutions to our clients for remarkable business growth (without AI slop). The AI revolution has changed what’s possible and our proprietary system, built around 100+ API’s, makes it work. We are now looking for an &lt;strong&gt;expert engineer with exceptional creative taste&lt;/strong&gt; to lead this system.&lt;/p&gt;
-&lt;p&gt;&amp;nbsp;&lt;/p&gt;
-&lt;h3&gt;&lt;strong&gt;Responsibilities&lt;/strong&gt;&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;
-&lt;p&gt;Lead the codebase and creative output of Elvoro’s proprietary social media engine&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Turn client briefs into large-scale short-form videos, carousels, static posts and ads&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Use your exceptional creative taste, knowledge on what type of content goes viral and converts well on social media, and large amounts of performance data to continuously, independently refine and improve the codebase to produce better content output.&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Schedule-post our high-quality content across numerous accounts using social media APIs&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Capture performance data via official APIs and use your creative taste and content conversion knowledge to refine content quality and test new creatives&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Maintain and extend the production codebase. Integrate numerous media and publishing APIs, test changes and monitor failures and cost per approved post&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Fix weak creative hooks, ai slop and pacing and product inaccuracies. Turn successful results into reusable yet unique systems&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Refine, manage and improve our code pipelines that produce thousands of different social media posts using unique processes&lt;/p&gt;
-&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;&amp;nbsp;&lt;/p&gt;
-&lt;h3&gt;&lt;strong&gt;Tech Stack Qualifications&lt;/strong&gt;&lt;/h3&gt;
-&lt;p&gt;Professional software engineering experience building and maintaining large production codebases.&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;
-&lt;p&gt;Advanced &lt;strong&gt;Python&lt;/strong&gt;&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;REST API integrations OAuth 2.0 (eg: Anthropic, Runway, SpaceXSI, Instagram, ...)&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Video, audio and image processing (FFmpeg, MoviePy, Pillow, ...)&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Google Cloud Storage (GCS)&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Git, GitHub, GitHub Actions&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Preferred: SQL, HTML/CSS, JavaScript (React)&lt;/p&gt;
-&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;&amp;nbsp;&lt;/p&gt;
-&lt;h3&gt;&lt;strong&gt;AI-Native Workflow Qualifications&lt;/strong&gt;&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;
-&lt;p&gt;Strong prompt engineering skills. Proactively using AI for efficiency, speed, and quality. Agents such as: Claude Code, Cursor/xAI, Codex, etc.&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;Judgment to manually review AI output and full accountability for all AI-generated code.&lt;/p&gt;
-&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;&amp;nbsp;&lt;/p&gt;
-&lt;h3&gt;&lt;strong&gt;Benefits&lt;/strong&gt;&lt;/h3&gt;
-&lt;p&gt;You get to lead Elvoro’s proprietary AI marketing engine and shape its technical and creative direction alongside the founder. An engineer previously working with Elvoro's founder has now gained a high-level job at Meta. Build a track record leading both engineering and creative production. You’ll lead campaigns for many established consumer brands and learn firsthand which creative decisions build brand awareness with hundreds of millions of views across social media and what turns attention into conversions such as sales and signups. The advantages of an ambitious, early stage startup: Work remotely from anywhere, at any time, on your own terms. Join a straightforward, no-nonsense environment focused on efficiency and results. Impact the world of marketing, get things done with the founder as your only approval point and see your ideas positively impact client campaigns. The codebase you are leading in this job has been built by engineers from TikTok and Stanford.&lt;/p&gt;
-
-&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/elvoro-ai-creative-engineer-social-media?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-back-end-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/elvoro-ai-creative-engineer-social-media?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-back-end-programming-jobs&lt;/a&gt;&lt;/p&gt;
-</description>
-      <pubDate>Wed, 18 Nov 2026 00:12:31 +0000</pubDate>
-      <guid>https://weworkremotely.com/remote-jobs/elvoro-ai-creative-engineer-social-media</guid>
-      <link>https://weworkremotely.com/remote-jobs/elvoro-ai-creative-engineer-social-media?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-back-end-programming-jobs</link>
-    </item><item>
-      <title>Careerflow.ai: Code Reviewer - C++/C# (LATAM)</title>
-      <region>Latin America Only</region>
+      <country></country>
+      <state></state>
+      <skills></skills>
       <category>Full-Stack Programming</category>
+      <type>Full-Time</type>
       <description>
 
 &lt;p&gt;
-  &lt;strong&gt;Headquarters:&lt;/strong&gt; United States
-    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="https://www.careerflow.ai"&gt;https://www.careerflow.ai&lt;/a&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States
 &lt;/p&gt;
 
-&lt;p&gt;&lt;strong&gt;About the Role:&lt;/strong&gt; &lt;br&gt;We are looking for experienced software engineers (tech lead level) who are familiar with high-quality public GitHub repositories and can contribute to this project. This role involves hands-on software engineering work, including development environment automation, issue triaging, and evaluating test coverage and quality&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;What does day-to-day look like:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Analyze and triage GitHub issues across trending open-source libraries.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Set up and configure code repositories, including Dockerization and environment setup.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Evaluating unit test coverage and quality.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Modify and run codebases locally to assess LLM performance in bug-fixing scenarios.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Collaborate with researchers to design and identify repositories and issues that are challenging for LLMs.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Required Skills:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Minimum 3+ years of overall experience&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Strong experience with at least one of the following languages: C++ / C#&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Proficiency with Git, Docker, and basic software pipeline setup.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Ability to understand and navigate complex codebases.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Comfortable running, modifying, and testing real-world projects locally.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Experience contributing to or evaluating open-source projects is a plus.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Nice to Have:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Previous participation in LLM research or evaluation projects.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Experience building or testing developer tools or automation agents.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Perks of Freelancing With Us:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Work in a fully remote environment.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Opportunity to work on cutting-edge AI projects with leading LLM companies.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Offer Details:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Commitments Required: Minimum 40 hours per week with overlap of 4 hours with PST.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Employment type : Contractor assignment (no medical/paid leave)&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Duration of contract : 2-3 weeks; [expected start date is next week]&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Payment: $25 per approved task&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Location : LATAM&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Evaluation Process (approximately 75 mins) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Assessment based review&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;
+&lt;p&gt;Mercury is building a complete finance stack for startups. We work hard to create the easiest and safest banking* experience possible to simplify entrepreneurs' and business owners’ financial lives. To enable this stellar banking experience, we need to have a deep understanding of our customers and how they interact with our product. We are looking to hire a card fraud strategist to bring deep domain expertise and an analytical approach to our Risk Strategy team, driving impact in this crucial space.&lt;/p&gt;
+&lt;p&gt;Risk Strategy is a hybrid team that combines analytics with thought leadership to identify, assess, and mitigate the financial, regulatory, and reputational risks Mercury faces. The team focuses on data-driven insights and process improvements while ensuring a stellar customer experience that fosters trust in our platform.&lt;/p&gt;
+&lt;p&gt;As a Senior Risk Strategist focused on card fraud specifically, you’ll drive key parts of Mercury’s card fraud and dispute strategies, combining data-driven analysis with strategic problem solving. You’ll partner closely with Product, Engineering, Operations, and Compliance to deliver scalable outcomes that enable the business and reduce fraud losses while protecting customer experience.&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;*Mercury is a fintech company, not an FDIC-insured bank. Banking services provided through Choice Financial Group and Column N.A., Members FDIC.&lt;/em&gt;&lt;/p&gt;
+&lt;h3&gt;&lt;strong&gt;As part of the journey, we would expect you to:&lt;/strong&gt;&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Own the day-to-day card fraud rules alongside the existing card fraud strategist. You'll monitor trends, analyze gaps, write and backtest rules, test them in shadow mode, and launch them live&amp;nbsp;&lt;/li&gt;
+&lt;li&gt;Build new card fraud programs from scratch, such as&amp;nbsp; card testing detection, card issuance abuse, and agentic spending controls.&amp;nbsp; You’ll also stand up new coverage when partners or BINs change&lt;/li&gt;
+&lt;li&gt;Research emerging attack patterns, analyze gaps, and deploy new controls and rules to close them&lt;/li&gt;
+&lt;li&gt;Build observability across card abuse typologies, including scalable key risk indicators (KRIs) and alerting&lt;/li&gt;
+&lt;li&gt;Define and track metrics for both risk effectiveness and customer impact, and build executive-ready reports that tell the story of how we're performing.&lt;/li&gt;
+&lt;li&gt;Lead cross-functional efforts with Product, Engineering, Compliance, Legal, and Operations to design and ship scalable solutions. That includes operationalizing new card network rules and tools.&lt;/li&gt;
+&lt;li&gt;Advocate for policy changes backed by what the data shows, and partner with Compliance and Legal to keep solutions aligned with regulatory requirements.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;&lt;strong&gt;Requirements:&lt;/strong&gt;&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;6+ years in analytical roles, including 4+ years in card fraud detection and strategy, with a track record of owning a program or domain end-to-end (startup or high-growth fintech experience a plus)&lt;/li&gt;
+&lt;li&gt;Deep expertise in issuer card fraud, disputes (including Reg E), and authorization strategy, including card network rules and liability frameworks&lt;/li&gt;
+&lt;li&gt;Hands-on experience authoring, backtesting, and tuning rules in a real-time decisioning system (e.g., shadow testing and staged rollouts), including setting thresholds on model scores and weighing false positives against fraud loss&lt;/li&gt;
+&lt;li&gt;Strong SQL proficiency, and comfort automating recurring analysis and monitoring (Python or similar), with the ability to turn data into actionable strategy&lt;/li&gt;
+&lt;li&gt;Track record of leading cross-functional projects with Risk, Product, Compliance, and Operations&lt;/li&gt;
+&lt;li&gt;Excellent verbal and written communication, with the ability to simplify complex risk concepts into clear recommendations for executives and partners&lt;/li&gt;
+&lt;li&gt;Proven ability to operate in ambiguity and make decisions with imperfect information&lt;/li&gt;
+&lt;li&gt;Curious and motivated to work on fraud problems at every lifecycle stage: new product launches, scaling, and legacy optimization&lt;/li&gt;
+&lt;li&gt;Working knowledge of fraud across adjacent domains (e.g., onboarding, ACH, checks, RTP, ATO) and how attackers pivot between them&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Nice-to-Have:&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Familiarity with tokenization and lifecycle controls (network tokens, passkeys, 3DS)&lt;/li&gt;
+&lt;li&gt;Interest or experience in agentic payments and non-human buyer flows, and in defending against AI-enabled attacks such as automated card testing&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Mercury values diversity &amp;amp; belonging and is proud to be an Equal Employment Opportunity employer. All individuals seeking employment at Mercury are considered without regard to race, color, religion, national origin, age, sex, marital status, ancestry, physical or mental disability, veteran status, gender identity, sexual orientation, or any other legally protected characteristic. We are committed to providing reasonable accommodations throughout the recruitment process for applicants with disabilities or special needs. If you need assistance, or an accommodation, please let your recruiter know once you are contacted about a role.&lt;/p&gt;
+&lt;p&gt;#LI-DR1&lt;/p&gt;&lt;div class="content-pay-transparency"&gt;&lt;div class="pay-input"&gt;&lt;div class="description"&gt;&lt;p&gt;&lt;strong&gt;Total Rewards&lt;/strong&gt;&lt;br&gt;The total rewards package at Mercury includes base salary, equity (stock options/RSUs), and benefits.&lt;/p&gt;
+&lt;p&gt;Our salary and equity ranges are highly competitive within the SaaS and fintech industry and are updated regularly using the most reliable compensation survey data for our industry. New hire offers are made based on a candidate’s experience, expertise, geographic location, and internal pay equity relative to peers.&lt;/p&gt;
+&lt;p&gt;Our target new hire base salary ranges for this role are the following&lt;strong&gt;:&lt;/strong&gt;&lt;/p&gt;&lt;/div&gt;&lt;div class="title"&gt;US employees in New York City, Los Angeles, Seattle, or the San Francisco Bay Area:&lt;/div&gt;&lt;div class="pay-range"&gt;&lt;span&gt;$200,700&lt;/span&gt;&lt;span class="divider"&gt;—&lt;/span&gt;&lt;span&gt;$250,900 USD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="pay-input"&gt;&lt;div class="title"&gt;US employees outside of New York City, Los Angeles, Seattle, or the San Francisco Bay Area: &lt;/div&gt;&lt;div class="pay-range"&gt;&lt;span&gt;$200,700&lt;/span&gt;&lt;span class="divider"&gt;—&lt;/span&gt;&lt;span&gt;$250,900 USD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="pay-input"&gt;&lt;div class="title"&gt;Canadian employees (any location):&lt;/div&gt;&lt;div class="pay-range"&gt;&lt;span&gt;$189,700&lt;/span&gt;&lt;span class="divider"&gt;—&lt;/span&gt;&lt;span&gt;$237,100 CAD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 
-&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-c-c-latam?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-c-c-latam?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/mercury-senior-risk-strategist?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/mercury-senior-risk-strategist?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs&lt;/a&gt;&lt;/p&gt;
 </description>
-      <pubDate>Tue, 17 Nov 2026 18:01:44 +0000</pubDate>
-      <guid>https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-c-c-latam</guid>
-      <link>https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-c-c-latam?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-full-stack-programming-jobs</link>
+      <pubDate>Mon, 07 Dec 2026 06:04:26 +0000</pubDate>
+      <expires_at>Wed, 06 Jan 2027 06:04:26 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/mercury-senior-risk-strategist</guid>
+      <link>https://weworkremotely.com/remote-jobs/mercury-senior-risk-strategist?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-full-stack-programming-jobs</link>
     </item><item>
-      <title>Careerflow.ai: Code Reviewer - Golang</title>
-      <region>Latin America Only</region>
+      <title>Mercury: Senior Recruiting Operations Partner</title>
+      <region>Anywhere in the World</region>
+      <country></country>
+      <state></state>
+      <skills></skills>
       <category>Full-Stack Programming</category>
+      <type>Full-Time</type>
       <description>
 
 &lt;p&gt;
-  &lt;strong&gt;Headquarters:&lt;/strong&gt; United States
-    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="https://www.careerflow.ai"&gt;https://www.careerflow.ai&lt;/a&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States
 &lt;/p&gt;
 
-&lt;p&gt;&lt;strong&gt;About the Role:&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;We are looking for experienced software engineers (tech lead level) who are familiar with high-quality public GitHub repositories and can contribute to this project. This role involves hands-on software engineering work, including development environment automation, issue triaging, and evaluating test coverage and quality&lt;/p&gt;&lt;p&gt;&lt;strong&gt;What does day-to-day look like&lt;/strong&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Analyze and triage GitHub issues across trending open-source libraries.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Set up and configure code repositories, including Dockerization and environment setup.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Evaluating unit test coverage and quality.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Modify and run codebases locally to assess LLM performance in bug-fixing scenarios.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Collaborate with researchers to design and identify repositories and issues that are challenging for LLMs.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Required Skills:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Minimum 3+ years of overall experience&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Strong experience with at least one of the following languages: Golang&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Proficiency with Git, Docker, and basic software pipeline setup.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Ability to understand and navigate complex codebases.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Comfortable running, modifying, and testing real-world projects locally.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Experience contributing to or evaluating open-source projects is a plus.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Nice to Have:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Previous participation in LLM research or evaluation projects.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Experience building or testing developer tools or automation agents.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Perks of Freelancing With Us:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Work in a fully remote environment.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Opportunity to work on cutting-edge AI projects with leading LLM companies.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Offer Details:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Commitments Required&lt;/strong&gt;: At least 4 hours per day and minimum 40 hours per week with overlap of 4 hours with PST.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Employment type &lt;/strong&gt;: Contractor assignment (no medical/paid leave)&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Duration of contract &lt;/strong&gt;: 2-3 weeks; [expected start date is next week]&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Payment&lt;/strong&gt;: $25 per approved task&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Location &lt;/strong&gt;: LATAM&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Evaluation Process (approximately 75 mins) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Assessment based review&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;br&gt;&lt;/p&gt;
+&lt;p&gt;At 5:00 a.m. on September 3, 1967, every driver in Sweden moved from the left side of the road to the right. The switch took a morning. Getting ready took four years of public education, and road signs across the country were swapped in one coordinated push. And the roads got safer.&lt;/p&gt;
+&lt;p&gt;The hard part of a big change is the getting ready: helping people trust something new, then making it feel obvious afterward. That's the heart of recruiting operations at Mercury.&lt;/p&gt;
+&lt;p&gt;Mercury is building the financial stack for ambitious companies: banking,* payments, credit, and the workflows around them. Our recruiting team hires the people who build it, across engineering, sales, risk, operations, and everything in between. We run on an ATS, sourcing and scheduling tools, interview intelligence, our headcount planning system, Workday, and a growing library of AI workflows we've built ourselves.&lt;/p&gt;
+&lt;p&gt;In this role, you'll report to our Director of Recruiting and work day to day with our Staff Recruiting Operations Lead. You'll be the accountable owner of the systems our recruiters depend on. You'll lead big changes to how we work, including choosing and moving to new tools when the old ones hold us back. And you'll take our AI work from a set of useful skills to something the whole team runs on. This is a builder role with real autonomy, and what you ship will show up in every hire Mercury makes.&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;*Mercury is a fintech company, not an FDIC-insured bank. Banking services provided through Choice Financial Group and Column N.A., Members FDIC.&lt;/em&gt;&lt;/p&gt;
+&lt;h3&gt;&lt;strong&gt;Here are some things you'll do on the job:&lt;/strong&gt;&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Own our recruiting systems end to end: the ATS, sourcing and scheduling tools, interview intelligence, and the integrations that connect them to Workday and our headcount planning tool.&lt;/li&gt;
+&lt;li&gt;Lead large systems changes as the accountable owner, from vendor evaluation through data mapping, the HRIS integration, cutover, and training.&lt;/li&gt;
+&lt;li&gt;Manage our recruiting vendors: contracts, renewals, costs, and whether each tool still earns its place.&lt;/li&gt;
+&lt;li&gt;Keep the day-to-day running: permissions, offer workflows and approvals, troubleshooting, and the steady stream of "how do I..." questions from recruiters and People Ops. No question is too small.&lt;/li&gt;
+&lt;li&gt;Build AI workflows the team relies on, and make them dependable: tested against real examples, documented, and running on schedules or triggers instead of someone's open laptop.&lt;/li&gt;
+&lt;li&gt;Build and maintain the recruiting context layer, a clean, current home for process docs, role documents, and playbooks that people and AI agents can both find answers in.&lt;/li&gt;
+&lt;li&gt;Work with IT, People Ops, Finance, and our AI team to get changes made, and help the recruiting team absorb a lot of change without losing speed.&lt;/li&gt;
+&lt;li&gt;Answer questions about our hiring data with AI tools and little guidance, and turn what you find into changes in how we work.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;&lt;strong&gt;You should:&lt;/strong&gt;&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Have 5+ years in recruiting or talent operations at a tech company, including admin-level ownership of an ATS (Greenhouse, Ashby, Lever, or similar): permissions, offer workflows, and integrations.&lt;/li&gt;
+&lt;li&gt;Have built AI workflows or automations that other people use every week. We'll ask you to tell us about one.&lt;/li&gt;
+&lt;li&gt;Have led a systems implementation or migration, or a cross-functional project of similar size, from decision to adoption.&lt;/li&gt;
+&lt;li&gt;Build the simplest thing that works. You'd rather ship a rough version this week and improve it with feedback than present a perfect plan next month.&lt;/li&gt;
+&lt;li&gt;Design for everyone who'll use what you build, from a recruiting coordinator to an executive with thirty seconds to spare.&lt;/li&gt;
+&lt;li&gt;Know recruiting from the inside. Full-cycle recruiting experience is a strong plus. At a minimum, you've worked shoulder to shoulder with recruiters and see your job as helping them win.&lt;/li&gt;
+&lt;li&gt;Be comfortable getting things done across teams you don't manage: asking for what you need, giving people context, and saying no to work that doesn't matter.&lt;/li&gt;
+&lt;li&gt;Experience with Ashby, an ATS migration, or Workday integrations is a strong plus.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Mercury values diversity &amp;amp; belonging and is proud to be an Equal Employment Opportunity employer. All individuals seeking employment at Mercury are considered without regard to race, color, religion, national origin, age, sex, marital status, ancestry, physical or mental disability, veteran status, gender identity, sexual orientation, or any other legally protected characteristic. We are committed to providing reasonable accommodations throughout the recruitment process for applicants with disabilities or special needs. If you need assistance, or an accommodation, please let your recruiter know once you are contacted about a role.&lt;/p&gt;
+&lt;p&gt;#LI-AS1&lt;/p&gt;&lt;div class="content-pay-transparency"&gt;&lt;div class="pay-input"&gt;&lt;div class="description"&gt;&lt;p&gt;&lt;strong&gt;Total Rewards&lt;/strong&gt;&lt;br&gt;The total rewards package at Mercury includes base salary, equity (stock options/RSUs), and benefits.&lt;/p&gt;
+&lt;p&gt;Our salary and equity ranges are highly competitive within the SaaS and fintech industry and are updated regularly using the most reliable compensation survey data for our industry. New hire offers are made based on a candidate’s experience, expertise, geographic location, and internal pay equity relative to peers.&lt;/p&gt;
+&lt;p&gt;Our target new hire base salary ranges for this role are the following&lt;strong&gt;:&lt;/strong&gt;&lt;/p&gt;&lt;/div&gt;&lt;div class="title"&gt;US employees in New York City, Los Angeles, Seattle, or the San Francisco Bay Area:&lt;/div&gt;&lt;div class="pay-range"&gt;&lt;span&gt;$154,200&lt;/span&gt;&lt;span class="divider"&gt;—&lt;/span&gt;&lt;span&gt;$192,800 USD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="pay-input"&gt;&lt;div class="title"&gt;US employees outside of New York City, Los Angeles, Seattle, or the San Francisco Bay Area: &lt;/div&gt;&lt;div class="pay-range"&gt;&lt;span&gt;$138,800&lt;/span&gt;&lt;span class="divider"&gt;—&lt;/span&gt;&lt;span&gt;$173,500 USD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="pay-input"&gt;&lt;div class="title"&gt;Canadian employees (any location):&lt;/div&gt;&lt;div class="pay-range"&gt;&lt;span&gt;$145,800&lt;/span&gt;&lt;span class="divider"&gt;—&lt;/span&gt;&lt;span&gt;$182,200 CAD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 
-&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-golang?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-golang?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/mercury-senior-recruiting-operations-partner?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/mercury-senior-recruiting-operations-partner?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs&lt;/a&gt;&lt;/p&gt;
 </description>
-      <pubDate>Tue, 17 Nov 2026 18:01:42 +0000</pubDate>
-      <guid>https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-golang</guid>
-      <link>https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-golang?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-full-stack-programming-jobs</link>
+      <pubDate>Mon, 07 Dec 2026 06:04:14 +0000</pubDate>
+      <expires_at>Wed, 06 Jan 2027 06:04:14 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/mercury-senior-recruiting-operations-partner</guid>
+      <link>https://weworkremotely.com/remote-jobs/mercury-senior-recruiting-operations-partner?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-full-stack-programming-jobs</link>
     </item><item>
-      <media:content url="https://wwr-pro.s3.amazonaws.com/logos/0171/6802/logo.gif" type="image/png"/>
-      <title>WeVote: Director of Content Strategy</title>
-      <region>California</region>
+      <title>Upstart: Senior Manager, Whole Loan Trading &amp; First-Line Model Governance</title>
+      <region>Anywhere in the World</region>
+      <country></country>
+      <state></state>
+      <skills></skills>
       <category>Full-Stack Programming</category>
-      <description>&lt;img src="https://we-work-remotely.imgix.net/logos/0171/6802/logo.gif?ixlib=rails-4.0.0&amp;w=50&amp;h=50&amp;dpr=2&amp;fit=fill&amp;auto=compress" /&gt;
+      <type>Full-Time</type>
+      <description>
 
 &lt;p&gt;
-  &lt;strong&gt;Headquarters:&lt;/strong&gt; Remote
-    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="http://wevote.us"&gt;http://wevote.us&lt;/a&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; United States | Remote
 &lt;/p&gt;
 
-&lt;div class="col col-xs-7 description"&gt;
-&lt;p&gt;&lt;strong&gt;Help Shape How Millions of Voters Engage with Reliable Civic Information&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;WeVote&lt;/strong&gt; is a nonpartisan civic technology nonprofit dedicated to increasing voter participation through innovative digital tools and trusted voter education resources. As a Fast Forward nonprofit technology grantee, WeVote empowers voters with the information they need to make informed decisions and participate confidently in democracy.&lt;/p&gt;&lt;p&gt;We are seeking a strategic and innovative &lt;strong&gt;Director of Content Strategy&lt;/strong&gt; to lead the development and execution of WeVote's content vision across digital channels. This volunteer leadership role is ideal for an experienced content strategist, communications leader, digital marketer, or media professional who is passionate about civic engagement and audience growth.&lt;/p&gt;&lt;p&gt;As Director of Content Strategy, you will define how WeVote communicates with voters, volunteers, supporters, and stakeholders through impactful content initiatives. You will oversee content planning, messaging strategy, editorial priorities, audience engagement efforts, and cross-functional collaboration to expand WeVote's reach and influence.&lt;/p&gt;&lt;h2&gt;What You'll Do&lt;/h2&gt;&lt;h3&gt;Develop Content Strategy&lt;/h3&gt;&lt;p&gt;Create and lead a comprehensive content strategy that aligns with WeVote's mission, organizational goals, audience needs, and voter engagement objectives.&lt;/p&gt;&lt;h3&gt;Drive Audience Growth &amp;amp; Engagement&lt;/h3&gt;&lt;p&gt;Identify opportunities to expand audience reach, increase engagement, and strengthen relationships with voters, volunteers, donors, and supporters through strategic content initiatives.&lt;/p&gt;&lt;h3&gt;Lead Content Planning&lt;/h3&gt;&lt;p&gt;Oversee content roadmaps, editorial calendars, and campaign planning across blogs, newsletters, voter education resources, thought leadership content, and digital communications.&lt;/p&gt;&lt;h3&gt;Shape Organizational Messaging&lt;/h3&gt;&lt;p&gt;Develop messaging frameworks and content guidelines that ensure consistency across all channels while reinforcing WeVote's nonpartisan mission and brand voice.&lt;/p&gt;&lt;h3&gt;Collaborate Across Teams&lt;/h3&gt;&lt;p&gt;Partner with leaders across Product, Political Data, Communications, Marketing, Partnerships, and Volunteer Recruitment to identify content opportunities and align messaging efforts.&lt;/p&gt;&lt;h3&gt;Analyze Content Performance&lt;/h3&gt;&lt;p&gt;Monitor content effectiveness, audience behavior, engagement metrics, and communication trends to continuously improve content strategy and impact.&lt;/p&gt;&lt;h3&gt;Lead Content Contributors&lt;/h3&gt;&lt;p&gt;Provide strategic guidance and leadership to volunteer writers, editors, researchers, content creators, and communications team members.&lt;/p&gt;&lt;h3&gt;Support Thought Leadership Initiatives&lt;/h3&gt;&lt;p&gt;Help position WeVote as a trusted leader in civic technology, voter education, and democratic participation through compelling storytelling and content innovation.&lt;/p&gt;&lt;h2&gt;What We're Looking For&lt;/h2&gt;&lt;h3&gt;Content Strategy Experience&lt;/h3&gt;&lt;p&gt;3+ years of experience in content strategy, communications, digital marketing, content leadership, audience development, media, publishing, or related fields.&lt;/p&gt;&lt;h3&gt;Strategic Thinking&lt;/h3&gt;&lt;p&gt;Demonstrated ability to create and execute content strategies that drive awareness, engagement, audience growth, and organizational impact.&lt;/p&gt;&lt;h3&gt;Audience &amp;amp; Engagement Expertise&lt;/h3&gt;&lt;p&gt;Experience understanding audience needs, developing content journeys, and optimizing content performance across digital channels.&lt;/p&gt;&lt;h3&gt;Strong Communication Skills&lt;/h3&gt;&lt;p&gt;Exceptional writing, editing, messaging, and storytelling abilities with the ability to translate complex topics into clear, accessible content.&lt;/p&gt;&lt;h3&gt;Data-Informed Decision Making&lt;/h3&gt;&lt;p&gt;Comfortable using content analytics, engagement insights, and performance metrics to guide strategic decisions.&lt;/p&gt;&lt;h3&gt;Cross-Functional Leadership&lt;/h3&gt;&lt;p&gt;Experience collaborating with diverse stakeholders and managing projects across multiple teams and initiatives.&lt;/p&gt;&lt;h3&gt;Mission Alignment&lt;/h3&gt;&lt;p&gt;Passion for democracy, civic engagement, voter education, and leveraging content to create meaningful social impact.&lt;/p&gt;&lt;h3&gt;Self-Starter Mentality&lt;/h3&gt;&lt;p&gt;Ability to thrive in a remote, volunteer-driven environment while independently driving strategic initiatives forward.&lt;/p&gt;&lt;h2&gt;Why Join WeVote?&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Help shape how millions of voters access and engage with trusted civic information.&lt;/li&gt;&lt;li&gt;Lead content strategy for a nationally recognized civic technology nonprofit.&lt;/li&gt;&lt;li&gt;Build executive-level experience in digital strategy, communications, and audience development.&lt;/li&gt;&lt;li&gt;Collaborate with mission-driven professionals in technology, media, civic engagement, and nonprofit leadership.&lt;/li&gt;&lt;li&gt;Make a measurable impact on voter participation and democratic engagement.&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Position Details&lt;/h2&gt;&lt;p&gt;&lt;strong&gt;Location:&lt;/strong&gt; Remote (U.S.-based volunteers preferred)&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Time Commitment:&lt;/strong&gt; Approximately 5–10 hours per week&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Compensation:&lt;/strong&gt; Volunteer Position&lt;/p&gt;&lt;p&gt;&lt;strong&gt;* Fraud and phishing warning *&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;&lt;i&gt;Please apply directly via our volunteering portal/ATS at&amp;nbsp;https://wevote.applytojob.com/apply. Do not apply via any other job portals, aggregators, or sites, as your information may not be secure, or the role may no longer be accepting applications. Thank you!!&lt;/i&gt;&lt;/b&gt;&lt;/p&gt; &lt;/div&gt;
+&lt;div class="content-intro"&gt;&lt;p&gt;&lt;strong&gt;About Upstart&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;At Upstart, we’re united by a mission that matters: to radically reduce the cost and complexity of borrowing for all Americans. Every day, we bring creativity, experimentation, and advanced AI to reshape access to credit, helping millions move forward financially with clarity and confidence.&lt;/p&gt;
+&lt;p&gt;As the leading AI lending marketplace, we partner with banks and credit unions to expand access to affordable credit through technology that’s both radically intelligent and deeply human. Our platform runs over one million predictions per borrower using more than 3,000 signals, powering smarter, fairer decisions for millions of customers. But the numbers only hint at the impact. Every idea, every voice, and every contribution moves us closer to a world where credit never stands between people and their financial progress.&lt;/p&gt;
+&lt;p&gt;We’re proudly digital-first, giving most Upstarters the flexibility to do their best work from wherever they thrive, alongside teammates across 80+ cities in the US and Canada. Digital-first doesn’t mean distant. We’re intentional about in-person connection through team onsites, planning sessions, and moments that spark creativity and trust. And whether you choose to work primarily from home or collaborate in-person from one of our offices in Columbus, Austin, the Bay Area, or New York City, you’ll have the support to work in the way that works best for you.&lt;/p&gt;
+&lt;p&gt;If you’re energized by tackling meaningful problems, excited to innovate with purpose, and motivated by work that truly matters, we’d love to hear from you.&lt;/p&gt;&lt;/div&gt;&lt;h4&gt;The Team&lt;/h4&gt;
+&lt;p&gt;Upstart’s Secured Lending organization is building the first-line risk and control infrastructure that will support the next stage of growth across home equity line of credit, auto direct, and auto indirect dealer products. The team helps ensure secured lending products operate with clear governance, durable controls, high-quality execution, and readiness for bank partner and regulatory review.&lt;/p&gt;
+&lt;p&gt;Whole Loan Trading &amp;amp; First-Line Model Governance is responsible for monitoring portfolio-wide trends across loan salability, asset quality, and model performance. This function looks across the portfolio over time — tracking performance against investor and bank partner thresholds, interpreting model execution patterns, identifying systemic risk, and escalating findings before they become repurchase events, partner concerns, or examination issues.&lt;/p&gt;
+&lt;p&gt;As the Senior Manager, Whole Loan Trading &amp;amp; First-Line Model Governance at Upstart, you will own this function end-to-end, reporting directly to the Head of Secured Lending. You will lead a small team of analysts and partner closely with Credit Risk, Capital Markets, Model Risk Management, Product, Engineering, Compliance, Legal, Operations, and bank partners to establish the methodology, monitoring cadence, governance materials, and reporting routines that keep Upstart’s secured lending portfolio within risk appetite and exam-ready.&lt;/p&gt;
+&lt;h4&gt;How you'll make an impact&lt;/h4&gt;
+&lt;ul&gt;
+&lt;li&gt;Lead the secured lending asset quality and loan salability function across home equity line of credit, auto direct, and auto indirect dealer channels, setting the review methodology, operating cadence, reporting standards, and escalation routines for a small team of asset quality analysts.&lt;/li&gt;
+&lt;li&gt;Monitor portfolio-level salability risk across secured lending channels — tracking eligibility adherence trends, defect patterns, collateral documentation quality, and exception concentrations; escalate repurchase and put-back risk to Capital Markets and bank partners before they affect loan sale execution or partner commitments.&lt;/li&gt;
+&lt;li&gt;Monitor asset quality and portfolio performance indicators tied to salability, including early payment defaults, delinquency, loss severity, prepayment, non-performing loan trends, exception patterns, and threshold breaches.&lt;/li&gt;
+&lt;li&gt;Evaluate origination and channel quality across secured lending programs, including collateral documentation completeness, lien perfection, override trends, pricing consistency, dealer or partner performance, concentration risk, and potential fair lending exposure.&lt;/li&gt;
+&lt;li&gt;Own first-line model implementation and performance oversight for secured lending models, including production model monitoring, threshold tracking, version control, use-case boundaries, model inventory updates, change impact assessment, and escalation of performance degradation or out-of-bounds behavior.&lt;/li&gt;
+&lt;li&gt;Translate loan review findings, portfolio trends, and model performance signals into action by identifying root causes, defining remediation plans, tracking issue closure, and escalating risks before they affect loan sale execution, partner commitments, or regulatory readiness..&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h4&gt;Minimum Qualifications&lt;/h4&gt;
+&lt;ul&gt;
+&lt;li&gt;8+ years of experience in business-line credit risk, loan quality, asset-backed or secured lending operations, or first-line model governance supporting secured or asset-backed consumer lending products.&lt;/li&gt;
+&lt;li&gt;Experience with loan-level quality review, loan salability oversight, Capital Markets or investor delivery, repurchase or put-back risk, bank partner audits, collateral documentation review, or pre-sale quality control in a regulated lending environment.&lt;/li&gt;
+&lt;li&gt;Experience monitoring portfolio performance and asset quality indicators across multiple origination channels, including early payment default, delinquency, prepayment, loss severity, non-performing loan trends, credit policy exceptions, threshold breaches, or channel-level pricing and fair lending patterns.&lt;/li&gt;
+&lt;li&gt;Experience with first-line model oversight, production model monitoring, model implementation governance, model inventory documentation, or model performance escalation processes.&lt;/li&gt;
+&lt;li&gt;Experience partnering with Capital Markets, investors, bank partners, or funding teams to evaluate loan eligibility, resolve delivery exceptions, interpret investor requirements, and mitigate repurchase, put-back, or make-whole exposure.&lt;/li&gt;
+&lt;li&gt;Experience leading analysts, managing a review function, or owning cross-functional loan salability, asset quality, credit, or first-line model governance programs.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h4&gt;Preferred Qualifications&lt;/h4&gt;
+&lt;ul&gt;
+&lt;li&gt;Familiarity with auto indirect or dealer channel lending dynamics, including pricing discretion, dealer markup, and fair lending considerations relevant to indirect origination channels; ability to partner with fair lending oversight functions to interpret and escalate channel-level findings.&lt;/li&gt;
+&lt;li&gt;Knowledge of secured lending and secondary-market quality expectations, including exposure to first mortgage or asset-backed lending frameworks such as investor eligibility standards, collateral documentation, lien perfection, representations and warranties, defect remediation, trailing performance thresholds, and repurchase or make-whole risk.&lt;/li&gt;
+&lt;li&gt;Knowledge of consumer lending and fair lending requirements relevant to secured products, including Equal Credit Opportunity Act/Regulation B, Unfair, Deceptive, or Abusive Acts or Practices, Fair Credit Reporting Act, TILA/Regulation Z, dealer markup oversight, adverse action, or credit decisioning controls.&lt;/li&gt;
+&lt;li&gt;Ability to evaluate production model execution, validation outputs, fair lending review outputs, underwriting accuracy, pricing consistency, and performance trends against approved thresholds.&lt;/li&gt;
+&lt;li&gt;Skilled in producing exam-ready policy documents, governance materials, issue tracking, executive summaries, and bank partner reporting.&lt;/li&gt;
+&lt;li&gt;Risk or compliance certification, such as Certified Regulatory Compliance Manager, Financial Risk Manager, or equivalent credential.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Position location&lt;/strong&gt; This role is available in the following locations: Remote&amp;nbsp;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Travel requirements&lt;/strong&gt; As a digital first company, the majority of your work can be accomplished remotely. The majority of our employees can live and work anywhere in the U.S but are encouraged to to still spend high quality time in-person collaborating via regular onsites. The in-person sessions’ cadence varies depending on the team and role; most teams meet once or twice per quarter for 2-4 consecutive days at a time.&lt;/p&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+&lt;p&gt;&lt;span&gt;#LI-REMOTE&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span&gt;#LI-MidSenior&amp;nbsp;&lt;/span&gt;&lt;/p&gt;
+&lt;div&gt;&lt;/div&gt;
+&lt;div&gt;&lt;/div&gt;
+&lt;div&gt;&lt;/div&gt;
+&lt;div&gt;&lt;/div&gt;
+&lt;div&gt;&lt;/div&gt;
+&lt;div&gt;&lt;/div&gt;&lt;div class="content-pay-transparency"&gt;&lt;div class="pay-input"&gt;&lt;div class="description"&gt;&lt;p&gt;&lt;span&gt;At Upstart, your base pay is one part of your total compensation package.&amp;nbsp; The anticipated base salary for this position is expected to be within the below range. Your actual base pay will depend on your geographic location–with our “digital first” philosophy, Upstart uses compensation regions that vary depending on location. Individual pay is also determined by job-related skills, experience, and relevant education or training. Your recruiter can share more about the specific salary range for your preferred location during the hiring process.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span&gt;In addition, Upstart provides employees with target bonuses, equity compensation, and generous benefits packages (including medical, dental, vision, and 401k).&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;&lt;div class="title"&gt;United States | Remote -  Anticipated Base Salary Range&lt;/div&gt;&lt;div class="pay-range"&gt;&lt;span&gt;$172,100&lt;/span&gt;&lt;span class="divider"&gt;—&lt;/span&gt;&lt;span&gt;$238,300 USD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="content-conclusion"&gt;&lt;p&gt;&lt;strong&gt;What you'll love&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;At Upstart, our benefits for full-time employees are designed to support your health, financial well-being, family, and personal growth. Here’s what you can expect:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Competitive compensation, including base pay, bonus opportunities, and annual equity grants that vest quarterly&amp;nbsp;&lt;/li&gt;
+&lt;li&gt;Retirement benefits to help you plan for the future, including a 401(k) or Group Retirement Savings Plan with a company match of $2 for every $1 contributed, up to $15,000 annually (USD in the US, CAD in Canada)&lt;/li&gt;
+&lt;li&gt;Employee Stock Purchase Plan (ESPP) with discounted stock purchase options for eligible employees (US only)&lt;/li&gt;
+&lt;li&gt;Comprehensive health coverage designed to support you and your family, including medical, dental, vision, and wellness resources for US and supplemental health coverage for Canada.&lt;/li&gt;
+&lt;li&gt;Health Savings Account contributions from Upstart for eligible plans (US only)&lt;/li&gt;
+&lt;li&gt;Income protection benefits, including life insurance and disability coverage for added financial security&lt;/li&gt;
+&lt;li&gt;Paid time off, sick leave, and company holidays, in line with local requirements&lt;/li&gt;
+&lt;li&gt;Paid family and parental leave to support caregiving and major life moments (duration varies by country)&lt;/li&gt;
+&lt;li&gt;Family-centered benefits to support fertility, parenthood, and caregiving needs&lt;/li&gt;
+&lt;li&gt;Employee Assistance Program (EAP) offering mental health support and life-centered resources&lt;/li&gt;
+&lt;li&gt;Financial wellness resources, including access to financial planning tools and a financial concierge service (US Only)&lt;/li&gt;
+&lt;li&gt;Annual wellness allowance to support your physical and emotional well-being and personal development, based on what matters most to you&lt;/li&gt;
+&lt;li&gt;Annual productivity allowance to invest in relevant tools and resources you need to do your best work, no matter where you work from&lt;/li&gt;
+&lt;li&gt;Connection and community through team events, all-company updates, and employee resource groups (ERGs)&lt;/li&gt;
+&lt;li&gt;Onsite perks, including catered lunches and fully stocked micro-kitchens when working from one of our offices in the Bay Area, Austin, Columbus, and New York City&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;For roles based in Canada, please note that we are not currently able to hire in Quebec.&lt;/p&gt;
+&lt;p&gt;Upstart is a proud Equal Opportunity Employer. Just as we are dedicated to improving access to affordable credit for all, we are committed to inclusive and fair hiring practices.&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;If you require reasonable accommodation in completing an application, interviewing, completing any pre-employment testing, or otherwise participating in the employee selection process, please email candidate_accommodations@upstart.com&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://www.upstart.com/candidate_privacy_policy"&gt;https://www.upstart.com/candidate_privacy_policy&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;
 
-&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/wevote-director-of-content-strategy?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/wevote-director-of-content-strategy?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/upstart-senior-manager-whole-loan-trading-first-line-model-governance?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/upstart-senior-manager-whole-loan-trading-first-line-model-governance?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs&lt;/a&gt;&lt;/p&gt;
 </description>
-      <pubDate>Mon, 16 Nov 2026 18:32:12 +0000</pubDate>
-      <guid>https://weworkremotely.com/remote-jobs/wevote-director-of-content-strategy</guid>
-      <link>https://weworkremotely.com/remote-jobs/wevote-director-of-content-strategy?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-full-stack-programming-jobs</link>
+      <pubDate>Sun, 06 Dec 2026 18:35:06 +0000</pubDate>
+      <expires_at>Tue, 05 Jan 2027 18:35:06 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/upstart-senior-manager-whole-loan-trading-first-line-model-governance</guid>
+      <link>https://weworkremotely.com/remote-jobs/upstart-senior-manager-whole-loan-trading-first-line-model-governance?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-full-stack-programming-jobs</link>
+    </item><item>
+      <title>Anthropic: Research Operations, External Artifacts</title>
+      <region>Anywhere in the World</region>
+      <country>🇺🇸 United States of America</country>
+      <state></state>
+      <skills></skills>
+      <category>Full-Stack Programming</category>
+      <type>Full-Time</type>
+      <description>
+
+&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; Remote-Friendly, United States
+&lt;/p&gt;
+
+&lt;div class="content-intro"&gt;&lt;h2&gt;&lt;strong&gt;About Anthropic&lt;/strong&gt;&lt;/h2&gt;
+&lt;p&gt;Anthropic’s mission is to create reliable, interpretable, and steerable AI systems. We want AI to be safe and beneficial for our users and for society as a whole. Our team is a quickly growing group of committed researchers, engineers, policy experts, and business leaders working together to build beneficial AI systems.&lt;/p&gt;&lt;/div&gt;&lt;h2&gt;&lt;strong&gt;About the role&lt;/strong&gt;&lt;/h2&gt;
+&lt;p&gt;Every time Anthropic releases a model, we publish a system card: a long-form technical document that describes the model's capabilities, safety properties, evaluation results, and the reasoning behind our deployment decisions. System cards are some of the most consequential and widely read documents we produce, and they are one way we hold ourselves publicly accountable for the safety claims we make.&lt;/p&gt;
+&lt;p&gt;We're hiring a Research Operations Specialist to help own system card production. You'll work embedded with research and safety teams through each launch, coordinating contributions from dozens of researchers, holding the schedule and the open-threads list, and making sure the document ships on time as a single, accurate, internally consistent whole. Along the way you'll do real editorial work: turning results and researcher notes into clear, honest prose and pushing back when an explanation doesn't hold together.&lt;/p&gt;
+&lt;p&gt;System cards sit within a wider family of external safety artifacts, including risk reports and Responsible Scaling Policy (RSP) updates. Part of this role is keeping the system card consistent with those documents so that Anthropic's public safety story reads as one coherent account rather than several.&lt;/p&gt;
+&lt;p&gt;This role sits in Research Operations and works closely with Alignment, Safeguards, Frontier Red Team, and capabilities research. The core of the job is part project management, part translation: keeping a complex, many-author, hard-deadline document on track while making frontier safety research legible to researchers, policymakers, journalists, and the public — without sacrificing precision.&lt;/p&gt;
+&lt;h2&gt;&lt;strong&gt;Key responsibilities&lt;/strong&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Drive system card production end to end — own the timeline, the contributor list, the open-threads tracker, and the definition of done for each launch&lt;/li&gt;
+&lt;li&gt;Coordinate dozens of contributors across Alignment, Safeguards, Frontier Red Team, Interpretability, and capabilities research; chase drafts, resolve differences of perspective, seek ground truth, and run final formatting and polish&lt;/li&gt;
+&lt;li&gt;Edit, and sometimes write, content; work directly with researchers to turn their results, notes, and plots into clear, scientific, non-marketing prose and maintain Anthropic's voice across sections drafted by many different people&lt;/li&gt;
+&lt;li&gt;Guard accuracy and consistency; catch terminology drift, claims that subtly contradict each other, and discrepancies between internal communications and system card drafts&lt;/li&gt;
+&lt;li&gt;Keep the system card aligned with related artifacts; track what's being said in risk reports, RSP disclosures, and other safety documentation so the system card stays consistent with them, and flag conflicts early&lt;/li&gt;
+&lt;li&gt;Improve the process between launches; build and maintain templates, style guidance, contributor guides, checklists, and reusable section scaffolds so each cycle starts from a stronger baseline&lt;/li&gt;
+&lt;li&gt;Pick up other research-adjacent operations and writing, such as internal research summaries, release notes, and documentation that helps research leadership communicate clearly&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;&lt;strong&gt;Minimum qualifications&lt;/strong&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Strong project management and execution skills; able to track dozens of open threads to closure during compressed launch periods with many moving parts and many owners&lt;/li&gt;
+&lt;li&gt;Demonstrated ability to coordinate and influence without direct authority, building trust while chasing drafts and giving constructive editorial feedback&lt;/li&gt;
+&lt;li&gt;Excellent technical writing skills; able to take dense, jargon-heavy source material and produce prose that is precise, honest, and readable by a non-specialist&lt;/li&gt;
+&lt;li&gt;Comfort working closely with researchers; able to read an evaluation results table, ask the right clarifying questions, and push back when an explanation doesn't hold together&lt;/li&gt;
+&lt;li&gt;Working knowledge of large language models (LLMs) at a conceptual level, including fluency with vocabulary such as pretraining, reinforcement learning from human feedback (RLHF), context windows, evals, and red-teaming&lt;/li&gt;
+&lt;li&gt;Data communication literacy; able to identify how a chart or table could be made clearer and more accurate&lt;/li&gt;
+&lt;li&gt;High integrity and a genuine sense of accountability around producing documents that hold Anthropic publicly responsible for its safety claims&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;&lt;strong&gt;Preferred qualifications&lt;/strong&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Familiarity with AI safety, AI policy, alignment research, evaluation methodology, or the RSP landscape beyond baseline LLM knowledge&lt;/li&gt;
+&lt;li&gt;Background in science communication, research publishing, or technical journalism&lt;/li&gt;
+&lt;li&gt;A track record of shipping long-form technical documents, such as research reports, whitepapers, technical standards, regulatory filings, or science journalism&lt;/li&gt;
+&lt;li&gt;Experience with safety, risk, or compliance documentation, such as regulatory submissions, safety cases, security disclosures, or clinical or scientific reporting&lt;/li&gt;
+&lt;li&gt;Skill in visual communication and experience shipping polished, on-brand documents&lt;/li&gt;
+&lt;li&gt;Light scripting or tooling ability (enough to automate a formatting check or wrangle a spreadsheet)&lt;/li&gt;
+&lt;/ul&gt;&lt;div class="content-pay-transparency"&gt;&lt;div class="pay-input"&gt;&lt;div class="description"&gt;&lt;p&gt;The annual compensation range for this role is listed below.&amp;nbsp;&lt;/p&gt;
+&lt;p&gt;For sales roles, the range provided is the role’s On Target Earnings ("OTE") range, meaning that the range includes both the sales commissions/sales bonuses target and annual base salary for the role.&lt;/p&gt;&lt;/div&gt;&lt;div class="title"&gt;Annual Salary:&lt;/div&gt;&lt;div class="pay-range"&gt;&lt;span&gt;$210,000&lt;/span&gt;&lt;span class="divider"&gt;—&lt;/span&gt;&lt;span&gt;$260,000 USD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="content-conclusion"&gt;&lt;h2&gt;&lt;strong&gt;Logistics&lt;/strong&gt;&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Minimum education: &lt;/strong&gt;Bachelor’s degree or an equivalent combination of education, training, and/or experience&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Required field of study:&amp;nbsp;&lt;/strong&gt;A field relevant to the role as demonstrated through coursework, training, or professional experience&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Minimum years of experience: &lt;/strong&gt;Years of experience required will correlate with the internal job level requirements for the position&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Location-based hybrid policy:&lt;/strong&gt; Currently, we expect all staff to be in one of our offices at least 25% of the time. However, some roles may require more time in our offices.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Visa sponsorship:&lt;/strong&gt;&amp;nbsp;We do sponsor visas! However, we aren't able to successfully sponsor visas for every role and every candidate. But if we make you an offer, we will make every reasonable effort to get you a visa, and we retain an immigration lawyer to help with this.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;For roles performing work in California: &lt;/strong&gt;We will consider for employment all qualified applicants, including those with arrest or conviction records or criminal histories, in a manner consistent with the requirements of applicable state and local laws, including the San Francisco Fair Chance Ordinance, the City of Los Angeles’ Fair Chance Initiative for Hiring Ordinance, the Los Angeles County Fair Chance Ordinance for Employers, and the California Fair Chance Act.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;We encourage you to apply even if you do not believe you meet every single qualification.&lt;/strong&gt; Not all strong candidates will meet every single qualification as listed.&amp;nbsp; Research shows that people who identify as being from underrepresented groups are more prone to experiencing imposter syndrome and doubting the strength of their candidacy, so we urge you not to exclude yourself prematurely and to submit an application if you're interested in this work. We think AI systems like the ones we're building have enormous social and ethical implications. We think this makes representation even more important, and we strive to include a range of diverse perspectives on our team.&lt;br&gt;&lt;br&gt;&lt;strong&gt;Your safety matters to us.&lt;/strong&gt; To protect yourself from potential scams, remember that Anthropic recruiters only contact you from&amp;nbsp;@anthropic.com&amp;nbsp;email addresses. In some cases, we may partner with vetted recruiting agencies who will identify themselves as working on behalf of Anthropic. Be cautious of emails from other domains. Legitimate Anthropic recruiters will never ask for money, fees, or banking information before your first day. If you're ever unsure about a communication, don't click any links—visit&amp;nbsp;&lt;a class="c-link c-link--underline" href="http://anthropic.com/careers"&gt;anthropic.com/careers&lt;/a&gt;&amp;nbsp;directly for confirmed position openings.&lt;/p&gt;
+&lt;h2&gt;&lt;strong&gt;How we're different&lt;/strong&gt;&lt;/h2&gt;
+&lt;p&gt;We believe that the highest-impact AI research will be big science. At Anthropic we work as a single cohesive team on just a few large-scale research efforts. And we value impact — advancing our long-term goals of steerable, trustworthy AI — rather than work on smaller and more specific puzzles. We view AI research as an empirical science, which has as much in common with physics and biology as with traditional efforts in computer science. We're an extremely collaborative group, and we host frequent research discussions to ensure that we are pursuing the highest-impact work at any given time. As such, we greatly value communication skills.&lt;/p&gt;
+&lt;p&gt;The easiest way to understand our research directions is to read our recent research. This research continues many of the directions our team worked on prior to Anthropic, including: GPT-3, Circuit-Based Interpretability, Multimodal Neurons, Scaling Laws, AI &amp;amp; Compute, Concrete Problems in AI Safety, and Learning from Human Preferences.&lt;/p&gt;
+&lt;h2&gt;&lt;strong&gt;Come work with us!&lt;/strong&gt;&lt;/h2&gt;
+&lt;p&gt;Anthropic is a public benefit corporation headquartered in San Francisco. We offer competitive compensation and benefits, optional equity donation matching, generous vacation and parental leave, flexible working hours, and a lovely office space in which to collaborate with colleagues. &lt;strong&gt;Guidance on Candidates' AI Usage:&lt;/strong&gt;&amp;nbsp;Learn about&amp;nbsp;&lt;a class="c-link" href="https://www.anthropic.com/candidate-ai-guidance"&gt;our policy&lt;/a&gt; for using AI in our application process.&lt;/p&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/anthropic-research-operations-external-artifacts?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/anthropic-research-operations-external-artifacts?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs&lt;/a&gt;&lt;/p&gt;
+</description>
+      <pubDate>Sun, 06 Dec 2026 18:32:09 +0000</pubDate>
+      <expires_at>Tue, 05 Jan 2027 18:32:09 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/anthropic-research-operations-external-artifacts</guid>
+      <link>https://weworkremotely.com/remote-jobs/anthropic-research-operations-external-artifacts?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-full-stack-programming-jobs</link>
     </item></channel></rss>

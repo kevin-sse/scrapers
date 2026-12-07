@@ -27,7 +27,7 @@ class Greenhouse:
     known_fields = frozenset(
         {"ai_disclaimer", "ai_opt_out_request_url", "application_deadline", "data_compliance"}
         | {"departments", "include_ai_disclaimer", "internal_job_id", "language", "metadata"}
-        | {"offices", "requisition_id", "updated_at"}
+        | {"education", "employment", "offices", "requisition_id", "updated_at"}
     )
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:

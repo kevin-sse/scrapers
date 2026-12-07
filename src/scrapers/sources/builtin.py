@@ -78,6 +78,14 @@ def split_cards(page_html: str) -> list[tuple[str, str]]:
     ]
 
 
+def _mode(value: str) -> str | None:
+    """Work mode label; "Remote or Hybrid" and "In-Office or Remote" count as remote."""
+    words = set(value.lower().replace(" or ", " ").split())
+    if not words or not words <= set(MODES):
+        return None
+    return next(MODES[m] for m in MODES if m in words)
+
+
 def _age_days(card: str) -> int | None:
     m = _AGE.search(card)
     if not m:
@@ -101,7 +109,7 @@ def parse(card: tuple[str, str], now: datetime) -> tuple[Job | None, set[str]]:
     if attrs:
         found.add("attributes")
     values = [v for _, v in attrs]
-    mode = next((MODES[v.lower()] for v in values if v.lower() in MODES), None)
+    mode = next((m for v in values if (m := _mode(v))), None)
     salary = next((v for v in values if _SALARY.search(v)), "")
     tip = next((a for a, _ in attrs if "data-bs-title" in a), "")
     tip_places = _PLACES.search(tip)
@@ -109,9 +117,7 @@ def parse(card: tuple[str, str], now: datetime) -> tuple[Job | None, set[str]]:
         names = re.findall(r">([^<>]+)<", html.unescape(tip_places.group(1)))
     else:
         names = [
-            v
-            for v in values
-            if v.lower() not in MODES and v != salary and not v.lower().endswith("level")
+            v for v in values if not _mode(v) and v != salary and not v.lower().endswith("level")
         ]
     location = " / ".join(names)
     places = [Place(mode, classify(n).countries, classify(n).worldwide) for n in names] or [
