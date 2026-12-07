@@ -22,7 +22,7 @@ MODES = {"remote": "remote", "hybrid": "hybrid", "onsite": "onsite"}
 
 class Ashby:
     name = "ashby"
-    option_keys = frozenset({"boards"})
+    option_keys = frozenset({"boards", "max_boards"})
     used_fields = frozenset(
         {"id", "title", "jobUrl", "applyUrl", "publishedAt", "isListed", "workplaceType"}
         | {"location", "address", "secondaryLocations", "compensation", "descriptionHtml"}

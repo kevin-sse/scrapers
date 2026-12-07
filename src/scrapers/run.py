@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from scrapers import companies, discovery
+from scrapers.companies import ATS, Company, Registry
 from scrapers.core.cells import parse_hyperlink
 from scrapers.core.clock import parse_stamp, sheet_date, stamp
 from scrapers.core.control import is_due, read_scrapers_tab, write_site_status
@@ -20,9 +23,9 @@ from scrapers.own_sheet import OwnSheet
 from scrapers.pacing import cells as pace_cells
 from scrapers.pacing import measure
 from scrapers.sources.ashby import Ashby
-from scrapers.sources.base import Source, field_changes
+from scrapers.sources.base import FetchResult, Source, board_list, field_changes
 from scrapers.sources.builtin import BuiltIn
-from scrapers.sources.greenhouse import Greenhouse
+from scrapers.sources.greenhouse import BoardsFailed, Greenhouse
 from scrapers.sources.himalayas import Himalayas
 from scrapers.sources.jobicy import Jobicy
 from scrapers.sources.lever import Lever
@@ -54,6 +57,7 @@ SOURCES: dict[str, Source] = {
     )
 }
 ERROR_LIMIT = 300
+MAX_BOARDS = 200  # boards polled per ATS site per run; the rest wait their turn
 
 
 @dataclass
@@ -117,12 +121,33 @@ def run(
     previous = {r.site: r.values for r in rows}
     seen = own.load_seen()
     outcomes: list[SiteOutcome] = []
+    loaded: list[Registry] = []
+
+    def registry() -> Registry:
+        if not loaded:
+            loaded.append(companies.load(client, own_sheet_id))
+        return loaded[0]
 
     for row in rows:
         site = row.site
         prev = previous.get(site, {})
         source = sources.get(site)
-        if source is None:
+        if site == discovery.SITE and not row.enabled:
+            outcome = SiteOutcome(site, "disabled")
+        elif site == discovery.SITE:
+            outcome = _run_discovery(
+                client,
+                jobs_sheet_id,
+                registry,
+                http,
+                sources,
+                row,
+                control.default_criteria,
+                prev,
+                now,
+                force,
+            )
+        elif source is None:
             outcome = SiteOutcome(site, "error", error=f"no adapter for site {site!r}")
         elif not row.enabled:
             outcome = SiteOutcome(site, "disabled")
@@ -141,6 +166,7 @@ def run(
                 today_tab,
                 http,
                 dry_run,
+                registry,
             )
         outcomes.append(outcome)
         log.info(
@@ -158,7 +184,64 @@ def run(
             )
 
     failed = [o for o in outcomes if o.status in ("error", "bad_criteria", "changed")]
+    if loaded and not dry_run:
+        try:
+            companies.save(client, own_sheet_id, loaded[0])
+        except Exception as e:
+            log.error("company list not saved: %s", short(e))
+            return 1
     return 1 if failed else 0
+
+
+def _run_discovery(
+    client: SheetsClient,
+    jobs_sheet_id: str,
+    registry: Callable[[], Registry],
+    http: Http,
+    sources: dict[str, Source],
+    row: Any,
+    default_criteria: str,
+    prev: dict[str, str],
+    now: datetime,
+    force: bool,
+) -> SiteOutcome:
+    try:
+        rules = resolve(default_criteria, row.criteria, discovery.OPTION_KEYS)
+    except CriteriaError as e:
+        return SiteOutcome(discovery.SITE, "bad_criteria", error=str(e)[:ERROR_LIMIT])
+    last = parse_iso(prev.get("last_run_at", ""))
+    if not force and not is_due(last, row.interval_hours, now):
+        return SiteOutcome(discovery.SITE, "skipped")
+    try:
+        counts = discovery.discover(
+            client,
+            jobs_sheet_id,
+            registry(),
+            http,
+            sources,
+            rules,
+            dict(rules.criteria.source),
+            now,
+        )
+    except Exception as e:
+        return SiteOutcome(discovery.SITE, "error", error=short(e))
+    return SiteOutcome(discovery.SITE, "ok", counts=counts)
+
+
+def _due_boards(site: str, options: dict[str, Any], reg: Registry, now: datetime) -> dict[str, str]:
+    """This run's boards from `_companies`; boards still listed in the criteria move there."""
+    for slug, name in board_list(options):
+        reg.add(Company(site, slug, name, "", True, "criteria", iso(now)))
+    budget = int(options.get("max_boards", MAX_BOARDS))
+    return {c.slug: c.company for c in reg.due(site, now, budget)}
+
+
+def _record_boards(
+    site: str, result: FetchResult, rules: Rules, reg: Registry, now: datetime
+) -> None:
+    matches = discovery.board_matches(result, rules)
+    for slug, poll in result.boards.items():
+        reg.record(site, slug, poll.status, len(poll.job_ids), matches.get(slug, 0), now)
 
 
 def _run_site(
@@ -175,6 +258,7 @@ def _run_site(
     today_tab: str,
     http: Http,
     dry_run: bool,
+    registry: Callable[[], Registry],
 ) -> SiteOutcome:
     site = source.name
     try:
@@ -189,10 +273,18 @@ def _run_site(
     if not force and not is_due(last, interval_h, now):
         log.info("site=%s not due (every %g h)", site, interval_h)
         return SiteOutcome(site, "skipped")
+    if site in ATS:
+        reg = registry()
+        options["boards"] = _due_boards(site, options, reg, now)
     try:
         result = source.fetch(http, options)
+    except BoardsFailed as e:
+        _record_boards(site, e.result, rules, reg, now)
+        return SiteOutcome(site, "error", error=short(e))
     except Exception as e:  # one site failing never stops the next
         return SiteOutcome(site, "error", error=short(e))
+    if site in ATS:
+        _record_boards(site, result, rules, reg, now)
 
     matched = 0
     new_rows: list[tuple[str, dict[str, str]]] = []

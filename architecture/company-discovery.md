@@ -1,6 +1,8 @@
 # Company discovery
 
-Status: draft for review, 2026-12-03 (rev 3: aimed at small, newer companies).
+Status: v1 built 2026-12-07 (`companies.py`, `discovery.py`). Sources live:
+Jobs-sheet ATS links, HN, YC. Common Crawl and search are still to come. See
+"What v1 built" at the end for where the build differs from this design.
 
 **Goal (owner, 2026-12-03):** small-to-mid, newer companies that are hiring.
 Big companies are out: after one rejection they block re-applying for months.
@@ -218,7 +220,7 @@ only **appends** new ones.
 (one clear + one write; ~10,000 rows × 8 columns ≈ 80,000 cells, under
 Google's suggested 2 MB per request). No row-by-row writes, so sorting or
 editing `_companies` mid-run can't misplace anything. Columns: `ats`, `slug`,
-`interval`, `last_polled_at`, `last_match_at`, `jobs`, `matches`, `fails`.
+`tier`, `last_polled_at`, `last_match_at`, `jobs`, `matches`, `fails`.
 
 **`_rejected`** — `ats`, `slug`, `source`, `checked_at`, `reason`. Appended.
 
@@ -250,7 +252,39 @@ Workable comes first and needs none of this (owner, 2026-12-03). Then:
 4. **E (search)** — mainly for Lever, which Common Crawl can't see.
 5. **A** — only if later job boards carry ATS links.
 
-## 8. Open questions
+## 8. What v1 built (2026-12-07)
+
+- **One workflow, not two.** Discovery is the `discovery` row of the Scrapers
+  tab (scraper `scrapers`, every 168 h). The timer starts it like any site, and
+  it runs inside `scrape.yml`, so the "same concurrency group" rule holds by
+  construction. There is no `discover.yml`.
+- **Sources, best first:** ATS links in the Jobs sheet's last 14 date tabs
+  (`jobs`; this covers Remote Rocketship and every other site, so R became
+  "our own data"), HN "Who is hiring?" for the last 12 months (`hn`), and the
+  YC hiring list (`yc`): remote, ≤ 200 people, launched 2022 or later. YC
+  guesses each company's YC slug and website name on Ashby, then Greenhouse,
+  then Lever.
+- **Each candidate is read once.** 404 on every guess → `_rejected` ("no such
+  board", or ats `none` for a YC company with no board anywhere). More than
+  `max_open_jobs` (100) open jobs → `_rejected`. Otherwise → `_companies`, and
+  its first state row is written from that read. Rejections are retried after
+  90 days. `max_checks` (300) caps the board calls per run; the rest wait for
+  next week.
+- **The size gate is open jobs only.** No source gives employee counts for
+  HN and Jobs-sheet companies, so `max_employees` is not used.
+- **`_company_state.tier`** replaces `interval`: `hot` (matches last time;
+  every run), `warm` (jobs but no match; 24 h), `cold` (no jobs; 7 days),
+  `dead` (3 404s in a row; rechecked after 90 days). Timeouts, 429s and 5xx
+  never count against a board. Matches ignore posting age, so a board stays
+  hot while it posts the roles we want.
+- **ATS sites poll from `_companies`.** Each run takes up to `max_boards`
+  (200) due boards, hot first, then the longest waiting. Boards still in a
+  site's `source.boards` criteria move into `_companies` (source `criteria`)
+  on its next run; after that the criteria list is no longer needed.
+- Options (the `discovery` row's `criteria` → `source`): `max_open_jobs`,
+  `max_checks`, `jobs_days`, `hn_months`, `yc_max_team`, `yc_min_launch_year`.
+
+## 9. Open questions
 
 1. Size gate defaults: `max_employees` 500, `max_open_jobs` 100 — right
    numbers for you?

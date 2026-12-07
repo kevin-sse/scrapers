@@ -22,7 +22,7 @@ MODES = {"remote": "remote", "hybrid": "hybrid", "on-site": "onsite"}
 
 class Lever:
     name = "lever"
-    option_keys = frozenset({"boards"})
+    option_keys = frozenset({"boards", "max_boards"})
     used_fields = frozenset(
         {"id", "text", "hostedUrl", "applyUrl", "createdAt", "workplaceType", "country"}
         | {"categories", "salaryRange", "description", "lists", "additional"}

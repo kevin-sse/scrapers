@@ -168,6 +168,18 @@ class FakeSheets:
         if self.after_update:
             self.after_update(spreadsheet_id, ranges)
 
+    def clear(self, spreadsheet_id: str, ranges: Sequence[str]) -> None:
+        self.calls.append("clear")
+        for r in ranges:
+            title, row1, col1, row2, col2 = _parse(r)
+            grid = self._tab(spreadsheet_id, title).grid
+            for ri in range((row1 or 1) - 1, row2 if row2 is not None else len(grid)):
+                if ri < len(grid):
+                    row = grid[ri]
+                    end = (col2 + 1) if col2 is not None else len(row)
+                    for ci in range(col1 or 0, min(end, len(row))):
+                        row[ci] = ""
+
     def add_tab(
         self, spreadsheet_id: str, title: str, header: Sequence[str], hidden: bool = False
     ) -> None:

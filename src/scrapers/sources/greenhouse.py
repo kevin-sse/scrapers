@@ -13,14 +13,14 @@ from scrapers.core.ids import make_id
 from scrapers.core.job import Job
 from scrapers.core.location import classify
 from scrapers.http import Http, HttpError
-from scrapers.sources.base import FetchResult, board_list, obj, text, utc_date
+from scrapers.sources.base import BoardPoll, FetchResult, board_list, obj, text, utc_date
 
 URL = "https://boards-api.greenhouse.io/v1/boards/{board}/jobs"
 
 
 class Greenhouse:
     name = "greenhouse"
-    option_keys = frozenset({"boards"})
+    option_keys = frozenset({"boards", "max_boards"})
     used_fields = frozenset(
         {"id", "title", "absolute_url", "location", "first_published", "company_name", "content"}
     )
@@ -41,22 +41,37 @@ class Greenhouse:
                 result.jobs.append(job)
 
 
+class BoardsFailed(ValueError):
+    """No board could be read; `result.boards` still says what happened to each."""
+
+    def __init__(self, message: str, result: FetchResult) -> None:
+        super().__init__(message)
+        self.result = result
+
+
 def fetch_boards(site: str, http: Http, boards: list[tuple[str, str]], read: Any) -> FetchResult:
-    """Read every board; a board that is gone is noted, never a failure of the site."""
+    """Read every board. A board that is gone (404) or failing is noted, never a site failure."""
     result = FetchResult(complete=True)
-    gone: list[str] = []
     for board, company in boards:
+        before = len(result.jobs)
         try:
             read(http, board, company, result)
         except HttpError as e:
-            if e.status != 404:
-                raise
-            gone.append(board)
-    result.notes.append(f"boards {len(boards) - len(gone)}")
+            result.boards[board] = BoardPoll("gone" if e.status == 404 else "error")
+            continue
+        jobs = result.jobs[before:]
+        result.boards[board] = BoardPoll(
+            "ok", [j.job_id for j in jobs], jobs[0].company if jobs else ""
+        )
+    gone = [b for b, p in result.boards.items() if p.status == "gone"]
+    failed = [b for b, p in result.boards.items() if p.status == "error"]
+    result.notes.append(f"boards {len(boards) - len(gone) - len(failed)}")
     if gone:
         result.notes.append(f"boards gone: {', '.join(gone)}"[:200])
-    if boards and len(gone) == len(boards):
-        raise ValueError(f"{site}: every board answered 404")
+    if failed:
+        result.notes.append(f"boards failed: {', '.join(failed)}"[:200])
+    if boards and not any(p.status == "ok" for p in result.boards.values()):
+        raise BoardsFailed(f"{site}: no board could be read", result)
     return result
 
 

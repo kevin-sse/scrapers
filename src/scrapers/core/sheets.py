@@ -58,6 +58,8 @@ class SheetsClient(Protocol):
         option: InputOption,
     ) -> None: ...
 
+    def clear(self, spreadsheet_id: str, ranges: Sequence[str]) -> None: ...
+
     def add_tab(
         self, spreadsheet_id: str, title: str, header: Sequence[str], hidden: bool = False
     ) -> None: ...
@@ -165,6 +167,13 @@ class GoogleSheets:
                 "data": [{"range": r, "values": [list(x) for x in v]} for r, v in data],
             },
         )
+
+    def clear(self, spreadsheet_id: str, ranges: Sequence[str]) -> None:
+        """Empty the cells of each range (formatting and the grid size stay)."""
+        if ranges:
+            self._call(
+                "POST", f"{API}/{spreadsheet_id}/values:batchClear", json={"ranges": list(ranges)}
+            )
 
     def add_tab(
         self, spreadsheet_id: str, title: str, header: Sequence[str], hidden: bool = False

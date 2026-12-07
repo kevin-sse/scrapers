@@ -18,6 +18,15 @@ from scrapers.http import Http
 
 
 @dataclass
+class BoardPoll:
+    """One company board's poll: `ok`, `gone` (404) or `error` (timeout, 429, 5xx)."""
+
+    status: str
+    job_ids: list[str] = field(default_factory=list)
+    name: str = ""  # the company name when the API gives one
+
+
+@dataclass
 class FetchResult:
     jobs: list[Job] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)  # short facts for last_counts / the log
@@ -27,6 +36,8 @@ class FetchResult:
     complete: bool = False
     # Top-level field names seen in the raw items, to notice when the site changes.
     fields_seen: set[str] = field(default_factory=set)
+    # Company board sites: each board polled, by board name.
+    boards: dict[str, BoardPoll] = field(default_factory=dict)
 
     def saw(self, item: Mapping[str, Any], posted_key: str) -> None:
         """Note one raw item (before any filtering): its fields and posting time."""
@@ -115,6 +126,8 @@ def board_list(options: dict[str, Any]) -> list[tuple[str, str]]:
         return [(str(k).strip(), v.strip()) for k, v in boards.items() if str(k).strip()]
     if isinstance(boards, list) and all(isinstance(b, str) for b in boards):
         return [(b.strip(), "") for b in boards if b.strip()]
+    if boards is None:
+        return []
     raise ValueError("source.boards must be a list of board names or {board: company}")
 
 
