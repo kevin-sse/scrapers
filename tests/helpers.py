@@ -15,6 +15,10 @@ def fixture(name: str) -> Any:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
+def fixture_text(name: str) -> str:
+    return (FIXTURES / name).read_text(encoding="utf-8")
+
+
 class StubHttp(Http):
     """Returns canned responses in order; records every request."""
 
@@ -22,6 +26,7 @@ class StubHttp(Http):
         super().__init__(client=None, min_gap_s=0, sleep=lambda _s: None)
         self.responses = list(responses)
         self.requests: list[tuple[str, dict[str, str] | None]] = []
+        self.redirects: dict[str, str] = {}
 
     def get_json(self, url: str, params: dict[str, str] | None = None) -> Any:
         self.requests.append((url, dict(params) if params else None))
@@ -31,3 +36,9 @@ class StubHttp(Http):
         if isinstance(response, Exception):
             raise response
         return response
+
+    def get_text(self, url: str, params: dict[str, str] | None = None) -> Any:
+        return self.get_json(url, params)
+
+    def redirect_target(self, url: str) -> str | None:
+        return self.redirects.get(url)

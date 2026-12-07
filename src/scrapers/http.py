@@ -44,7 +44,7 @@ class Http:
                 self._sleep(self._min_gap - gap)
         self._last[host] = time.monotonic()
 
-    def get_json(self, url: str, params: dict[str, str] | None = None) -> Any:
+    def _get(self, url: str, params: dict[str, str] | None) -> httpx.Response:
         host = urlsplit(url).netloc
         for attempt in range(TRIES):
             self._wait_turn(host)
@@ -62,11 +62,28 @@ class Http:
                 continue
             if r.status_code >= 400:
                 raise HttpError(url, r.status_code)
-            try:
-                return r.json()
-            except ValueError:
-                raise HttpError(url, r.status_code, "response is not JSON") from None
+            return r
         raise AssertionError("unreachable")
+
+    def get_json(self, url: str, params: dict[str, str] | None = None) -> Any:
+        r = self._get(url, params)
+        try:
+            return r.json()
+        except ValueError:
+            raise HttpError(url, r.status_code, "response is not JSON") from None
+
+    def get_text(self, url: str, params: dict[str, str] | None = None) -> str:
+        """An HTML page or XML feed, for sites without a JSON API."""
+        return self._get(url, params).text
+
+    def redirect_target(self, url: str) -> str | None:
+        """Where a link-out URL points, read from its redirect without following it."""
+        self._wait_turn(urlsplit(url).netloc)
+        try:
+            r = self._client.get(url, follow_redirects=False)
+        except httpx.TransportError:
+            return None
+        return r.headers.get("location") if r.is_redirect else None
 
     def close(self) -> None:
         self._client.close()

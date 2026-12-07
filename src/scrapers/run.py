@@ -19,15 +19,40 @@ from scrapers.http import Http
 from scrapers.own_sheet import OwnSheet
 from scrapers.pacing import cells as pace_cells
 from scrapers.pacing import measure
+from scrapers.sources.ashby import Ashby
 from scrapers.sources.base import Source, field_changes
+from scrapers.sources.builtin import BuiltIn
+from scrapers.sources.greenhouse import Greenhouse
+from scrapers.sources.himalayas import Himalayas
+from scrapers.sources.jobicy import Jobicy
+from scrapers.sources.lever import Lever
 from scrapers.sources.remoteok import RemoteOK
+from scrapers.sources.remoterocketship import RemoteRocketship
 from scrapers.sources.remotive import Remotive
 from scrapers.sources.workable import Workable
+from scrapers.sources.workingnomads import WorkingNomads
+from scrapers.sources.wwr import WeWorkRemotely
 
 log = logging.getLogger(__name__)
 
 SCRAPER = "scrapers"
-SOURCES: dict[str, Source] = {s.name: s for s in (Workable(), RemoteOK(), Remotive())}
+SOURCES: dict[str, Source] = {
+    s.name: s
+    for s in (
+        Workable(),
+        RemoteOK(),
+        Remotive(),
+        Himalayas(),
+        Jobicy(),
+        WorkingNomads(),
+        WeWorkRemotely(),
+        Greenhouse(),
+        Lever(),
+        Ashby(),
+        RemoteRocketship(),
+        BuiltIn(),
+    )
+}
 ERROR_LIMIT = 300
 
 

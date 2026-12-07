@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss">
+  <channel>
+    <title>We Work Remotely: Remote jobs in design, programming, marketing and more</title>
+    <link>https://weworkremotely.com/categories/remote-programming-jobs.rss</link>
+    <description>We Work Remotely: Remote jobs in design, programming, marketing and more</description>
+    <language>en-US</language>
+    <ttl>60</ttl>
+    <item>
+      <media:content url="https://wwr-pro.s3.amazonaws.com/logos/0171/6817/logo.gif" type="image/png"/>
+      <title>Elvoro: AI Creative Engineer (Social Media)</title>
+      <region>Anywhere in the World</region>
+      <category>Back-End Programming</category>
+      <description>&lt;img src="https://we-work-remotely.imgix.net/logos/0171/6817/logo.gif?ixlib=rails-4.0.0&amp;w=50&amp;h=50&amp;dpr=2&amp;fit=fill&amp;auto=compress" /&gt;
+
+&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; Elvoro
+    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="https://elvoro.com/"&gt;https://elvoro.com/&lt;/a&gt;
+&lt;/p&gt;
+
+&lt;h2&gt;Python AI Creative Engineer (Social Media) – Elvoro Ltd&lt;/h2&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Engagement:&lt;/strong&gt; Project-based contract with planned expansion to Full-time&lt;br&gt;&lt;strong&gt;Location:&lt;/strong&gt; Remote, Worldwide&lt;br&gt;&lt;strong&gt;Compensation:&lt;/strong&gt; To be agreed&lt;/p&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+&lt;h3&gt;&lt;strong&gt;About &amp;amp; Mission&lt;/strong&gt;&lt;/h3&gt;
+&lt;p&gt;Elvoro is a founder-led AI social media marketing and advertising company. We are on an important mission to deliver the world’s best AI-native marketing solutions to our clients for remarkable business growth (without AI slop). The AI revolution has changed what’s possible and our proprietary system, built around 100+ API’s, makes it work. We are now looking for an &lt;strong&gt;expert engineer with exceptional creative taste&lt;/strong&gt; to lead this system.&lt;/p&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+&lt;h3&gt;&lt;strong&gt;Responsibilities&lt;/strong&gt;&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;Lead the codebase and creative output of Elvoro’s proprietary social media engine&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Turn client briefs into large-scale short-form videos, carousels, static posts and ads&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Use your exceptional creative taste, knowledge on what type of content goes viral and converts well on social media, and large amounts of performance data to continuously, independently refine and improve the codebase to produce better content output.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Schedule-post our high-quality content across numerous accounts using social media APIs&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Capture performance data via official APIs and use your creative taste and content conversion knowledge to refine content quality and test new creatives&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Maintain and extend the production codebase. Integrate numerous media and publishing APIs, test changes and monitor failures and cost per approved post&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Fix weak creative hooks, ai slop and pacing and product inaccuracies. Turn successful results into reusable yet unique systems&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Refine, manage and improve our code pipelines that produce thousands of different social media posts using unique processes&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+&lt;h3&gt;&lt;strong&gt;Tech Stack Qualifications&lt;/strong&gt;&lt;/h3&gt;
+&lt;p&gt;Professional software engineering experience building and maintaining large production codebases.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;Advanced &lt;strong&gt;Python&lt;/strong&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;REST API integrations OAuth 2.0 (eg: Anthropic, Runway, SpaceXSI, Instagram, ...)&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Video, audio and image processing (FFmpeg, MoviePy, Pillow, ...)&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Google Cloud Storage (GCS)&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Git, GitHub, GitHub Actions&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Preferred: SQL, HTML/CSS, JavaScript (React)&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+&lt;h3&gt;&lt;strong&gt;AI-Native Workflow Qualifications&lt;/strong&gt;&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;Strong prompt engineering skills. Proactively using AI for efficiency, speed, and quality. Agents such as: Claude Code, Cursor/xAI, Codex, etc.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Judgment to manually review AI output and full accountability for all AI-generated code.&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+&lt;h3&gt;&lt;strong&gt;Benefits&lt;/strong&gt;&lt;/h3&gt;
+&lt;p&gt;You get to lead Elvoro’s proprietary AI marketing engine and shape its technical and creative direction alongside the founder. An engineer previously working with Elvoro's founder has now gained a high-level job at Meta. Build a track record leading both engineering and creative production. You’ll lead campaigns for many established consumer brands and learn firsthand which creative decisions build brand awareness with hundreds of millions of views across social media and what turns attention into conversions such as sales and signups. The advantages of an ambitious, early stage startup: Work remotely from anywhere, at any time, on your own terms. Join a straightforward, no-nonsense environment focused on efficiency and results. Impact the world of marketing, get things done with the founder as your only approval point and see your ideas positively impact client campaigns. The codebase you are leading in this job has been built by engineers from TikTok and Stanford.&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/elvoro-ai-creative-engineer-social-media?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-back-end-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/elvoro-ai-creative-engineer-social-media?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-back-end-programming-jobs&lt;/a&gt;&lt;/p&gt;
+</description>
+      <pubDate>Wed, 18 Nov 2026 00:12:31 +0000</pubDate>
+      <guid>https://weworkremotely.com/remote-jobs/elvoro-ai-creative-engineer-social-media</guid>
+      <link>https://weworkremotely.com/remote-jobs/elvoro-ai-creative-engineer-social-media?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-back-end-programming-jobs</link>
+    </item><item>
+      <title>Careerflow.ai: Code Reviewer - C++/C# (LATAM)</title>
+      <region>Latin America Only</region>
+      <category>Full-Stack Programming</category>
+      <description>
+
+&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; United States
+    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="https://www.careerflow.ai"&gt;https://www.careerflow.ai&lt;/a&gt;
+&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;About the Role:&lt;/strong&gt; &lt;br&gt;We are looking for experienced software engineers (tech lead level) who are familiar with high-quality public GitHub repositories and can contribute to this project. This role involves hands-on software engineering work, including development environment automation, issue triaging, and evaluating test coverage and quality&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;What does day-to-day look like:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Analyze and triage GitHub issues across trending open-source libraries.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Set up and configure code repositories, including Dockerization and environment setup.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Evaluating unit test coverage and quality.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Modify and run codebases locally to assess LLM performance in bug-fixing scenarios.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Collaborate with researchers to design and identify repositories and issues that are challenging for LLMs.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Required Skills:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Minimum 3+ years of overall experience&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Strong experience with at least one of the following languages: C++ / C#&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Proficiency with Git, Docker, and basic software pipeline setup.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Ability to understand and navigate complex codebases.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Comfortable running, modifying, and testing real-world projects locally.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Experience contributing to or evaluating open-source projects is a plus.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Nice to Have:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Previous participation in LLM research or evaluation projects.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Experience building or testing developer tools or automation agents.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Perks of Freelancing With Us:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Work in a fully remote environment.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Opportunity to work on cutting-edge AI projects with leading LLM companies.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Offer Details:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Commitments Required: Minimum 40 hours per week with overlap of 4 hours with PST.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Employment type : Contractor assignment (no medical/paid leave)&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Duration of contract : 2-3 weeks; [expected start date is next week]&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Payment: $25 per approved task&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Location : LATAM&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Evaluation Process (approximately 75 mins) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Assessment based review&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-c-c-latam?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-c-c-latam?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs&lt;/a&gt;&lt;/p&gt;
+</description>
+      <pubDate>Tue, 17 Nov 2026 18:01:44 +0000</pubDate>
+      <guid>https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-c-c-latam</guid>
+      <link>https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-c-c-latam?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-full-stack-programming-jobs</link>
+    </item><item>
+      <title>Careerflow.ai: Code Reviewer - Golang</title>
+      <region>Latin America Only</region>
+      <category>Full-Stack Programming</category>
+      <description>
+
+&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; United States
+    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="https://www.careerflow.ai"&gt;https://www.careerflow.ai&lt;/a&gt;
+&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;About the Role:&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;We are looking for experienced software engineers (tech lead level) who are familiar with high-quality public GitHub repositories and can contribute to this project. This role involves hands-on software engineering work, including development environment automation, issue triaging, and evaluating test coverage and quality&lt;/p&gt;&lt;p&gt;&lt;strong&gt;What does day-to-day look like&lt;/strong&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Analyze and triage GitHub issues across trending open-source libraries.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Set up and configure code repositories, including Dockerization and environment setup.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Evaluating unit test coverage and quality.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Modify and run codebases locally to assess LLM performance in bug-fixing scenarios.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Collaborate with researchers to design and identify repositories and issues that are challenging for LLMs.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Required Skills:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Minimum 3+ years of overall experience&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Strong experience with at least one of the following languages: Golang&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Proficiency with Git, Docker, and basic software pipeline setup.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Ability to understand and navigate complex codebases.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Comfortable running, modifying, and testing real-world projects locally.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Experience contributing to or evaluating open-source projects is a plus.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Nice to Have:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Previous participation in LLM research or evaluation projects.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Experience building or testing developer tools or automation agents.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Perks of Freelancing With Us:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Work in a fully remote environment.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Opportunity to work on cutting-edge AI projects with leading LLM companies.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Offer Details:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Commitments Required&lt;/strong&gt;: At least 4 hours per day and minimum 40 hours per week with overlap of 4 hours with PST.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Employment type &lt;/strong&gt;: Contractor assignment (no medical/paid leave)&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Duration of contract &lt;/strong&gt;: 2-3 weeks; [expected start date is next week]&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Payment&lt;/strong&gt;: $25 per approved task&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;&lt;strong&gt;Location &lt;/strong&gt;: LATAM&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Evaluation Process (approximately 75 mins) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Assessment based review&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;br&gt;&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-golang?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-golang?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs&lt;/a&gt;&lt;/p&gt;
+</description>
+      <pubDate>Tue, 17 Nov 2026 18:01:42 +0000</pubDate>
+      <guid>https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-golang</guid>
+      <link>https://weworkremotely.com/remote-jobs/careerflow-ai-code-reviewer-golang?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-full-stack-programming-jobs</link>
+    </item><item>
+      <media:content url="https://wwr-pro.s3.amazonaws.com/logos/0171/6802/logo.gif" type="image/png"/>
+      <title>WeVote: Director of Content Strategy</title>
+      <region>California</region>
+      <category>Full-Stack Programming</category>
+      <description>&lt;img src="https://we-work-remotely.imgix.net/logos/0171/6802/logo.gif?ixlib=rails-4.0.0&amp;w=50&amp;h=50&amp;dpr=2&amp;fit=fill&amp;auto=compress" /&gt;
+
+&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; Remote
+    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="http://wevote.us"&gt;http://wevote.us&lt;/a&gt;
+&lt;/p&gt;
+
+&lt;div class="col col-xs-7 description"&gt;
+&lt;p&gt;&lt;strong&gt;Help Shape How Millions of Voters Engage with Reliable Civic Information&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;WeVote&lt;/strong&gt; is a nonpartisan civic technology nonprofit dedicated to increasing voter participation through innovative digital tools and trusted voter education resources. As a Fast Forward nonprofit technology grantee, WeVote empowers voters with the information they need to make informed decisions and participate confidently in democracy.&lt;/p&gt;&lt;p&gt;We are seeking a strategic and innovative &lt;strong&gt;Director of Content Strategy&lt;/strong&gt; to lead the development and execution of WeVote's content vision across digital channels. This volunteer leadership role is ideal for an experienced content strategist, communications leader, digital marketer, or media professional who is passionate about civic engagement and audience growth.&lt;/p&gt;&lt;p&gt;As Director of Content Strategy, you will define how WeVote communicates with voters, volunteers, supporters, and stakeholders through impactful content initiatives. You will oversee content planning, messaging strategy, editorial priorities, audience engagement efforts, and cross-functional collaboration to expand WeVote's reach and influence.&lt;/p&gt;&lt;h2&gt;What You'll Do&lt;/h2&gt;&lt;h3&gt;Develop Content Strategy&lt;/h3&gt;&lt;p&gt;Create and lead a comprehensive content strategy that aligns with WeVote's mission, organizational goals, audience needs, and voter engagement objectives.&lt;/p&gt;&lt;h3&gt;Drive Audience Growth &amp;amp; Engagement&lt;/h3&gt;&lt;p&gt;Identify opportunities to expand audience reach, increase engagement, and strengthen relationships with voters, volunteers, donors, and supporters through strategic content initiatives.&lt;/p&gt;&lt;h3&gt;Lead Content Planning&lt;/h3&gt;&lt;p&gt;Oversee content roadmaps, editorial calendars, and campaign planning across blogs, newsletters, voter education resources, thought leadership content, and digital communications.&lt;/p&gt;&lt;h3&gt;Shape Organizational Messaging&lt;/h3&gt;&lt;p&gt;Develop messaging frameworks and content guidelines that ensure consistency across all channels while reinforcing WeVote's nonpartisan mission and brand voice.&lt;/p&gt;&lt;h3&gt;Collaborate Across Teams&lt;/h3&gt;&lt;p&gt;Partner with leaders across Product, Political Data, Communications, Marketing, Partnerships, and Volunteer Recruitment to identify content opportunities and align messaging efforts.&lt;/p&gt;&lt;h3&gt;Analyze Content Performance&lt;/h3&gt;&lt;p&gt;Monitor content effectiveness, audience behavior, engagement metrics, and communication trends to continuously improve content strategy and impact.&lt;/p&gt;&lt;h3&gt;Lead Content Contributors&lt;/h3&gt;&lt;p&gt;Provide strategic guidance and leadership to volunteer writers, editors, researchers, content creators, and communications team members.&lt;/p&gt;&lt;h3&gt;Support Thought Leadership Initiatives&lt;/h3&gt;&lt;p&gt;Help position WeVote as a trusted leader in civic technology, voter education, and democratic participation through compelling storytelling and content innovation.&lt;/p&gt;&lt;h2&gt;What We're Looking For&lt;/h2&gt;&lt;h3&gt;Content Strategy Experience&lt;/h3&gt;&lt;p&gt;3+ years of experience in content strategy, communications, digital marketing, content leadership, audience development, media, publishing, or related fields.&lt;/p&gt;&lt;h3&gt;Strategic Thinking&lt;/h3&gt;&lt;p&gt;Demonstrated ability to create and execute content strategies that drive awareness, engagement, audience growth, and organizational impact.&lt;/p&gt;&lt;h3&gt;Audience &amp;amp; Engagement Expertise&lt;/h3&gt;&lt;p&gt;Experience understanding audience needs, developing content journeys, and optimizing content performance across digital channels.&lt;/p&gt;&lt;h3&gt;Strong Communication Skills&lt;/h3&gt;&lt;p&gt;Exceptional writing, editing, messaging, and storytelling abilities with the ability to translate complex topics into clear, accessible content.&lt;/p&gt;&lt;h3&gt;Data-Informed Decision Making&lt;/h3&gt;&lt;p&gt;Comfortable using content analytics, engagement insights, and performance metrics to guide strategic decisions.&lt;/p&gt;&lt;h3&gt;Cross-Functional Leadership&lt;/h3&gt;&lt;p&gt;Experience collaborating with diverse stakeholders and managing projects across multiple teams and initiatives.&lt;/p&gt;&lt;h3&gt;Mission Alignment&lt;/h3&gt;&lt;p&gt;Passion for democracy, civic engagement, voter education, and leveraging content to create meaningful social impact.&lt;/p&gt;&lt;h3&gt;Self-Starter Mentality&lt;/h3&gt;&lt;p&gt;Ability to thrive in a remote, volunteer-driven environment while independently driving strategic initiatives forward.&lt;/p&gt;&lt;h2&gt;Why Join WeVote?&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Help shape how millions of voters access and engage with trusted civic information.&lt;/li&gt;&lt;li&gt;Lead content strategy for a nationally recognized civic technology nonprofit.&lt;/li&gt;&lt;li&gt;Build executive-level experience in digital strategy, communications, and audience development.&lt;/li&gt;&lt;li&gt;Collaborate with mission-driven professionals in technology, media, civic engagement, and nonprofit leadership.&lt;/li&gt;&lt;li&gt;Make a measurable impact on voter participation and democratic engagement.&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Position Details&lt;/h2&gt;&lt;p&gt;&lt;strong&gt;Location:&lt;/strong&gt; Remote (U.S.-based volunteers preferred)&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Time Commitment:&lt;/strong&gt; Approximately 5–10 hours per week&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Compensation:&lt;/strong&gt; Volunteer Position&lt;/p&gt;&lt;p&gt;&lt;strong&gt;* Fraud and phishing warning *&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;&lt;i&gt;Please apply directly via our volunteering portal/ATS at&amp;nbsp;https://wevote.applytojob.com/apply. Do not apply via any other job portals, aggregators, or sites, as your information may not be secure, or the role may no longer be accepting applications. Thank you!!&lt;/i&gt;&lt;/b&gt;&lt;/p&gt; &lt;/div&gt;
+
+&lt;p&gt;&lt;strong&gt;To apply:&lt;/strong&gt; &lt;a href="https://weworkremotely.com/remote-jobs/wevote-director-of-content-strategy?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs"&gt;https://weworkremotely.com/remote-jobs/wevote-director-of-content-strategy?utm_source=rss&amp;amp;utm_medium=feed&amp;amp;utm_campaign=remote-full-stack-programming-jobs&lt;/a&gt;&lt;/p&gt;
+</description>
+      <pubDate>Mon, 16 Nov 2026 18:32:12 +0000</pubDate>
+      <guid>https://weworkremotely.com/remote-jobs/wevote-director-of-content-strategy</guid>
+      <link>https://weworkremotely.com/remote-jobs/wevote-director-of-content-strategy?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-full-stack-programming-jobs</link>
+    </item></channel></rss>

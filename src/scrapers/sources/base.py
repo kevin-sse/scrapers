@@ -13,6 +13,7 @@ from typing import Any, Protocol
 
 from scrapers.core.clock import sheet_date
 from scrapers.core.job import Job
+from scrapers.core.location import Place, classify, country_code
 from scrapers.http import Http
 
 
@@ -47,7 +48,9 @@ class Source(Protocol):
 
 
 def utc_datetime(value: object) -> datetime | None:
-    """UTC time from an ISO 8601 string; a string with no zone counts as UTC."""
+    """UTC time from ISO 8601 text (no zone counts as UTC) or a Unix time (seconds or ms)."""
+    if isinstance(value, int | float) and not isinstance(value, bool) and value > 0:
+        return datetime.fromtimestamp(value / 1000 if value > 1e11 else value, UTC)
     if not isinstance(value, str) or not value.strip():
         return None
     try:
@@ -90,3 +93,31 @@ def field_changes(source: Source, result: FetchResult) -> tuple[list[str], list[
     missing = sorted(source.used_fields - result.fields_seen)
     new = sorted(result.fields_seen - source.known_fields - source.used_fields)
     return missing, new
+
+
+def places_from_names(names: list[str], mode: str | None) -> list[Place]:
+    """One place per country or region name as a site lists them ("USA", "Europe", ...)."""
+    out: list[Place] = []
+    for name in names:
+        code = country_code(name)
+        if code:
+            out.append(Place(mode, frozenset({code})))
+        elif name.strip():
+            p = classify(name)
+            out.append(Place(mode or p.work_mode, p.countries, p.worldwide))
+    return out
+
+
+def board_list(options: dict[str, Any]) -> list[tuple[str, str]]:
+    """`source.boards`: board names, or {board: company name} for APIs that omit the name."""
+    boards = options.get("boards")
+    if isinstance(boards, dict) and all(isinstance(v, str) for v in boards.values()):
+        return [(str(k).strip(), v.strip()) for k, v in boards.items() if str(k).strip()]
+    if isinstance(boards, list) and all(isinstance(b, str) for b in boards):
+        return [(b.strip(), "") for b in boards if b.strip()]
+    raise ValueError("source.boards must be a list of board names or {board: company}")
+
+
+def obj(value: Any) -> dict[str, Any]:
+    """A nested JSON object, or an empty one when the field is missing or not an object."""
+    return value if isinstance(value, dict) else {}

@@ -1,0 +1,159 @@
+"""Step 2 sites, each read from a saved live response."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from helpers import StubHttp, fixture, fixture_text
+
+from scrapers.http import HttpError
+from scrapers.sources.ashby import Ashby
+from scrapers.sources.base import Source, board_list, field_changes, utc_datetime
+from scrapers.sources.builtin import BuiltIn
+from scrapers.sources.greenhouse import Greenhouse
+from scrapers.sources.himalayas import Himalayas
+from scrapers.sources.jobicy import Jobicy
+from scrapers.sources.lever import Lever
+from scrapers.sources.remoterocketship import RemoteRocketship, page_url
+from scrapers.sources.workingnomads import WorkingNomads
+from scrapers.sources.wwr import WeWorkRemotely
+
+
+def cases() -> list[tuple[Source, list[Any], dict[str, Any]]]:
+    return [
+        (Himalayas(), [fixture("himalayas.json"), {"jobs": []}], {"queries": ["a"]}),
+        (Jobicy(), [fixture("jobicy.json")], {}),
+        (WorkingNomads(), [fixture("workingnomads.json")], {}),
+        (WeWorkRemotely(), [fixture_text("wwr.xml")], {}),
+        (Greenhouse(), [fixture("greenhouse.json")], {"boards": ["chainguard"]}),
+        (Lever(), [fixture("lever.json")], {"boards": {"bellese": "Bellese"}}),
+        (Ashby(), [fixture("ashby.json")], {"boards": {"ramp": "Ramp"}}),
+        (RemoteRocketship(), [fixture_text("remoterocketship.html")], {"max_pages": 1}),
+        (BuiltIn(), [fixture_text("builtin.html")], {"max_pages": 1}),
+    ]
+
+
+def test_saved_responses_match_each_sources_field_lists() -> None:
+    for source, pages, options in cases():
+        result = source.fetch(StubHttp(pages), options)
+        assert result.jobs, source.name
+        assert field_changes(source, result) == ([], []), source.name
+
+
+def test_every_job_has_the_contract_basics() -> None:
+    for source, pages, options in cases():
+        for job in source.fetch(StubHttp(pages), options).jobs:
+            assert job.site == source.name
+            assert job.job_id and job.title and job.job_url.startswith("https://")
+            assert job.job_url in job.apply_links or job.apply_links[0] == job.job_url
+
+
+def test_himalayas_searches_each_phrase_until_an_empty_page() -> None:
+    http = StubHttp([fixture("himalayas.json"), {"jobs": []}])
+    result = Himalayas().fetch(http, {"queries": ["backend engineer"], "max_pages": 3})
+    assert [r[1]["page"] for r in http.requests if r[1]] == ["1", "2"]
+    assert http.requests[0][1] is not None and http.requests[0][1]["country"] == "US"
+    assert all(j.job_id.startswith("him-") and j.work_mode == "remote" for j in result.jobs)
+
+
+def test_jobicy_follows_the_cursor_and_is_complete_at_the_end() -> None:
+    first = {**fixture("jobicy.json"), "hasMore": True, "nextCursor": "abc"}
+    http = StubHttp([first, {**fixture("jobicy.json"), "jobs": []}])
+    result = Jobicy().fetch(http, {})
+    assert http.requests[1][1] is not None and http.requests[1][1]["cursor"] == "abc"
+    assert result.complete
+    job = result.jobs[0]
+    assert job.job_id == "jcy-167777"
+    assert job.salary == "180,880–342,000 USD yearly"
+    assert {c for p in job.places for c in p.countries} == {"GB", "US"}
+
+
+def test_working_nomads_puts_the_company_page_in_job_url() -> None:
+    http = StubHttp([fixture("workingnomads.json")])
+    http.redirects["https://www.workingnomads.com/job/go/2068767/"] = "https://lemon.io/jobs/1"
+    result = WorkingNomads().fetch(http, {})
+    job = next(j for j in result.jobs if j.job_id == "wn-2068767")
+    assert job.job_url == "https://lemon.io/jobs/1"
+    assert job.apply_links == [
+        "https://lemon.io/jobs/1",
+        "https://www.workingnomads.com/job/go/2068767/",
+    ]
+    assert all(j.places[0].work_mode == "remote" for j in result.jobs)
+    assert len(result.jobs) == 3  # the non-Development job is left out
+
+
+def test_wwr_splits_company_and_title() -> None:
+    result = WeWorkRemotely().fetch(StubHttp([fixture_text("wwr.xml")]), {})
+    job = result.jobs[1]
+    assert (job.company, job.title) == ("Careerflow.ai", "Code Reviewer - C++/C# (LATAM)")
+    assert job.company_url == "https://www.careerflow.ai"
+    assert result.oldest_posted is not None
+
+
+def test_board_list_forms() -> None:
+    assert board_list({"boards": ["a", " b "]}) == [("a", ""), ("b", "")]
+    assert board_list({"boards": {"ramp": "Ramp"}}) == [("ramp", "Ramp")]
+    with pytest.raises(ValueError):
+        board_list({"boards": "ramp"})
+
+
+def test_a_board_that_is_gone_does_not_fail_the_site() -> None:
+    http = StubHttp([HttpError("https://x", 404), fixture("greenhouse.json")])
+    result = Greenhouse().fetch(http, {"boards": ["oldco", "chainguard"]})
+    assert result.jobs and result.complete
+    assert "boards gone: oldco" in result.notes
+
+
+def test_every_board_gone_is_an_error() -> None:
+    with pytest.raises(ValueError):
+        Greenhouse().fetch(StubHttp([HttpError("https://x", 404)]), {"boards": ["oldco"]})
+
+
+def test_lever_and_ashby_take_company_names_from_the_list() -> None:
+    lv = Lever().fetch(StubHttp([fixture("lever.json")]), {"boards": {"bellese": "Bellese"}})
+    assert lv.jobs[0].company == "Bellese"
+    assert lv.jobs[0].salary == "108,700–125,300 USD per year"
+    ab = Ashby().fetch(StubHttp([fixture("ashby.json")]), {"boards": {"ramp": "Ramp"}})
+    assert ab.jobs[0].title == "Software Engineer, Security, Cloud"  # trimmed
+    assert ab.jobs[0].work_mode == "hybrid"  # workplaceType, not isRemote
+
+
+def test_remote_rocketship_prefers_the_company_posting() -> None:
+    result = RemoteRocketship().fetch(
+        StubHttp([fixture_text("remoterocketship.html")]), {"max_pages": 1}
+    )
+    job = result.jobs[0]
+    assert job.job_id == "rr-21021477"
+    assert job.job_url.startswith("https://ats.rippling.com/")
+    assert job.apply_links[1].startswith("https://www.remoterocketship.com/publicjobs/")
+
+
+def test_remote_rocketship_page_change_is_an_error() -> None:
+    with pytest.raises(ValueError, match="page changed"):
+        RemoteRocketship().fetch(StubHttp(["<html></html>"]), {})
+
+
+def test_remote_rocketship_page_url_sets_the_page() -> None:
+    assert "page=2" in page_url("https://www.remoterocketship.com/?page=1&sort=DateAdded", 2)
+
+
+def test_builtin_reads_cards() -> None:
+    result = BuiltIn().fetch(StubHttp([fixture_text("builtin.html")]), {"max_pages": 1})
+    job = result.jobs[0]
+    assert job.job_id == "bi-12880571"
+    assert job.company == "Wasabi Technologies"
+    assert job.salary == "125K-140K Annually"
+    assert job.location == "Canada / United States of America"
+    assert job.posted_at is not None
+
+
+def test_builtin_page_without_cards_reports_a_change() -> None:
+    source = BuiltIn()
+    result = source.fetch(StubHttp(["<html>redesigned</html>"]), {})
+    assert "job-card" in field_changes(source, result)[0]
+
+
+def test_unix_times() -> None:
+    assert utc_datetime(1796421930926) == utc_datetime(1796421930.926)
+    assert utc_datetime(True) is None
