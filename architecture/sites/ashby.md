@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **live** 2026-12-07; how often = `interval_hours` of its `Scrapers` row (12). Design: [step2-sites.md](../step2-sites.md) |
+| Status | **live** 2026-12-07; how often = `interval_hours` of its `Scrapers` row (24). Design: [step2-sites.md](../step2-sites.md) |
 | Code | [`src/scrapers/sources/ashby.py`](../../src/scrapers/sources/ashby.py) |
 | Method | public JSON API, no key |
 | `job_id` prefix | `ab-{id}` (UUID) |

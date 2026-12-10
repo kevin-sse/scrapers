@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **live** 2026-12-07; how often = `interval_hours` of its `Scrapers` row (6). Design: [step2-sites.md](../step2-sites.md) |
+| Status | **live** 2026-12-07; how often = `interval_hours` of its `Scrapers` row (3). Design: [step2-sites.md](../step2-sites.md) |
 | Code | [`src/scrapers/sources/jobicy.py`](../../src/scrapers/sources/jobicy.py) |
 | Method | public JSON API, no key |
 | Company list needed | no |
