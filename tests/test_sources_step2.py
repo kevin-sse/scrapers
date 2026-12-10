@@ -424,3 +424,49 @@ def test_remotefirstjobs_splits_company_from_the_last_at() -> None:
 
     assert split_title("Engineer at Scale at Acme") == ("Engineer at Scale", "Acme")
     assert split_title("Engineer") == ("Engineer", "")
+
+
+def test_a16z_reads_the_filtered_portfolio_jobs_page() -> None:
+    from scrapers.sources.a16z import PARAMS, URL, A16z
+
+    http = StubHttp([fixture_text("a16z.html")])
+    source = A16z()
+    result = source.fetch(http, {})
+    assert http.requests == [(URL, PARAMS)]
+    assert field_changes(source, result) == ([], [])
+    assert len(result.jobs) == 5
+    first = result.jobs[0]
+    assert first.job_id == "a16z-mn7cmg2ndgkcydw9hwzm3kthcs8ks584"
+    assert first.company == "Pinterest"
+    assert first.job_url == "https://www.pinterestcareers.com/jobs/?gh_jid=8464429"
+    assert first.salary.startswith("USD 268,084")
+    assert result.notes == ["total 353"]
+
+
+def test_a16z_page_that_ignored_the_filter_is_an_error() -> None:
+    from scrapers.sources.a16z import A16z
+
+    page = fixture_text("a16z.html").replace("country:us", "country:any")
+    with pytest.raises(ValueError, match="filter not applied"):
+        A16z().fetch(StubHttp([page]), {})
+
+
+def test_greylock_keeps_remote_jobs_with_their_countries() -> None:
+    from scrapers.sources.greylock import URL, Greylock
+
+    http = StubHttp([fixture_text("greylock.html")])
+    source = Greylock()
+    result = source.fetch(http, {})
+    assert http.requests == [(URL, None)]
+    assert field_changes(source, result) == ([], [])
+    # The fifth job's work mode is "unknown", so it is dropped.
+    assert [j.title for j in result.jobs][-1] == "Technical Support Engineer"
+    assert len(result.jobs) == 4
+    first, _, no_place, singapore = result.jobs
+    assert first.company == "Braintrust Data"
+    assert first.job_url.startswith("https://jobs.ashbyhq.com/Braintrust/")
+    assert "utm_source" not in first.job_url
+    assert str(first.posted_at) == "2026-12-10"  # a bare date, not shifted to Central
+    assert first.places[0].countries == frozenset({"US"})
+    assert no_place.places == []
+    assert singapore.places[0].countries == frozenset({"SG"})

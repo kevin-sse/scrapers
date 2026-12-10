@@ -22,12 +22,14 @@ from scrapers.http import Http
 from scrapers.own_sheet import OwnSheet
 from scrapers.pacing import cells as pace_cells
 from scrapers.pacing import measure
+from scrapers.sources.a16z import A16z
 from scrapers.sources.adzuna import Adzuna
 from scrapers.sources.ashby import Ashby
 from scrapers.sources.base import FetchResult, Source, board_list, field_changes
 from scrapers.sources.builtin import BuiltIn
 from scrapers.sources.fourdayweek import FourDayWeek
 from scrapers.sources.greenhouse import BoardsFailed, Greenhouse
+from scrapers.sources.greylock import Greylock
 from scrapers.sources.himalayas import Himalayas
 from scrapers.sources.hn import HackerNews
 from scrapers.sources.jobgether import Jobgether
@@ -70,6 +72,8 @@ SOURCES: dict[str, Source] = {
         VentureFizz(),
         FourDayWeek(),
         RemoteFirstJobs(),
+        A16z(),
+        Greylock(),
     )
 }
 ERROR_LIMIT = 300
