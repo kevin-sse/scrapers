@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — **DISCOVERY** (one-time): a hand-edited list, updated monthly |
+| Status | **live** 2026-12-10 as a company-discovery page (discovery `pages` finder, default list) |
 | Method | plain HTTP; static Squarespace page, links in the HTML |
 | Company list needed | no |
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — **DISCOVERY**: NYC office jobs, almost no remote; good list of ~390 NYC startups |
+| Status | researched 2026-12-10 — verdict: **SKIP**: allowed, but its jobs are NYC office roles |
 | Method | plain HTTP; sitemap (company and job URLs); job pages carry JSON-LD and the ATS link |
 | Company list needed | no |
 

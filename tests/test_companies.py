@@ -137,12 +137,15 @@ def test_discovery_adds_small_boards_and_rejects_big_or_missing_ones() -> None:
     fake = discovery_sheet()
     reg = listed("known")
     http = StubHttp(
-        [{"hits": []}, [], "", gh_board("Software Engineer"), gh_board("a", "b", "c"), GONE]
+        [{"hits": []}, [], "", "", gh_board("Software Engineer"), gh_board("a", "b", "c"), GONE]
     )
     rules = resolve(DEFAULT, "")
     counts = discover(fake, JOBS, reg, http, SOURCES, rules, {"max_open_jobs": 2}, NOW)
 
-    assert counts == "candidates 3 (jobs 3, hn 0, yc 0, tsj 0) · checked 3 · added 1 · rejected 2"
+    assert (
+        counts
+        == "candidates 3 (jobs 3, hn 0, yc 0, tsj 0, pages 0) · checked 3 · added 1 · rejected 2"
+    )
     assert [c.slug for c in reg.new_companies] == ["small"]
     assert reg.state[("greenhouse", "small")].tier == HOT
     assert [(r[1], r[4]) for r in reg.new_rejected] == [
@@ -161,7 +164,7 @@ def test_yc_guesses_try_each_ats_until_one_has_a_board() -> None:
         "regions": ["Remote", "United States of America"],
     }
     old = {**yc, "slug": "oldco", "launched_at": 0}
-    http = StubHttp([{"hits": []}, [yc, old], "", GONE, GONE, {"jobs": []}])
+    http = StubHttp([{"hits": []}, [yc, old], "", "", GONE, GONE, {"jobs": []}])
     reg = Registry()
     counts = discover(FakeSheets(), JOBS, reg, http, SOURCES, resolve(DEFAULT, ""), {}, NOW)
     assert "yc 1" in counts and "added 1" in counts
@@ -173,7 +176,7 @@ def test_yc_guesses_try_each_ats_until_one_has_a_board() -> None:
 
 def test_that_startup_job_offers_companies_with_matching_titles() -> None:
     page = fixture_text("thatstartupjob.html")
-    http = StubHttp([{"hits": []}, [], page, "", GONE, GONE, {"jobs": []}])
+    http = StubHttp([{"hits": []}, [], page, "", "", GONE, GONE, {"jobs": []}])
     reg = Registry()
     counts = discover(FakeSheets(), JOBS, reg, http, SOURCES, resolve(DEFAULT, ""), {}, NOW)
     assert "tsj 1" in counts  # the marketing and program-manager cards are not candidates
@@ -182,7 +185,7 @@ def test_that_startup_job_offers_companies_with_matching_titles() -> None:
 
 
 def test_one_discovery_source_down_does_not_stop_the_others() -> None:
-    http = StubHttp([HttpError("https://hn", 503), [], ""])
+    http = StubHttp([HttpError("https://hn", 503), [], "", ""])
     counts = discover(FakeSheets(), JOBS, Registry(), http, SOURCES, resolve(DEFAULT, ""), {}, NOW)
     assert "hn failed" in counts and "yc 0" in counts
 
@@ -223,7 +226,7 @@ def test_discovery_row_runs_weekly_and_saves_what_it_found() -> None:
     lever_job = {"id": "1", "text": "Engineer", "hostedUrl": "https://jobs.lever.co/acme/1"}
     fake_rows = [row("discovery", every="168")]
     fake.put_tab(JOBS, "Scrapers", fake.grid(JOBS, "Scrapers") + fake_rows)
-    http = StubHttp([{"hits": []}, [], "", [lever_job]])
+    http = StubHttp([{"hits": []}, [], "", "", [lever_job]])
     assert run(fake, JOBS, OWN, http, TZ, now=NOW) == 0
     assert "added 1" in status(fake)["discovery"]["last_counts"]
     assert companies.load(fake, OWN).companies[("lever", "acme")].source == "jobs"
@@ -239,3 +242,12 @@ def test_overlapping_runs_do_not_list_a_board_twice() -> None:
         companies.save(fake, OWN, reg)
     assert len(fake.grid(OWN, companies.COMPANIES)) == 2
     assert len(fake.grid(OWN, companies.REJECTED)) == 2
+
+
+def test_discovery_pages_offer_the_boards_they_link_to() -> None:
+    page = fixture_text("impactengine.html")
+    http = StubHttp([{"hits": []}, [], "", page, GONE, GONE])
+    reg = Registry()
+    counts = discover(FakeSheets(), JOBS, reg, http, SOURCES, resolve(DEFAULT, ""), {}, NOW)
+    assert "pages 2" in counts
+    assert http.requests[3] == ("https://www.theimpactengine.com/jobs", None)

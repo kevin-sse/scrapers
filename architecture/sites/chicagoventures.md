@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — **DISCOVERY**: a small portfolio list; use it to find companies, not as a job feed |
+| Status | researched 2026-12-10 — verdict: **SKIP** for discovery: its ~8 companies link to custom career pages, Gem and Rippling, none of which we read |
 | Method | plain HTTP; Webflow CMS list rendered in the HTML, 100 jobs a page, `?80fa4096_page=N` |
 | `job_id` | none needed (not a job source) |
 | Company list needed | no |

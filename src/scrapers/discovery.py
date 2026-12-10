@@ -33,7 +33,7 @@ log = logging.getLogger(__name__)
 SITE = "discovery"
 OPTION_KEYS = frozenset(
     {"max_open_jobs", "max_checks", "jobs_days", "hn_months", "yc_max_team", "yc_min_launch_year"}
-    | {"tsj_pages"}
+    | {"tsj_pages", "pages"}
 )
 DEFAULTS: dict[str, int] = {
     "max_open_jobs": 100,  # larger companies are already covered by the aggregators
@@ -47,6 +47,8 @@ DEFAULTS: dict[str, int] = {
 YC_HIRING = "https://yc-oss.github.io/api/companies/hiring.json"
 YC_REGIONS = frozenset({"Remote", "Fully Remote"})
 # The site's list filter is base64 of "loc=united states&wmrem=1" (US, remote).
+# Public pages that link to portfolio companies' job boards (architecture/sites/*.md).
+DEFAULT_PAGES = ("https://www.theimpactengine.com/jobs",)
 TSJ_LIST = "https://www.thatstartupjob.com/list"
 TSJ_US_REMOTE = "bG9jPXVuaXRlZCBzdGF0ZXMmd21yZW09MQ=="
 _TSJ_CARD = re.compile(
@@ -138,6 +140,15 @@ def from_tsj(http: Http, pages: int, rules: Rules) -> list[Candidate]:
     return out
 
 
+def from_pages(http: Http, urls: Iterable[str]) -> list[Candidate]:
+    """Greenhouse, Lever and Ashby boards linked from each page."""
+    out: list[Candidate] = []
+    for url in urls:
+        for ats, slug in ats_links(http.get_text(url)):
+            out.append(Candidate(ats, (slug,), slug, "pages"))
+    return out
+
+
 def from_yc(http: Http, max_team: int, min_year: int) -> list[Candidate]:
     since = datetime(min_year, 1, 1, tzinfo=UTC).timestamp()
     out: list[Candidate] = []
@@ -200,11 +211,15 @@ def discover(
 ) -> str:
     """Check new candidates within the call budget; returns the counts for the status row."""
     opt = {k: int(options.get(k, v)) for k, v in DEFAULTS.items()}
+    pages = options.get("pages", DEFAULT_PAGES)
+    if not isinstance(pages, list | tuple) or not all(isinstance(p, str) for p in pages):
+        raise ValueError("discovery pages must be a list of URLs")
     finders: list[tuple[str, Callable[[], list[Candidate]]]] = [
         ("jobs", lambda: from_jobs_sheet(client, jobs_sheet_id, opt["jobs_days"])),
         ("hn", lambda: from_hn(http, opt["hn_months"])),
         ("yc", lambda: from_yc(http, opt["yc_max_team"], opt["yc_min_launch_year"])),
         ("tsj", lambda: from_tsj(http, opt["tsj_pages"], rules)),
+        ("pages", lambda: from_pages(http, pages)),
     ]
     found: dict[str, int] = {}
     candidates: list[Candidate] = []

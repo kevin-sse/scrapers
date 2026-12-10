@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — **DISCOVERY**: 50 newest jobs worldwide, no apply link or US-remote filter in the list |
+| Status | researched 2026-12-10 — verdict: **SKIP**: no ATS links or US-remote filter in the list; the apply path is disallowed |
 | Method | plain HTTP; Next.js page data (`self.__next_f` flight data) on `/jobs` |
 | Company list needed | no |
 
