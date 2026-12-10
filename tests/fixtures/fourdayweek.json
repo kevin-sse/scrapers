@@ -1,0 +1,471 @@
+{
+ "data": [
+  {
+   "id": "01a25334-97f7-769f-a59a-104dc938e4fc",
+   "slug": "staff-full-stack-engineer-at-capital-one-b7f52da9",
+   "title": "Staff Full-Stack Engineer",
+   "description": "**We offer a Part-Time Associate Program which allows associates in the program to work 20 to 32 hours per week at a prorated salary, please mention this in your application process**\n\n### Overview\n\n Staff full- Stack Engineer (Remote Eligible) - Director IC\n\nAs a Staff Engineer (Director-IC) at Capital One, you will be part of a community of technical experts working to define the future of banking in the cloud. You will work alongside our talented team of developers, machine learning experts, product managers and people leaders. Our Staff Engineers are leading experts in their domains, helpi",
+   "url": "https://4dayweek.io/job/staff-full-stack-engineer-at-capital-one-b7f52da9",
+   "category": "engineering",
+   "role": "Full-Stack Engineer",
+   "level": "senior",
+   "schedule_type": "4_day_week_pro_rata",
+   "hours_per_week_min": 32,
+   "hours_per_week_max": 32,
+   "work_arrangement": "remote",
+   "locations": [
+    {
+     "country": "United States",
+     "continent": "North America",
+     "latitude": 39.83,
+     "longitude": -98.58,
+     "work_arrangement": "remote",
+     "is_primary": true
+    }
+   ],
+   "salary_min": 24470000,
+   "salary_max": 33510000,
+   "salary_currency": "USD",
+   "salary_period": "year",
+   "skills": [
+    {
+     "name": "Data Architecture",
+     "slug": "data-architecture"
+    },
+    {
+     "name": "Distributed Systems",
+     "slug": "distributed-systems"
+    },
+    {
+     "name": "Enterprise Architecture",
+     "slug": "enterprise-architecture"
+    },
+    {
+     "name": "Mentoring",
+     "slug": "mentoring"
+    },
+    {
+     "name": "Microservices",
+     "slug": "microservices"
+    },
+    {
+     "name": "Solution Architecture",
+     "slug": "solution-architecture"
+    },
+    {
+     "name": "Technical Leadership",
+     "slug": "technical-leadership"
+    }
+   ],
+   "stack": [
+    {
+     "name": "C#",
+     "slug": "csharp"
+    },
+    {
+     "name": "Go",
+     "slug": "go"
+    },
+    {
+     "name": "Java",
+     "slug": "java"
+    },
+    {
+     "name": "JavaScript",
+     "slug": "javascript"
+    },
+    {
+     "name": "Python",
+     "slug": "python"
+    },
+    {
+     "name": "Rust",
+     "slug": "rust"
+    },
+    {
+     "name": "Scala",
+     "slug": "scala"
+    },
+    {
+     "name": "TypeScript",
+     "slug": "typescript"
+    }
+   ],
+   "tools": [
+    {
+     "name": "AWS",
+     "slug": "aws"
+    },
+    {
+     "name": "Azure",
+     "slug": "azure"
+    },
+    {
+     "name": "Google Cloud",
+     "slug": "google-cloud"
+    }
+   ],
+   "posted_at": "2026-12-08T01:11:25Z",
+   "company": {
+    "id": "019b7796-55b1-78b8-87d6-49955e343636",
+    "slug": "capital-one",
+    "name": "Capital One",
+    "url": "https://4dayweek.io/company/capital-one",
+    "website": "https://www.capitalonecareers.com/",
+    "logo_url": "https://media.4dayweek.io/files/1771901598193_9bd30f9032461725.jpg",
+    "short_description": "A forward-thinking financial services company dedicated to innovation, inclusion, and helping everyone prosper through accessible banking solutions.",
+    "country": "United States",
+    "employees": 60000,
+    "schedule_type": "4_day_week_pro_rata",
+    "hours_full_time": 32,
+    "remote_level": "hybrid",
+    "hires_worldwide": false
+   }
+  },
+  {
+   "id": "01a2532d-f048-78c2-8e7e-e6e52ac32da6",
+   "slug": "gtm-engineer-at-tailscale-e9f43b09",
+   "title": "GTM Engineer",
+   "description": "Thank you for considering Tailscale. If this job description resonates with you, please apply. _Frequently cited statistics show that people who identify with historically marginalized groups are likely to apply to jobs only if they meet 100% of the qualifications._ _We encourage you to help us break that statistic!_\n\n**About Tailscale**\n\nTailscale is making safe connection effortless by delivering software that makes it easy to securely interconnect people and their devices, no matter where they are. From hobbyists to multinational corporations, teams of every size use Tailscale each day to p",
+   "url": "https://4dayweek.io/job/gtm-engineer-at-tailscale-e9f43b09",
+   "category": "engineering",
+   "role": "GTM Engineer",
+   "level": "mid",
+   "schedule_type": "flexible_hours",
+   "hours_per_week_min": 40,
+   "hours_per_week_max": 40,
+   "work_arrangement": "remote",
+   "locations": [
+    {
+     "country": "United States",
+     "continent": "North America",
+     "latitude": 39.83,
+     "longitude": -98.58,
+     "work_arrangement": "remote",
+     "is_primary": true
+    }
+   ],
+   "salary_min": 14300000,
+   "salary_max": 17900000,
+   "salary_currency": "USD",
+   "salary_period": "year",
+   "skills": [
+    {
+     "name": "Communication",
+     "slug": "communication"
+    },
+    {
+     "name": "Go-to-Market",
+     "slug": "go-to-market"
+    },
+    {
+     "name": "Production Systems",
+     "slug": "production-systems"
+    },
+    {
+     "name": "Sales Operations",
+     "slug": "sales-operations"
+    },
+    {
+     "name": "workflow automation",
+     "slug": "workflow-automation"
+    }
+   ],
+   "stack": [
+    {
+     "name": "JavaScript",
+     "slug": "javascript"
+    },
+    {
+     "name": "Python",
+     "slug": "python"
+    }
+   ],
+   "tools": [
+    {
+     "name": "APIs",
+     "slug": "apis"
+    },
+    {
+     "name": "SQL",
+     "slug": "sql"
+    }
+   ],
+   "posted_at": "2026-12-08T01:04:09Z",
+   "company": {
+    "id": "01a1d35c-fcac-738d-bf04-af8709d3d861",
+    "slug": "tailscale",
+    "name": "Tailscale",
+    "url": "https://4dayweek.io/company/tailscale",
+    "website": "https://tailscale.com",
+    "logo_url": "https://media.4dayweek.io/files/1794547779652_c6e520835ceaaf9d.jpg",
+    "short_description": "Secure networking software built on WireGuard from a remote-first company with a registered address in Toronto; flexible working hours and 20/16 weeks of parental leave.",
+    "country": "Canada",
+    "schedule_type": "flexible_hours",
+    "hours_full_time": 40,
+    "remote_level": "fully-remote",
+    "hires_worldwide": false
+   }
+  },
+  {
+   "id": "01a25314-fc29-7e32-a429-851be8daf949",
+   "slug": "research-engineer-visual-safety-at-anthropic-77db0962",
+   "title": "Research Engineer, Visual Safety",
+   "description": "### **About Anthropic**\n\nAnthropic’s mission is to create reliable, interpretable, and steerable AI systems. We want AI to be safe and beneficial for our users and for society as a whole. Our team is a quickly growing group of committed researchers, engineers, policy experts, and business leaders working together to build beneficial AI systems.\n\n**About the role**\n\nWe're looking for a research engineer who believes that the safeguards protecting what Claude sees and creates should be as robust as those protecting what it reads and writes. You'll own the end-to-end process of making Claude's vi",
+   "url": "https://4dayweek.io/job/research-engineer-visual-safety-at-anthropic-77db0962",
+   "category": "engineering",
+   "role": "Research Engineer",
+   "level": "senior",
+   "schedule_type": "generous_parental_leave",
+   "hours_per_week_min": 40,
+   "hours_per_week_max": 40,
+   "work_arrangement": "remote",
+   "locations": [
+    {
+     "country": "United States",
+     "continent": "North America",
+     "latitude": 39.83,
+     "longitude": -98.58,
+     "work_arrangement": "remote",
+     "is_primary": true
+    }
+   ],
+   "salary_min": 50000000,
+   "salary_max": 85000000,
+   "salary_currency": "USD",
+   "salary_period": "year",
+   "skills": [
+    {
+     "name": "Adversarial ML",
+     "slug": "adversarial-ml"
+    },
+    {
+     "name": "Classifier training",
+     "slug": "classifier-training"
+    },
+    {
+     "name": "Computer Vision",
+     "slug": "computer-vision"
+    },
+    {
+     "name": "Evals Design",
+     "slug": "evals-design"
+    },
+    {
+     "name": "Red Teaming",
+     "slug": "red-teaming"
+    },
+    {
+     "name": "Reinforcement Learning",
+     "slug": "reinforcement-learning"
+    },
+    {
+     "name": "Training Data Curation",
+     "slug": "training-data-curation"
+    }
+   ],
+   "stack": [
+    {
+     "name": "Vision-Language Models",
+     "slug": "vision-language-models"
+    }
+   ],
+   "posted_at": "2026-12-08T00:36:54Z",
+   "company": {
+    "id": "019e74ae-12b6-7d11-b880-17e88eb0f305",
+    "slug": "anthropic",
+    "name": "Anthropic",
+    "url": "https://4dayweek.io/company/anthropic",
+    "website": "https://www.anthropic.com",
+    "logo_url": "https://media.4dayweek.io/files/1780305926105_595243e8da346d1f.jpg",
+    "short_description": "AI safety and research company building Claude — the AI assistant family. Founded 2021 by former OpenAI execs. 22 weeks fully paid parental leave for ALL parents at every level.",
+    "country": "United States",
+    "employees": 5000,
+    "schedule_type": "generous_parental_leave",
+    "hours_full_time": 40,
+    "remote_level": "hybrid",
+    "hires_worldwide": false
+   }
+  },
+  {
+   "id": "01a25314-f29f-7084-a76d-5640fae1d1a2",
+   "slug": "engineering-manager-commerce-platform-at-anthropic-31f8f3a8",
+   "title": "Engineering Manager, Commerce Platform",
+   "description": "### **About Anthropic**\n\nAnthropic’s mission is to create reliable, interpretable, and steerable AI systems. We want AI to be safe and beneficial for our users and for society as a whole. Our team is a quickly growing group of committed researchers, engineers, policy experts, and business leaders working together to build beneficial AI systems.\n\n### About the role\n\nAnthropic exists to ensure the world safely navigates the transition through transformative AI. Commercial revenue helps fund that work, and how well our commerce platform runs affects how quickly and reliably we can serve the custo",
+   "url": "https://4dayweek.io/job/engineering-manager-commerce-platform-at-anthropic-31f8f3a8",
+   "category": "engineering",
+   "role": "Engineering Manager",
+   "level": "senior",
+   "schedule_type": "generous_parental_leave",
+   "hours_per_week_min": 40,
+   "hours_per_week_max": 40,
+   "work_arrangement": "remote",
+   "locations": [
+    {
+     "country": "United States",
+     "continent": "North America",
+     "latitude": 39.83,
+     "longitude": -98.58,
+     "work_arrangement": "remote",
+     "is_primary": true
+    }
+   ],
+   "salary_min": 40500000,
+   "salary_max": 48500000,
+   "salary_currency": "USD",
+   "salary_period": "year",
+   "skills": [
+    {
+     "name": "API Design",
+     "slug": "api-design"
+    },
+    {
+     "name": "Distributed Systems",
+     "slug": "distributed-systems"
+    },
+    {
+     "name": "Engineering Management",
+     "slug": "engineering-management"
+    },
+    {
+     "name": "Incident Response",
+     "slug": "incident-response"
+    },
+    {
+     "name": "Platform strategy",
+     "slug": "platform-strategy"
+    },
+    {
+     "name": "Reliability Engineering",
+     "slug": "reliability-engineering"
+    },
+    {
+     "name": "Security practices",
+     "slug": "security-practices"
+    },
+    {
+     "name": "Team Leadership",
+     "slug": "team-leadership"
+    },
+    {
+     "name": "hiring and coaching",
+     "slug": "hiring-and-coaching"
+    }
+   ],
+   "tools": [
+    {
+     "name": "Claude",
+     "slug": "claude"
+    }
+   ],
+   "posted_at": "2026-12-08T00:36:51Z",
+   "company": {
+    "id": "019e74ae-12b6-7d11-b880-17e88eb0f305",
+    "slug": "anthropic",
+    "name": "Anthropic",
+    "url": "https://4dayweek.io/company/anthropic",
+    "website": "https://www.anthropic.com",
+    "logo_url": "https://media.4dayweek.io/files/1780305926105_595243e8da346d1f.jpg",
+    "short_description": "AI safety and research company building Claude — the AI assistant family. Founded 2021 by former OpenAI execs. 22 weeks fully paid parental leave for ALL parents at every level.",
+    "country": "United States",
+    "employees": 5000,
+    "schedule_type": "generous_parental_leave",
+    "hours_full_time": 40,
+    "remote_level": "hybrid",
+    "hires_worldwide": false
+   }
+  },
+  {
+   "id": "01a25311-7fce-7159-8890-109075638e49",
+   "slug": "engineering-manager-profile-and-community-at-airbnb-2175816e",
+   "title": "Engineering Manager, Profile & Community",
+   "description": "Airbnb was born in 2007 when two hosts welcomed three guests to their San Francisco home, and has since grown to over 5 million hosts who have welcomed over 2 billion guest arrivals in almost every country across the globe. Every day, hosts offer unique stays and experiences that make it possible for guests to connect with communities in a more authentic way.\n\n**The Community You Will Join:**\n\nAirbnb is powered by our Host and Guest communities. Our teams work on everything from driving improvements for the end-to-end Host and Guest experience to launching new product verticals from the ground",
+   "url": "https://4dayweek.io/job/engineering-manager-profile-and-community-at-airbnb-2175816e",
+   "category": "engineering",
+   "role": "Engineering Manager",
+   "level": "senior",
+   "schedule_type": "flexible_hours",
+   "hours_per_week_min": 40,
+   "hours_per_week_max": 40,
+   "work_arrangement": "remote",
+   "locations": [
+    {
+     "country": "United States",
+     "continent": "North America",
+     "latitude": 39.83,
+     "longitude": -98.58,
+     "work_arrangement": "remote",
+     "is_primary": true
+    }
+   ],
+   "salary_min": 21200000,
+   "salary_max": 26500000,
+   "salary_currency": "USD",
+   "salary_period": "year",
+   "skills": [
+    {
+     "name": "Cross-functional collaboration",
+     "slug": "cross-functional-collaboration"
+    },
+    {
+     "name": "Engineering Leadership",
+     "slug": "engineering-leadership"
+    },
+    {
+     "name": "Mentoring",
+     "slug": "mentoring"
+    },
+    {
+     "name": "Stakeholder Communication",
+     "slug": "stakeholder-communication"
+    },
+    {
+     "name": "Team Management",
+     "slug": "team-management"
+    },
+    {
+     "name": "Technical Vision",
+     "slug": "technical-vision"
+    }
+   ],
+   "stack": [
+    {
+     "name": "Android",
+     "slug": "android"
+    },
+    {
+     "name": "Backend",
+     "slug": "backend"
+    },
+    {
+     "name": "Web",
+     "slug": "web"
+    },
+    {
+     "name": "iOS",
+     "slug": "ios"
+    }
+   ],
+   "posted_at": "2026-12-08T00:33:05Z",
+   "company": {
+    "id": "019d6475-61fe-745b-9bfa-1c957f607c4a",
+    "slug": "airbnb",
+    "name": "Airbnb",
+    "url": "https://4dayweek.io/company/airbnb",
+    "website": "https://www.airbnb.com",
+    "logo_url": "https://media.4dayweek.io/files/1775504261957_8dba9b200cf97b4a.jpg",
+    "short_description": "Online marketplace connecting hosts and guests for short- and long-term accommodations worldwide, with a pioneering Live & Work Anywhere program for employees.",
+    "country": "United States",
+    "employees": 7300,
+    "schedule_type": "flexible_hours",
+    "hours_full_time": 40,
+    "remote_level": "fully-remote",
+    "hires_worldwide": false
+   }
+  }
+ ],
+ "page": 1,
+ "limit": 100,
+ "total": 1363,
+ "has_more": true
+}

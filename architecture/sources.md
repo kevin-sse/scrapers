@@ -34,6 +34,8 @@ is needed.
 | `jobright` | live 2026-12-10, every hour (D41) | page data (`__NEXT_DATA__`) on `/remote-jobs`: 20 newest US-remote software jobs | `jr` | no | one page | [jobright.md](sites/jobright.md) |
 | `simplify` | live 2026-12-10, every 3 h (D42) | page data (`__NEXT_DATA__`) on one curated US-remote software list: 30 most recently updated jobs | `sim` | no | one page | [simplify.md](sites/simplify.md) |
 | `venturefizz` | built 2026-12-10, **row off: blocked** (D42) | WordPress REST API `/wp-json/wp/v2/job_listing`, remote type + software/IT categories | `vf` | no | one page of 100 | [venturefizz.md](sites/venturefizz.md) |
+| `fourdayweek` | live 2026-12-10, every 24 h | documented public JSON API, no key; engineering + remote + United States, 100 newest (~7 days) | `4dw` | no | one page | [fourdayweek.md](sites/fourdayweek.md) |
+| `remotefirstjobs` | live 2026-12-10, every 4 h | RSS (100 newest, ~10 h), then the JobPosting data on each job page whose title matches, for the allowed countries; row sets `accept_unknown_country: false` | `rfj` | no | one feed | [remotefirstjobs.md](sites/remotefirstjobs.md) |
 | `smartrecruiters` | deferred | JSON API per company, paged | `sr` | yes | none | [smartrecruiters.md](sites/smartrecruiters.md) |
 
 Sites run by other services (LinkedIn and Indeed through TheirStack in

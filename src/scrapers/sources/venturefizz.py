@@ -40,7 +40,7 @@ class VentureFizz:
         params = {
             "per_page": PER_PAGE,
             "job_listing_type": REMOTE_TYPE,
-            "job_listing_category": str(options.get("categories", CATEGORIES)),
+            "job_listing_category": _categories(options.get("categories", CATEGORIES)),
         }
         data = http.get_json(URL, params)
         if not isinstance(data, list):
@@ -59,7 +59,7 @@ def parse(item: dict[str, Any]) -> Job | None:
     metas = obj(item.get("metas"))
     source_id = str(item.get("id") or "")
     title = html.unescape(text(obj(item.get("title")).get("rendered")))
-    if not source_id or not title or text(metas.get("_job_filled")):
+    if not source_id or not title or metas.get("_job_filled") not in (None, "", 0, "0", False):
         return None
     remote = REMOTE_TYPE in obj(metas.get("_job_type"))
     mode = "remote" if remote else None
@@ -71,9 +71,18 @@ def parse(item: dict[str, Any]) -> Job | None:
         job_url=text(item.get("link")),
         apply_links=[apply_url] if apply_url else [],
         company=html.unescape(text(metas.get("_job_employer_name"))),
-        location=text(metas.get("_job_address")),
+        location=html.unescape(text(metas.get("_job_address"))),
         places=[Place(mode, frozenset({"US"}))],  # a US (Boston) board with no country field
         work_mode=mode,
         posted_at=utc_date(item.get("date_gmt")),  # WordPress' date_gmt is UTC with no zone
         description_html=text(obj(item.get("content")).get("rendered")),
     )
+
+
+def _categories(value: object) -> str:
+    """Category ids as the API wants them: "52,67"."""
+    if isinstance(value, list):
+        return ",".join(str(v).strip() for v in value)
+    if isinstance(value, str | int):
+        return str(value)
+    raise ValueError("source.categories must be a category id list or text like 52,67")

@@ -328,7 +328,7 @@ def test_simplify_reads_the_curated_list_page_data() -> None:
     result = source.fetch(http, {})
     assert http.requests == [(URL, None)]
     assert field_changes(source, result) == ([], [])
-    first, _, office = result.jobs
+    first, _ = result.jobs  # the third hit is a California office job: dropped
     assert first.job_id == "sim-c41dc0ea-fe28-4e17-823f-44700343a894"
     assert first.title == "Staff/Senior Machine Learning Engineer"
     assert first.company == "Tempus"
@@ -336,9 +336,7 @@ def test_simplify_reads_the_curated_list_page_data() -> None:
     assert first.work_mode == "remote"
     assert first.places[0].countries == frozenset({"US"})
     assert first.salary == "200,000–260,000 USD"  # no salary_period on this hit
-    # An office-only job in the remote list carries no remote US place.
-    assert office.work_mode is None
-    assert office.location == "California, USA"
+    assert str(first.posted_at) == "2026-12-07"  # midnight UTC start_date is a bare date
 
 
 def test_simplify_page_without_its_data_is_an_error() -> None:
@@ -369,3 +367,60 @@ def test_venturefizz_reads_remote_software_listings() -> None:
     )
     assert str(first.posted_at) == "2026-12-10"
     assert result.oldest_posted is not None and result.oldest_posted.day == 9
+
+
+def test_fourdayweek_reads_remote_us_engineering_jobs() -> None:
+    from scrapers.sources.fourdayweek import PARAMS, URL, FourDayWeek
+
+    http = StubHttp([fixture("fourdayweek.json")])
+    source = FourDayWeek()
+    result = source.fetch(http, {})
+    assert http.requests == [(URL, PARAMS)]
+    assert field_changes(source, result) == ([], [])
+    first = result.jobs[0]
+    assert first.job_id == "4dw-01a25334-97f7-769f-a59a-104dc938e4fc"
+    assert first.title == "Staff Full-Stack Engineer"
+    assert first.company == "Capital One"
+    assert first.work_mode == "remote"
+    assert first.salary == "244,700–335,100 USD yearly"  # the API gives cents
+    assert str(first.posted_at) == "2026-12-07"  # 01:11 UTC is the evening before in Central
+
+
+def test_fourdayweek_drops_jobs_without_a_us_remote_location() -> None:
+    from scrapers.sources.fourdayweek import parse
+
+    item = {"id": "x", "title": "Engineer", "url": "https://4dayweek.io/job/x"}
+    item["locations"] = [{"country": "Germany", "work_arrangement": "remote"}]
+    assert parse(item) is None
+
+
+def test_remotefirstjobs_reads_country_from_matching_job_pages_only() -> None:
+    from scrapers.sources.remotefirstjobs import FEED, RemoteFirstJobs
+
+    job_link = (
+        "https://remotefirstjobs.com/companies/openai/jobs/"
+        "account-director-large-enterprise-amer-central-896909"
+    )
+    http = StubHttp([fixture_text("remotefirstjobs.xml"), fixture_text("remotefirstjobs_job.html")])
+    source = RemoteFirstJobs()
+    result = source.fetch(http, {"queries": ["Account Director"]})
+    # One feed request, then only the one job page whose title matched.
+    assert http.requests == [
+        (FEED.format(feed="software-development"), None),
+        (job_link, None),
+    ]
+    assert field_changes(source, result) == ([], [])
+    [job] = result.jobs
+    assert job.job_id == "rfj-896909"
+    assert job.title == "Account Director, Large Enterprise (AMER - Central)"
+    assert job.company == "OpenAI"
+    assert job.work_mode == "remote"
+    assert job.places[0].countries == frozenset({"US"})
+    assert result.oldest_posted is not None
+
+
+def test_remotefirstjobs_splits_company_from_the_last_at() -> None:
+    from scrapers.sources.remotefirstjobs import split_title
+
+    assert split_title("Engineer at Scale at Acme") == ("Engineer at Scale", "Acme")
+    assert split_title("Engineer") == ("Engineer", "")

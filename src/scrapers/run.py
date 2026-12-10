@@ -26,6 +26,7 @@ from scrapers.sources.adzuna import Adzuna
 from scrapers.sources.ashby import Ashby
 from scrapers.sources.base import FetchResult, Source, board_list, field_changes
 from scrapers.sources.builtin import BuiltIn
+from scrapers.sources.fourdayweek import FourDayWeek
 from scrapers.sources.greenhouse import BoardsFailed, Greenhouse
 from scrapers.sources.himalayas import Himalayas
 from scrapers.sources.hn import HackerNews
@@ -33,6 +34,7 @@ from scrapers.sources.jobgether import Jobgether
 from scrapers.sources.jobicy import Jobicy
 from scrapers.sources.jobright import Jobright
 from scrapers.sources.lever import Lever
+from scrapers.sources.remotefirstjobs import RemoteFirstJobs
 from scrapers.sources.remoteok import RemoteOK
 from scrapers.sources.remoterocketship import RemoteRocketship
 from scrapers.sources.remotive import Remotive
@@ -66,6 +68,8 @@ SOURCES: dict[str, Source] = {
         Jobright(),
         Simplify(),
         VentureFizz(),
+        FourDayWeek(),
+        RemoteFirstJobs(),
     )
 }
 ERROR_LIMIT = 300

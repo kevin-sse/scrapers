@@ -9,18 +9,20 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import UTC, date, datetime
 from typing import Any
 
 from scrapers.core.ids import make_id
 from scrapers.core.job import Job
 from scrapers.core.location import Place
 from scrapers.http import Http
-from scrapers.sources.base import FetchResult, places_from_names, text, utc_date
+from scrapers.sources.base import FetchResult, text, utc_date
 
 URL = "https://simplify.jobs/l/List-Remote-Software-Engineering-Jobs-2026"
 JOB_PAGE = "https://simplify.jobs/p/{id}"
 US_REMOTE = "remote:country:US"
 _NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
+DAY_S = 86_400
 _YEARLY = 4  # salary_period seen with yearly amounts such as 200000-260000
 
 
@@ -70,13 +72,9 @@ def parse(item: dict[str, Any]) -> Job | None:
     title = text(item.get("title"))
     if not source_id or not title:
         return None
+    if US_REMOTE not in (item.get("location_eligibility_tokens") or []):
+        return None  # office-only listings appear in the remote list too
     names = [text(n) for n in item.get("locations") or [] if text(n)]
-    if US_REMOTE in (item.get("location_eligibility_tokens") or []):
-        mode: str | None = "remote"
-        places = [Place("remote", frozenset({"US"}))]
-    else:  # an office-only listing in a remote list; let the rules judge it
-        mode = None
-        places = places_from_names(names, None)
     url = JOB_PAGE.format(id=source_id)
     return Job(
         site="simplify",
@@ -86,11 +84,18 @@ def parse(item: dict[str, Any]) -> Job | None:
         apply_links=[url],
         company=text(item.get("company_name")),
         location="; ".join(names),
-        places=places,
-        work_mode=mode,
-        posted_at=utc_date(item.get("start_date")),
+        places=[Place("remote", frozenset({"US"}))],
+        work_mode="remote",
+        posted_at=_posted(item.get("start_date")),
         salary=_salary(item),
     )
+
+
+def _posted(value: object) -> date | None:
+    """A midnight-UTC start_date is a bare date; converting it to Central would lose a day."""
+    if isinstance(value, int) and value > 0 and value % DAY_S == 0:
+        return datetime.fromtimestamp(value, UTC).date()
+    return utc_date(value)
 
 
 def _salary(item: dict[str, Any]) -> str:
@@ -98,5 +103,8 @@ def _salary(item: dict[str, Any]) -> str:
     if not isinstance(low, int | float) or not isinstance(high, int | float) or high <= 0:
         return ""
     span = f"{low:,.0f}–{high:,.0f}" if low and low != high else f"{high:,.0f}"
-    period = " yearly" if item.get("salary_period") == _YEARLY else ""
+    period_code = item.get("salary_period")
+    if period_code not in (None, _YEARLY):
+        return ""  # an unmapped period would print a bare number
+    period = " yearly" if period_code == _YEARLY else ""
     return f"{span} {text(item.get('currency_type')) or 'USD'}{period}"
