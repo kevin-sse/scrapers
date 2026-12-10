@@ -28,6 +28,7 @@ from scrapers.sources.base import FetchResult, Source, board_list, field_changes
 from scrapers.sources.builtin import BuiltIn
 from scrapers.sources.greenhouse import BoardsFailed, Greenhouse
 from scrapers.sources.himalayas import Himalayas
+from scrapers.sources.hn import HackerNews
 from scrapers.sources.jobicy import Jobicy
 from scrapers.sources.lever import Lever
 from scrapers.sources.remoteok import RemoteOK
@@ -56,6 +57,7 @@ SOURCES: dict[str, Source] = {
         RemoteRocketship(),
         BuiltIn(),
         Adzuna(),
+        HackerNews(),
     )
 }
 ERROR_LIMIT = 300

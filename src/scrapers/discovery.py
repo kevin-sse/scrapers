@@ -24,6 +24,7 @@ from scrapers.core.job import Job
 from scrapers.core.sheets import SheetsClient
 from scrapers.core.table import DATE_TAB, Header, a1, cell
 from scrapers.http import Http, HttpError
+from scrapers.sources import hn
 from scrapers.sources.base import FetchResult, Source
 from scrapers.sources.greenhouse import BoardsFailed
 
@@ -41,8 +42,6 @@ DEFAULTS: dict[str, int] = {
     "yc_max_team": 200,
     "yc_min_launch_year": 2022,
 }
-HN_SEARCH = "https://hn.algolia.com/api/v1/search_by_date"
-HN_ITEM = "https://hn.algolia.com/api/v1/items/{id}"
 YC_HIRING = "https://yc-oss.github.io/api/companies/hiring.json"
 YC_REGIONS = frozenset({"Remote", "Fully Remote"})
 
@@ -93,22 +92,12 @@ def from_jobs_sheet(client: SheetsClient, sheet_id: str, days: int) -> list[Cand
 
 
 def from_hn(http: Http, months: int) -> list[Candidate]:
-    data = http.get_json(
-        HN_SEARCH,
-        {"tags": "story,author_whoishiring", "query": "who is hiring", "hitsPerPage": "40"},
-    )
-    hits = data.get("hits") or [] if isinstance(data, dict) else []
-    threads = [
-        h
-        for h in hits
-        if isinstance(h, dict) and str(h.get("title", "")).startswith("Ask HN: Who is hiring?")
-    ][:months]
     out: list[Candidate] = []
-    for thread in threads:
-        item = http.get_json(HN_ITEM.format(id=thread.get("objectID")))
-        for post in item.get("children") or [] if isinstance(item, dict) else []:
-            text = str(post.get("text") or "") if isinstance(post, dict) else ""
-            company = re.sub(r"<[^>]+>", " ", html.unescape(text)).split("|", 1)[0].strip()
+    for thread in hn.threads(http, months):
+        for post in hn.posts(http, thread.get("objectID")):
+            text = str(post.get("text") or "")
+            fields = hn.header_fields(text)
+            company = fields[0] if fields else ""
             for ats, slug in ats_links(text):
                 out.append(Candidate(ats, (slug,), company[:80], "hn"))
     return out

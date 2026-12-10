@@ -1,0 +1,10 @@
+{"id": 901, "children": [
+ {"id": 1001, "created_at": "2026-12-01T16:05:00.000Z", "author": "a", "type": "comment", "parent_id": 901, "story_id": 901, "options": [], "points": null, "created_at_i": 1, "children": [], "title": null, "url": null,
+  "text": "Acme (YC W24) | Senior Software Engineer | REMOTE (US) | $170k-$210k | Full-time<p>We build things. Apply: <a href=\"https:&#x2F;&#x2F;jobs.ashbyhq.com&#x2F;acme&#x2F;123\">link</a>"},
+ {"id": 1002, "created_at": "2026-12-02T10:00:00.000Z", "author": "b", "type": "comment", "parent_id": 901, "story_id": 901, "options": [], "points": null, "created_at_i": 1, "children": [], "title": null, "url": null,
+  "text": "Beta Corp | Multiple roles | Austin, TX | Onsite<p>Open roles:<p>- Backend Engineer - Python<p>- Product Designer<p>We have 5+ years experience as engineers here."},
+ {"id": 1003, "created_at": "2026-12-02T11:00:00.000Z", "author": "c", "type": "comment", "parent_id": 901, "story_id": 901, "options": [], "points": null, "created_at_i": 1, "children": [], "title": null, "url": null,
+  "text": "Hi all, great thread this month!"},
+ {"id": 1004, "created_at": "2026-12-03T11:00:00.000Z", "author": "d", "type": "comment", "parent_id": 901, "story_id": 901, "options": [], "points": null, "created_at_i": 1, "children": [], "title": null, "url": null,
+  "text": "Gamma – Staff Engineer, Data Engineer, SRE – Remote (Worldwide)"}
+]}

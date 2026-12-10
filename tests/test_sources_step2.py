@@ -215,3 +215,51 @@ def test_adzuna_without_keys_is_an_error() -> None:
 
     with pytest.raises(ValueError, match="ADZUNA_APP_ID"):
         Adzuna({}).fetch(StubHttp([]), {"queries": ["x"]})
+
+
+def test_hn_reads_the_newest_hiring_thread_into_one_job_per_role() -> None:
+    from scrapers.sources.hn import HackerNews
+
+    http = StubHttp([fixture("hn_search.json"), fixture("hn_thread.json")])
+    source = HackerNews()
+    result = source.fetch(http, {"threads": 1})
+    assert http.requests[1][0].endswith("/items/901")  # the "wants to be hired" thread is skipped
+    assert field_changes(source, result) == ([], [])
+    by_title = {j.title: j for j in result.jobs}
+    acme = by_title["Senior Software Engineer"]
+    assert (acme.company, acme.work_mode, acme.salary) == ("Acme", "remote", "$170k-$210k")
+    assert acme.job_url == "https://jobs.ashbyhq.com/acme/123"
+    assert acme.places[0].countries == {"US"} and str(acme.posted_at) == "2026-12-01"
+    # "Multiple roles" headers: roles come from the body; requirement lines are not roles.
+    beta = [j for j in result.jobs if j.company == "Beta Corp"]
+    assert [j.title for j in beta] == ["Backend Engineer", "Product Designer"]
+    assert beta[0].work_mode == "onsite"
+    assert beta[0].job_url == "https://news.ycombinator.com/item?id=1002"
+    gamma = [j.title for j in result.jobs if j.company == "Gamma"]
+    assert gamma == ["Staff Engineer", "Data Engineer", "SRE"]
+    assert len({j.job_id for j in result.jobs}) == len(result.jobs) == 6  # chatter is not a job
+
+
+def test_hn_without_a_hiring_thread_is_an_error() -> None:
+    from scrapers.sources.hn import HackerNews
+
+    with pytest.raises(ValueError, match="no 'Who is hiring"):
+        HackerNews().fetch(StubHttp([{"hits": []}]), {})
+
+
+def test_hn_role_lists_split_but_bracketed_commas_stay() -> None:
+    from scrapers.sources.hn import split_roles
+
+    assert split_roles("Senior Engineer (React, TypeScript)") == [
+        "Senior Engineer (React, TypeScript)"
+    ]
+    assert split_roles("Senior Engineer, Platform") == ["Senior Engineer, Platform"]
+    assert split_roles("Backend, Frontend (Vue, TS), SRE") == [
+        "Backend",
+        "Frontend (Vue, TS)",
+        "SRE",
+    ]
+    assert split_roles("Mobile Engineer + Backend Engineer") == [
+        "Mobile Engineer",
+        "Backend Engineer",
+    ]
