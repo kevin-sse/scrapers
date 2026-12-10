@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **YES** (public documented API, no key). Recommendation: low priority; fold into the existing `hn` adapter rather than a new row |
+| Status | researched 2026-12-10 — verdict: **SKIP** (allowed, but under 0.1 remote US software jobs a day, mostly on-site; ~31 item calls a run for almost nothing) |
 | Method | Firebase HN API: `GET https://hacker-news.firebaseio.com/v0/jobstories.json`, then `GET /v0/item/{id}.json` per id |
 | `job_id` | `hnj-` + the item id |
 | Company list needed | no |

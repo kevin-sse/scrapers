@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **YES** (low priority) |
+| Status | **live** since 2026-12-10, every 12 h (`sources/dynamitejobs.py`); featured and promoted jobs are left out of the window measurement |
 | Method | page data: `window.__PINIA_STATE__` on `https://dynamitejobs.com/category/remote-development-jobs` (20 newest jobs) |
 | `job_id` | `dyn-` + the job's `id` |
 | Company list needed | no |

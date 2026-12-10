@@ -568,3 +568,23 @@ def test_nextflight_restores_dollar_strings() -> None:
     page = 'self.__next_f.push([1,"{\\"jobs\\":[{\\"salary\\":\\"$$150K\\"}]}"])'
     data = nextflight.object_at(nextflight.payload(page), '{"jobs"')
     assert data["jobs"][0]["salary"] == "$150K"
+
+
+def test_dynamitejobs_reads_the_category_page_state() -> None:
+    from scrapers.sources.dynamitejobs import URL, DynamiteJobs
+
+    http = StubHttp([fixture_text("dynamitejobs.html")])
+    source = DynamiteJobs()
+    result = source.fetch(http, {})
+    assert http.requests == [(URL, None)]
+    assert field_changes(source, result) == ([], [])
+    assert len(result.jobs) == 5
+    first = result.jobs[0]
+    assert first.job_id == "dj-2TFvoMNxzEzPf6a7bSNp"
+    assert first.company == "Reddit"
+    assert first.job_url.startswith("https://dynamitejobs.com/company/reddit/remote-job/")
+    assert first.places[0].countries == frozenset({"US"})
+    assert first.salary == "194,600–272,400 USD yearly"
+    assert result.jobs[1].salary == "45–50 USD hourly"
+    assert result.jobs[2].places[0].countries == frozenset({"PH"})
+    assert result.jobs[3].salary == ""  # not public

@@ -27,6 +27,7 @@ from scrapers.sources.adzuna import Adzuna
 from scrapers.sources.ashby import Ashby
 from scrapers.sources.base import FetchResult, Source, board_list, field_changes
 from scrapers.sources.builtin import BuiltIn
+from scrapers.sources.dynamitejobs import DynamiteJobs
 from scrapers.sources.fourdayweek import FourDayWeek
 from scrapers.sources.greenhouse import BoardsFailed, Greenhouse
 from scrapers.sources.greylock import Greylock
@@ -76,6 +77,7 @@ SOURCES: dict[str, Source] = {
         A16z(),
         Greylock(),
         TopStartups(),
+        DynamiteJobs(),
     )
 }
 ERROR_LIMIT = 300
