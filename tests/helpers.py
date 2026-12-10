@@ -27,6 +27,7 @@ class StubHttp(Http):
         self.responses = list(responses)
         self.requests: list[tuple[str, dict[str, str] | None]] = []
         self.redirects: dict[str, str] = {}
+        self.bodies: list[dict[str, Any]] = []
 
     def get_json(self, url: str, params: dict[str, str] | None = None) -> Any:
         self.requests.append((url, dict(params) if params else None))
@@ -39,6 +40,10 @@ class StubHttp(Http):
 
     def get_text(self, url: str, params: dict[str, str] | None = None) -> Any:
         return self.get_json(url, params)
+
+    def post_json(self, url: str, body: dict[str, Any]) -> Any:
+        self.bodies.append(dict(body))
+        return self.get_json(url)
 
     def redirect_target(self, url: str) -> str | None:
         return self.redirects.get(url)

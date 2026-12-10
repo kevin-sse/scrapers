@@ -29,6 +29,7 @@ from scrapers.sources.builtin import BuiltIn
 from scrapers.sources.greenhouse import BoardsFailed, Greenhouse
 from scrapers.sources.himalayas import Himalayas
 from scrapers.sources.hn import HackerNews
+from scrapers.sources.jobgether import Jobgether
 from scrapers.sources.jobicy import Jobicy
 from scrapers.sources.lever import Lever
 from scrapers.sources.remoteok import RemoteOK
@@ -58,6 +59,7 @@ SOURCES: dict[str, Source] = {
         BuiltIn(),
         Adzuna(),
         HackerNews(),
+        Jobgether(),
     )
 }
 ERROR_LIMIT = 300

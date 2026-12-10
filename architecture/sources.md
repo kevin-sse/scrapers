@@ -30,6 +30,7 @@ is needed.
 | `builtin` | **live** 2026-12-07, every 12 h (D34) | HTML job cards | `bi` | no | 3 pages | [builtin.md](sites/builtin.md) |
 | `adzuna` | built 2026-12-07, **waiting for its free key**; then every 12 h | JSON search API with a key (GitHub secrets) | `adz` | no | 2 pages per search phrase | [adzuna.md](sites/adzuna.md) |
 | `hn` | live 2026-12-10, every 12 h | Algolia HN Search API, no key; this and last month's "Who is hiring?" threads | `hn` | no | whole threads | [hn.md](sites/hn.md) |
+| `jobgether` | live 2026-12-10, every 6 h | documented public JSON API, POST, no key; `united-states` + full remote, newest first | `jg` | no | 2 pages of 25 per title phrase | [jobgether.md](sites/jobgether.md) |
 | `smartrecruiters` | deferred | JSON API per company, paged | `sr` | yes | none | [smartrecruiters.md](sites/smartrecruiters.md) |
 
 Sites run by other services (LinkedIn and Indeed through TheirStack in

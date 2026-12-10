@@ -1,0 +1,55 @@
+{
+ "jobs": [
+  {
+   "id": "6b1a9b9e0665d890264089a4",
+   "title": "Staff Software Engineer (Staff Site Reliability Engineer, Data Center)",
+   "company": "Roche",
+   "url": "https://jobgether.com/offer/6b1a9b9e0665d890264089a4-staff-software-engineer-staff-site-reliability-engineer-data-center",
+   "location": "United States",
+   "remote": "Full Remote",
+   "contractType": "Full time",
+   "experience": "Senior (5-10 years)",
+   "salaryRange": "144000-268000 USD",
+   "jobFunctions": [
+    "Software Engineer"
+   ],
+   "postedAt": "2026-12-10T12:31:26.902Z"
+  },
+  {
+   "id": "6b1a8d8e0665d890264038c8",
+   "title": "Software Engineer 4 (Technical Lead)",
+   "company": "Abt Global",
+   "url": "https://jobgether.com/offer/6b1a8d8e0665d890264038c8-software-engineer-4-technical-lead",
+   "location": "United States",
+   "remote": "Full Remote",
+   "contractType": "Full time",
+   "experience": "Senior (5-10 years)",
+   "salaryRange": "110000-130000 USD",
+   "jobFunctions": [
+    "Software Engineer"
+   ],
+   "postedAt": "2026-12-10T11:31:26.338Z"
+  },
+  {
+   "id": "6b1a7f880665d89026402f40",
+   "title": "Software Engineer- West Coast, United States",
+   "company": "Akamai Technologies",
+   "url": "https://jobgether.com/offer/6b1a7f880665d89026402f40-software-engineer--west-coast-united-states",
+   "location": "United States",
+   "remote": "Hybrid",
+   "contractType": "Full time",
+   "experience": "Junior (1-2 years)",
+   "salaryRange": "",
+   "jobFunctions": [
+    "Software Engineer"
+   ],
+   "postedAt": "2026-12-10T10:31:36.236Z"
+  }
+ ],
+ "pagination": {
+  "page": 1,
+  "limit": 25,
+  "hasMore": false
+ },
+ "docs": "/astroapi/ai/jobs/docs"
+}

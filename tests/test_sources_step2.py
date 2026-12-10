@@ -263,3 +263,31 @@ def test_hn_role_lists_split_but_bracketed_commas_stay() -> None:
         "Mobile Engineer",
         "Backend Engineer",
     ]
+
+
+def test_jobgether_posts_a_us_remote_search_and_reads_each_job() -> None:
+    from scrapers.sources.jobgether import Jobgether
+
+    http = StubHttp([fixture("jobgether.json")])
+    source = Jobgether()
+    result = source.fetch(http, {"queries": ["software engineer"], "max_pages": 3})
+    assert http.bodies == [
+        {
+            "keyword": "software engineer",
+            "locations": ["united-states"],
+            "remoteType": "full-remote",
+            "sort": "date",
+            "limit": 25,
+            "page": 1,
+        }
+    ]  # hasMore false: no second page
+    assert field_changes(source, result) == ([], [])
+    first, _, third = result.jobs
+    assert (first.job_id, first.company, first.salary) == (
+        "jg-6b1a9b9e0665d890264089a4",
+        "Roche",
+        "144,000–268,000 USD yearly",
+    )
+    assert first.work_mode == "remote" and first.places[0].countries == {"US"}
+    assert first.job_url.startswith("https://jobgether.com/offer/")
+    assert (third.work_mode, third.salary) == ("hybrid", "")

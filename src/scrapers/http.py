@@ -44,12 +44,17 @@ class Http:
                 self._sleep(self._min_gap - gap)
         self._last[host] = time.monotonic()
 
-    def _get(self, url: str, params: dict[str, str] | None) -> httpx.Response:
+    def _get(
+        self, url: str, params: dict[str, str] | None, body: dict[str, Any] | None = None
+    ) -> httpx.Response:
         host = urlsplit(url).netloc
         for attempt in range(TRIES):
             self._wait_turn(host)
             try:
-                r = self._client.get(url, params=params)
+                if body is None:
+                    r = self._client.get(url, params=params)
+                else:
+                    r = self._client.post(url, json=body)
             except httpx.TransportError as e:
                 if attempt == TRIES - 1:
                     raise HttpError(url, 0, type(e).__name__) from e
@@ -67,6 +72,14 @@ class Http:
 
     def get_json(self, url: str, params: dict[str, str] | None = None) -> Any:
         r = self._get(url, params)
+        try:
+            return r.json()
+        except ValueError:
+            raise HttpError(url, r.status_code, "response is not JSON") from None
+
+    def post_json(self, url: str, body: dict[str, Any]) -> Any:
+        """For APIs that take a JSON body (and sites whose robots.txt disallows query URLs)."""
+        r = self._get(url, None, body)
         try:
             return r.json()
         except ValueError:
