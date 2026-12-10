@@ -38,6 +38,7 @@ is needed.
 | `remotefirstjobs` | live 2026-12-10, every 4 h | RSS (100 newest, ~10 h), then the JobPosting data on each job page whose title matches, for the allowed countries; row sets `accept_unknown_country: false` | `rfj` | no | one feed | [remotefirstjobs.md](sites/remotefirstjobs.md) |
 | `a16z` | live 2026-12-10, every 24 h | Next.js page data (`sources/nextflight.py`) on the filtered jobs page: software engineer, US, remote, newest; echoed filters are checked | `a16z` | no | one page of 25 (~16 days) | [a16z.md](sites/a16z.md) |
 | `greylock` | live 2026-12-10, every 24 h | Next.js page data: 60 newest portfolio jobs, all roles; remote kept here, row sets `accept_unknown_country: false` | `gl` | no | one page (~6 days) | [greylock.md](sites/greylock.md) |
+| `topstartups` | live 2026-12-10, every 24 h | HTML cards, one search per title phrase with `job_location=Remote`; relative dates converted; the site's "New" badge is stripped from titles | `ts` | no | 12 cards per phrase (~10 days) | [topstartups.md](sites/topstartups.md) |
 | `smartrecruiters` | deferred | JSON API per company, paged | `sr` | yes | none | [smartrecruiters.md](sites/smartrecruiters.md) |
 
 Sites run by other services (LinkedIn and Indeed through TheirStack in

@@ -470,3 +470,51 @@ def test_greylock_keeps_remote_jobs_with_their_countries() -> None:
     assert first.places[0].countries == frozenset({"US"})
     assert no_place.places == []
     assert singapore.places[0].countries == frozenset({"SG"})
+
+
+def test_topstartups_reads_cards_for_each_phrase_once() -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from scrapers.core.clock import sheet_date
+    from scrapers.sources.topstartups import URL, TopStartups
+
+    page = fixture_text("topstartups.html")
+    http = StubHttp([page, page])
+    source = TopStartups()
+    result = source.fetch(http, {"queries": ["software engineer", "backend"]})
+    assert http.requests == [
+        (URL, {"role": "software engineer", "job_location": "Remote"}),
+        (URL, {"role": "backend", "job_location": "Remote"}),
+    ]
+    assert field_changes(source, result) == ([], [])
+    assert len(result.jobs) == 5  # the second page repeats the same cards
+    samsara = next(j for j in result.jobs if j.company == "Samsara")
+    assert samsara.title == "Staff Software Engineer"
+    assert samsara.job_url.endswith("/roles/8064742?gh_jid=8064742")
+    assert samsara.location == "Remote - US"
+    assert samsara.places[0].countries == frozenset({"US"})
+    today = sheet_date(datetime.now(UTC))
+    assert samsara.posted_at == today - timedelta(days=2)
+
+
+def test_topstartups_relative_dates() -> None:
+    from datetime import date
+
+    from scrapers.sources.topstartups import posted_on
+
+    today = date(2026, 12, 10)
+    assert posted_on("2 days ago", today) == date(2026, 12, 8)
+    assert posted_on("5 hours ago", today) == today
+    assert posted_on("1 week ago", today) == date(2026, 12, 3)
+    assert posted_on("yesterday", today) == date(2026, 12, 9)
+    assert posted_on("soon", today) is None
+
+
+def test_topstartups_title_drops_the_new_badge() -> None:
+    from scrapers.sources.topstartups import cards
+
+    page = (
+        '<div id="item-card-filter"><a href ="https://x.test/job" target="_blank">'
+        '<h5 id="job-title">Backend Engineer, APINew</h5></a></div>'
+    )
+    assert cards(page)[0]["title"] == "Backend Engineer, API"

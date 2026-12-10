@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **YES** (robots allows the page; no terms page exists; no bot protection) |
+| Status | **live** since 2026-12-10, every 24 h (`sources/topstartups.py`), one request per title phrase |
 | Method | plain HTTP; server-rendered HTML job cards on a filtered list page |
 | `job_id` | `ts-` + a hash of the apply URL (cards carry no job id) |
 | Company list needed | no |

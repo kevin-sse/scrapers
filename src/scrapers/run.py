@@ -41,6 +41,7 @@ from scrapers.sources.remoteok import RemoteOK
 from scrapers.sources.remoterocketship import RemoteRocketship
 from scrapers.sources.remotive import Remotive
 from scrapers.sources.simplify import Simplify
+from scrapers.sources.topstartups import TopStartups
 from scrapers.sources.venturefizz import VentureFizz
 from scrapers.sources.workable import Workable
 from scrapers.sources.workingnomads import WorkingNomads
@@ -74,6 +75,7 @@ SOURCES: dict[str, Source] = {
         RemoteFirstJobs(),
         A16z(),
         Greylock(),
+        TopStartups(),
     )
 }
 ERROR_LIMIT = 300
