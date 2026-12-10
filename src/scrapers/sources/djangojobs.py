@@ -14,6 +14,7 @@ from typing import Any
 from scrapers.core.clock import sheet_date
 from scrapers.core.ids import make_id
 from scrapers.core.job import Job
+from scrapers.core.location import classify
 from scrapers.http import Http
 from scrapers.sources.base import FetchResult, places_from_names, text
 
@@ -48,11 +49,13 @@ class DjangoJobs:
 def parse(item: dict[str, str], when: datetime | None) -> Job | None:
     link, guid = text(item.get("link")), text(item.get("guid"))
     company = text(item.get("company"))
-    title = text(item.get("title")).removesuffix(f" at {company}") if company else ""
+    title = text(item.get("title"))
+    if company:
+        title = title.removesuffix(f" at {company}")
     if not link or not guid or not title:
         return None
-    mode = _MODES.get(text(item.get("work_mode")).lower())
     location = text(item.get("location"))
+    mode = _MODES.get(text(item.get("work_mode")).lower()) or classify(location).work_mode
     return Job(
         site="djangojobs",
         job_id=make_id("dj-net", guid.rstrip("/").rsplit("/", 1)[-1]),
@@ -70,6 +73,7 @@ def parse(item: dict[str, str], when: datetime | None) -> Job | None:
 
 def _when(item: dict[str, str]) -> datetime | None:
     try:
-        return parsedate_to_datetime(text(item.get("pubDate"))).astimezone(UTC)
+        dt = parsedate_to_datetime(text(item.get("pubDate")))
     except (TypeError, ValueError):
         return None
+    return (dt if dt.tzinfo else dt.replace(tzinfo=UTC)).astimezone(UTC)  # "-0000" is naive

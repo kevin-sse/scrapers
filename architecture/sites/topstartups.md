@@ -4,7 +4,7 @@
 |---|---|
 | Status | **live** since 2026-12-10, every 24 h (`sources/topstartups.py`), one request per title phrase |
 | Method | plain HTTP; server-rendered HTML job cards on a filtered list page |
-| `job_id` | `ts-` + a hash of the apply URL (cards carry no job id) |
+| `job_id` | `ts-` + the card's number (from its `collapseExample<n>` element) |
 | Company list needed | no |
 
 ## What the site is

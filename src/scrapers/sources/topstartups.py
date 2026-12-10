@@ -15,18 +15,23 @@ from typing import Any
 from scrapers.core.clock import sheet_date
 from scrapers.core.ids import make_id
 from scrapers.core.job import Job
+from scrapers.core.location import classify
 from scrapers.http import Http
 from scrapers.sources.base import FetchResult, places_from_names
 
 URL = "https://topstartups.io/jobs/"
+PAGE_SIZE = 12  # cards per page; paging is disallowed
+_NO_RESULTS = re.compile(r'id="count_results">\s*0 jobs')
 _CARD_SPLIT = 'id="item-card-filter"'
-_COMPANY = re.compile(r'id="startup-website-link"><h7[^>]*>(.*?)</h7>', re.S)
-_TITLE = re.compile(r'<a href\s*=\s*"([^"]+)"[^>]*><h5[^>]*id="job-title">(.*?)</h5>', re.S)
+_COMPANY = re.compile(r'id="startup-website-link"[^>]*>\s*<h7[^>]*>(.*?)</h7>', re.S)
+_TITLE = re.compile(
+    r'<a\b[^>]*\bhref\s*=\s*"([^"]+)"[^>]*>\s*<h5[^>]*id="job-title"[^>]*>(.*?)</h5>', re.S
+)
 _LOCATION = re.compile(r'fa-map-marker-alt"></i>(.*?)</h7>', re.S)
 _POSTED = re.compile(r"Posted:\s*([^<]+)")
 _CARD_ID = re.compile(r'id="collapseExample(\d+)"')
 _SIZE = re.compile(r'id="company-size-tags">([^<]*employees)<')
-_AGO = re.compile(r"(\d+)\s+(minute|hour|day|week|month|year)s?\s+ago")
+_AGO = re.compile(r"(\d+|an?)\s+(minute|hour|day|week|month|year)s?\s+ago")
 _NEW_BADGE = re.compile(r"\s*New$")
 _DAYS = {"minute": 0, "hour": 0, "day": 1, "week": 7, "month": 30, "year": 365}
 
@@ -45,19 +50,28 @@ class TopStartups:
         today = sheet_date(datetime.now(UTC))
         result = FetchResult()
         seen: set[str] = set()
+        reaches: list[datetime] = []  # how far back each full page went
         for query in queries:
             page = http.get_text(URL, {"role": query, "job_location": "Remote"})
-            for card in cards(page):
-                result.saw(card, "")  # relative dates: the window is set here instead
+            found = cards(page)
+            if not found and not _NO_RESULTS.search(page):
+                raise ValueError("page changed: no job cards")
+            oldest: datetime | None = None
+            for card in found:
+                result.saw(card, "")  # relative dates: the window is set below
                 posted = posted_on(str(card.get("posted", "")), today)
                 if posted:
                     noon = datetime.combine(posted, time(12), UTC)
-                    if result.oldest_posted is None or noon < result.oldest_posted:
-                        result.oldest_posted = noon
+                    oldest = noon if oldest is None or noon < oldest else oldest
                 job = parse(card, posted)
                 if job and job.job_id not in seen:
                     seen.add(job.job_id)
                     result.jobs.append(job)
+            if len(found) >= PAGE_SIZE and oldest:  # a short page holds every match
+                reaches.append(oldest)
+        # The shortest reach of any full page is what the interval must stay inside.
+        result.oldest_posted = max(reaches) if reaches else None
+        result.complete = not reaches
         return result
 
 
@@ -91,7 +105,8 @@ def posted_on(value: str, today: date) -> date | None:
     m = _AGO.search(value)
     if not m:
         return None
-    return today - timedelta(days=int(m.group(1)) * _DAYS[m.group(2)])
+    count = 1 if m.group(1) in ("a", "an") else int(m.group(1))
+    return today - timedelta(days=count * _DAYS[m.group(2)])
 
 
 def parse(card: dict[str, Any], posted: date | None) -> Job | None:
@@ -99,6 +114,8 @@ def parse(card: dict[str, Any], posted: date | None) -> Job | None:
     if not title or not url or not card_id:
         return None
     location = str(card.get("location", ""))
+    # job_location=Remote is a text search, so "Hybrid - New York" can match too.
+    mode = classify(location).work_mode or "remote"
     return Job(
         site="topstartups",
         job_id=make_id("ts", card_id),
@@ -107,8 +124,8 @@ def parse(card: dict[str, Any], posted: date | None) -> Job | None:
         apply_links=[str(url)],
         company=str(card.get("company", "")),
         location=location,
-        places=places_from_names([location], "remote"),
-        work_mode="remote",
+        places=places_from_names([location], None),
+        work_mode=mode,
         posted_at=posted,
     )
 

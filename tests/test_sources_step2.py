@@ -580,7 +580,8 @@ def test_dynamitejobs_reads_the_category_page_state() -> None:
     assert field_changes(source, result) == ([], [])
     assert len(result.jobs) == 5
     first = result.jobs[0]
-    assert first.job_id == "dj-2TFvoMNxzEzPf6a7bSNp"
+    assert first.job_id == "dyn-2TFvoMNxzEzPf6a7bSNp"
+    assert result.oldest_posted == utc_datetime(1796875823291)  # the last item's time
     assert first.company == "Reddit"
     assert first.job_url.startswith("https://dynamitejobs.com/company/reddit/remote-job/")
     assert first.places[0].countries == frozenset({"US"})
@@ -608,3 +609,38 @@ def test_djangojobs_reads_feed_fields() -> None:
     assert delhi.work_mode == "onsite"
     assert seattle.title == "Sr. Software Engineer | Framework"
     assert str(first.posted_at) == "2026-12-10"
+
+
+def test_topstartups_page_without_cards_is_an_error_unless_empty() -> None:
+    from scrapers.sources.topstartups import TopStartups
+
+    with pytest.raises(ValueError, match="no job cards"):
+        TopStartups().fetch(StubHttp(["<html>new layout</html>"]), {"queries": ["a"]})
+    empty = '<p id="count_results">0 jobs</p>'
+    result = TopStartups().fetch(StubHttp([empty]), {"queries": ["a"]})
+    assert result.jobs == [] and result.complete
+
+
+def test_topstartups_hybrid_card_is_not_remote_and_a_day_ago_parses() -> None:
+    from datetime import date
+
+    from scrapers.sources.topstartups import parse, posted_on
+
+    assert posted_on("a day ago", date(2026, 12, 10)) == date(2026, 12, 9)
+    card = {"title": "Engineer", "apply_url": "https://x.test/j", "card_id": "1"}
+    job = parse({**card, "location": "Hybrid - New York, NY"}, None)
+    assert job is not None and job.work_mode == "hybrid"
+
+
+def test_djangojobs_keeps_items_without_a_company() -> None:
+    from scrapers.sources.djangojobs import parse
+
+    item = {"title": "Engineer", "link": "https://djangojobs.net/jobs/x", "guid": "/jobs/id/9"}
+    job = parse(item, None)
+    assert job is not None and job.title == "Engineer"
+
+
+def test_dynamitejobs_lowercase_codes_are_countries() -> None:
+    from scrapers.sources.dynamitejobs import _places
+
+    assert _places(["ca", "US"])[0].countries == frozenset({"CA", "US"})

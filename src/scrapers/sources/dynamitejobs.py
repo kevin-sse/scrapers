@@ -15,7 +15,14 @@ from scrapers.core.ids import make_id
 from scrapers.core.job import Job
 from scrapers.core.location import Place
 from scrapers.http import Http
-from scrapers.sources.base import FetchResult, obj, places_from_names, text, utc_date
+from scrapers.sources.base import (
+    FetchResult,
+    obj,
+    places_from_names,
+    text,
+    utc_date,
+    utc_datetime,
+)
 
 URL = "https://dynamitejobs.com/category/remote-development-jobs"
 JOB_PAGE = "https://dynamitejobs.com/company/{company}/remote-job/{slug}"
@@ -42,13 +49,15 @@ class DynamiteJobs:
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         result = FetchResult()
-        for item in jobs(http.get_text(str(options.get("url", URL)))):
-            # Featured and promoted jobs stay on top at any age: not counted in the window.
-            flags = obj(item.get("flags"))
-            featured = flags.get("isFeatured") is True or flags.get("isPromoted") is True
-            result.saw(item, "" if featured else "publishedAt")
+        items = jobs(http.get_text(str(options.get("url", URL))))
+        for item in items:
+            result.saw(item, "")
             if job := parse(item):
                 result.jobs.append(job)
+        # Pinned jobs (featured, promoted, employer-posted) sit on top at any age; the
+        # newest-first list after them ends with the oldest regular job.
+        if items:
+            result.oldest_posted = utc_datetime(items[-1].get("publishedAt"))
         return result
 
 
@@ -77,7 +86,7 @@ def parse(item: dict[str, Any]) -> Job | None:
     url = JOB_PAGE.format(company=handle, slug=slug)
     return Job(
         site="dynamitejobs",
-        job_id=make_id("dj", source_id),
+        job_id=make_id("dyn", source_id),
         title=title,
         job_url=url,  # the list has no direct apply link
         apply_links=[url],
@@ -103,6 +112,7 @@ def _salary(salary: dict[str, Any]) -> str:
 
 def _places(names: list[str]) -> list[Place]:
     """ISO country codes as given ("US"); region names through the shared lookup."""
-    codes = frozenset(n for n in names if len(n) == 2 and n.isalpha() and n.isupper())
+    codes = frozenset(n.upper() for n in names if len(n) == 2 and n.isalpha())
     out = [Place("remote", codes)] if codes else []
-    return out + places_from_names([n for n in names if n not in codes], "remote")
+    rest = [n for n in names if n.upper() not in codes]
+    return out + places_from_names(rest, "remote")
