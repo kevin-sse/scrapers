@@ -1,7 +1,7 @@
 # Company discovery
 
 Status: v1 built 2026-12-07 (`companies.py`, `discovery.py`). Sources live:
-Jobs-sheet ATS links, HN, YC. Common Crawl and search are still to come. See
+Jobs-sheet ATS links, HN, YC, That Startup Job. Common Crawl and search are still to come. See
 "What v1 built" at the end for where the build differs from this design.
 
 **Goal (owner, 2026-12-03):** small-to-mid, newer companies that are hiring.
@@ -70,6 +70,7 @@ Tested 2026-12-02/03:
 | D | **Y Combinator list** | `yc-oss.github.io/api/companies/all.json` (open-source mirror): 6,413 companies. Filter: hiring, ≤ 200 people, launched 2022+ → **950**. Try each YC slug as a board name; if none, look for ATS links on the company website (`/`, `/careers`, `/jobs`) | Slug guess: **45 of 150 (30%)** (Ashby 37, Greenhouse 8, Lever 3). Website check on 60 misses: **10 more (17%)**, almost all Ashby. Some guesses may be a *different* company (§4.3) | Free; 3–6 requests per company | **yes** |
 | V | **VC portfolio boards** | Getro / Consider boards list jobs at venture-backed startups with ATS links | first page only (see `merger/architecture/job-sites.md`) | Free | later |
 | B | **Hacker News "Who is hiring?"** | Monthly thread via `hn.algolia.com/api/v1/items/{id}`; pull ATS links from comments (unescape HTML first — HN writes `/` as `&#x2F;`) | Dec 2026 thread, 156 posts in: 17 Ashby, 2 Lever, 1 Greenhouse | Free | **yes** (last 12 months once, then monthly) |
+| T | **That Startup Job** | US-remote list (`/list?f=<base64 filter>&page=N`, 20 jobs a page, server-rendered); companies with a `title_include` match become name/website guesses, tried on each ATS like YC | 2026-12-10: 5 pages (100 jobs, all roles) → 1 new company | Free; `tsj_pages` requests a week (default 5) | **yes** ([thatstartupjob.md](sites/thatstartupjob.md)) |
 | F | **By hand** | Add a row to `_companies` | — | Free | **yes** |
 | C | **Common Crawl index** | Free web archive, re-crawled monthly; its index lists every crawled URL under `jobs.ashbyhq.com/*` etc. | One crawl: **1,119 Ashby, 3,956 Greenhouse, 0 Lever**; 4 crawls: **3,030 Ashby** (§3.1–3.2) | Free; ~15 min, flaky | later — local script first |
 | E | **Web search** | Brave Search API, `site:jobs.lever.co "software engineer" remote` | Not run | $5 / 1,000 searches, $5 free credit a month. **Verify** `site:` support. Google's API is closed to new customers, ends 2027-01-01 | later — mainly for Lever |

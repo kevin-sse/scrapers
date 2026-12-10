@@ -33,6 +33,7 @@ log = logging.getLogger(__name__)
 SITE = "discovery"
 OPTION_KEYS = frozenset(
     {"max_open_jobs", "max_checks", "jobs_days", "hn_months", "yc_max_team", "yc_min_launch_year"}
+    | {"tsj_pages"}
 )
 DEFAULTS: dict[str, int] = {
     "max_open_jobs": 100,  # larger companies are already covered by the aggregators
@@ -41,9 +42,19 @@ DEFAULTS: dict[str, int] = {
     "hn_months": 12,
     "yc_max_team": 200,
     "yc_min_launch_year": 2022,
+    "tsj_pages": 5,  # That Startup Job's US-remote list, 20 jobs a page, newest first
 }
 YC_HIRING = "https://yc-oss.github.io/api/companies/hiring.json"
 YC_REGIONS = frozenset({"Remote", "Fully Remote"})
+# The site's list filter is base64 of "loc=united states&wmrem=1" (US, remote).
+TSJ_LIST = "https://www.thatstartupjob.com/list"
+TSJ_US_REMOTE = "bG9jPXVuaXRlZCBzdGF0ZXMmd21yZW09MQ=="
+_TSJ_CARD = re.compile(
+    r'"href":"/job/[0-9a-f]{24}/[^"]*","children":\[\[.{0,300}?'
+    r'"companyName":"(?P<name>[^"]*)","companyUrl":"(?P<url>[^"]*)"\}'
+    r'.{0,800}?font-bold","children":"(?P<title>[^"]*)"',
+    re.S,
+)
 
 # US-hosted boards only: the .eu hosts are separate APIs.
 _LINK = re.compile(
@@ -103,6 +114,30 @@ def from_hn(http: Http, months: int) -> list[Candidate]:
     return out
 
 
+def _guesses(*names: str) -> tuple[str, ...]:
+    """Board-name guesses: a slug or name, and the website's first label."""
+    out = []
+    for n in names:
+        n = re.sub(r"^https?://(www\.)?", "", n).split("/")[0].split(".")[0]
+        out.append(re.sub(r"[^a-z0-9-]", "", n.lower().replace(" ", "")))
+    return tuple(dict.fromkeys(g for g in out if g))
+
+
+def from_tsj(http: Http, pages: int, rules: Rules) -> list[Candidate]:
+    """Companies with a matching title on That Startup Job (its jobs copy their ATS boards)."""
+    out: list[Candidate] = []
+    for page in range(1, pages + 1):
+        params = {"f": TSJ_US_REMOTE} | ({"page": str(page)} if page > 1 else {})
+        page_html = str(http.get_text(TSJ_LIST, params)).replace('\\"', '"')
+        cards = list(_TSJ_CARD.finditer(page_html))
+        if not cards:
+            break
+        for m in cards:
+            if rules.title_ok(m["title"]) and (slugs := _guesses(m["name"], m["url"])):
+                out.append(Candidate("", slugs, m["name"], "tsj"))
+    return out
+
+
 def from_yc(http: Http, max_team: int, min_year: int) -> list[Candidate]:
     since = datetime(min_year, 1, 1, tzinfo=UTC).timestamp()
     out: list[Candidate] = []
@@ -114,11 +149,7 @@ def from_yc(http: Http, max_team: int, min_year: int) -> list[Candidate]:
             continue
         if (co.get("launched_at") or 0) < since:
             continue
-        guesses = [str(co.get("slug") or "")]
-        site = re.sub(r"^https?://(www\.)?", "", str(co.get("website") or "")).split("/")[0]
-        guesses.append(site.split(".")[0])
-        slugs = tuple(dict.fromkeys(g.lower() for g in guesses if g))
-        if slugs:
+        if slugs := _guesses(str(co.get("slug") or ""), str(co.get("website") or "")):
             out.append(Candidate("", slugs, str(co.get("name") or ""), "yc"))
     return out
 
@@ -173,6 +204,7 @@ def discover(
         ("jobs", lambda: from_jobs_sheet(client, jobs_sheet_id, opt["jobs_days"])),
         ("hn", lambda: from_hn(http, opt["hn_months"])),
         ("yc", lambda: from_yc(http, opt["yc_max_team"], opt["yc_min_launch_year"])),
+        ("tsj", lambda: from_tsj(http, opt["tsj_pages"], rules)),
     ]
     found: dict[str, int] = {}
     candidates: list[Candidate] = []
