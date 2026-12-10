@@ -14,7 +14,7 @@ from scrapers.core.job import Job
 from scrapers.core.location import Place
 from scrapers.http import Http
 from scrapers.sources import nextflight
-from scrapers.sources.base import FetchResult, text, utc_date
+from scrapers.sources.base import FetchResult, places_from_names, text, utc_date
 
 URL = "https://jobs.a16z.com/jobs"
 PARAMS = {
@@ -50,7 +50,7 @@ class A16z:
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         params = PARAMS | {"jobTypes": str(options.get("job_type", PARAMS["jobTypes"]))}
         data = nextflight.payload(http.get_text(URL, params))
-        expected = EXPECTED if params == PARAMS else EXPECTED[1:]
+        expected = (f'"roles":["{params["jobTypes"]}"]', *EXPECTED[1:])
         echoed = data.replace('\\"', '"')  # the filter state is an escaped JSON string
         missing = [e for e in expected if e not in echoed]
         if missing:
@@ -84,8 +84,21 @@ def parse(item: dict[str, Any]) -> Job | None:
         apply_links=[url],
         company=text(item.get("company_name")),
         location=text(item.get("location")),
-        places=[Place("remote", frozenset({"US"}))],  # the page is filtered to country:us
+        places=_places(text(item.get("location"))),
         work_mode="remote",
         posted_at=utc_date(item.get("posted_at")),
         salary=text(item.get("compensation_summary")),
     )
+
+
+def _places(location: str) -> list[Place]:
+    """Remote places in "NYC; Remote - Canada" style text; remote US when none is named.
+
+    The country:us filter also returns US-office jobs that are remote elsewhere,
+    so only the parts marked remote count.
+    """
+    parts = [p.strip() for p in location.split(";") if p.strip()]
+    remote = [p for p in places_from_names(parts, None) if p.work_mode == "remote"]
+    if any(p.countries or p.worldwide for p in remote):
+        return [Place("remote", p.countries, p.worldwide) for p in remote]
+    return [Place("remote", frozenset({"US"}))]

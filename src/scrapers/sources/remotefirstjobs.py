@@ -24,23 +24,27 @@ FEED = "https://remotefirstjobs.com/rss/jobs/{feed}.rss"
 DEFAULT_FEED = "software-development"
 _LD_JSON = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S)
 _TRAILING_ID = re.compile(r"-(\d+)$")
+MAX_PAGES = 25  # job pages read per run at most
 MAX_SHOWN = 8  # some jobs list 150 countries
 
 
 class RemoteFirstJobs:
     name = "remotefirstjobs"
-    option_keys = frozenset({"queries", "feed"})
+    option_keys = frozenset({"queries", "feed", "max_pages"})
     used_fields = frozenset({"title", "link", "guid", "pubDate", "description"})
     known_fields: frozenset[str] = frozenset()
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         feed = str(options.get("feed") or DEFAULT_FEED)
         phrases = [str(q).lower() for q in options.get("queries") or [] if str(q).strip()]
+        if not phrases:
+            raise ValueError("remotefirstjobs needs search phrases (criteria title_include)")
+        max_pages = int(options.get("max_pages", MAX_PAGES))
         root = ET.fromstring(http.get_text(FEED.format(feed=feed)))
         if root.find("./channel") is None:
             raise ValueError(f"{feed}: not an RSS feed")
         result = FetchResult()
-        wanted = failed = 0
+        wanted = failed = no_data = 0
         for node in root.findall("./channel/item"):
             item = {child.tag.split("}")[-1]: child.text or "" for child in node}
             result.saw(item, "pubDate")  # RFC 822 dates: the window is set below
@@ -50,17 +54,24 @@ class RemoteFirstJobs:
             title, company = split_title(text(item.get("title")))
             if not title or not any(p in title.lower() for p in phrases):
                 continue
+            if wanted >= max_pages:
+                continue  # the newest items come first; the rest wait for the next run
             wanted += 1
             try:
                 posting = job_posting(http.get_text(text(item.get("link"))))
-            except HttpError:
+            except (HttpError, ValueError):  # ValueError covers undecodable pages
                 failed += 1
+                continue
+            if not posting:  # no country data: skip rather than guess
+                no_data += 1
                 continue
             if job := parse(item, title, company, when, posting):
                 result.jobs.append(job)
-        result.notes.append(f"pages {wanted}, failed {failed}")
+        result.notes.append(f"pages {wanted}, failed {failed}, no data {no_data}")
         if wanted and failed == wanted:
             raise ValueError(f"all {failed} job pages failed")
+        if wanted - failed and no_data == wanted - failed:
+            raise ValueError("page changed: no JobPosting data on any job page")
         return result
 
 
@@ -77,8 +88,13 @@ def job_posting(page_html: str) -> dict[str, Any]:
             data = json.loads(block)
         except json.JSONDecodeError:
             continue
-        if isinstance(data, dict) and data.get("@type") == "JobPosting":
-            return data
+        nodes = data if isinstance(data, list) else [data]
+        if len(nodes) == 1 and isinstance(nodes[0], dict) and "@graph" in nodes[0]:
+            graph = nodes[0]["@graph"]
+            nodes = graph if isinstance(graph, list) else []
+        for node in nodes:
+            if isinstance(node, dict) and node.get("@type") == "JobPosting":
+                return node
     return {}
 
 

@@ -4,7 +4,7 @@
 |---|---|
 | Status | **live** since 2026-12-10, every 24 h (`sources/greylock.py`); row criteria `{"accept_unknown_country": false}` |
 | Method | plain HTTP; Next.js page embeds the 60 newest jobs (unfiltered) in its flight data |
-| `job_id` | `grey-` + the job's `id` (64-char hash) |
+| `job_id` | `gl-` + the first 24 characters of the job's `id` (64-char hash) |
 | Company list needed | no |
 
 ## What the site is

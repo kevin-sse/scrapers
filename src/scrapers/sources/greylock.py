@@ -11,6 +11,7 @@ from typing import Any
 
 from scrapers.core.ids import make_id
 from scrapers.core.job import Job
+from scrapers.core.location import classify
 from scrapers.core.urls import clean
 from scrapers.http import Http
 from scrapers.sources import nextflight
@@ -50,10 +51,13 @@ def parse(item: dict[str, Any]) -> Job | None:
     source_id = text(item.get("id"))
     title = text(item.get("title"))
     url = clean(text(item.get("applyUrl"))) or ""
-    if not source_id or not title or not url or item.get("workMode") != "remote":
-        return None
     names = [text(n) for n in item.get("normalizedLocations") or [] if text(n)]
     shown = [text(n) for n in item.get("locations") or [] if text(n)]
+    mode = item.get("workMode")
+    if mode == "unknown" and classify("; ".join(shown)).work_mode == "remote":
+        mode = "remote"  # "unknown" jobs whose location text says remote
+    if not source_id or not title or not url or mode != "remote":
+        return None
     salary = item.get("salary")
     return Job(
         site="greylock",
@@ -63,7 +67,7 @@ def parse(item: dict[str, Any]) -> Job | None:
         apply_links=[url],
         company=text(item.get("companyName")),
         location="; ".join(shown or names),
-        places=places_from_names(names, "remote"),
+        places=places_from_names(names or shown, "remote"),
         work_mode="remote",
         posted_at=_day(item.get("createdAt")),
         salary=salary if isinstance(salary, str) else "",

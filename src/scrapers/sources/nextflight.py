@@ -32,4 +32,16 @@ def object_at(data: str, marker: str) -> dict[str, Any]:
         raise ValueError(f"page changed: bad page data ({e})") from e
     if not isinstance(found, dict):
         raise ValueError("page changed: page data is not an object")
-    return found
+    cleaned: dict[str, Any] = _unescape(found)
+    return cleaned
+
+
+def _unescape(value: Any) -> Any:
+    """React writes strings that start with "$" as "$$" ("$$150K" means "$150K")."""
+    if isinstance(value, str):
+        return value[1:] if value.startswith("$$") else value
+    if isinstance(value, list):
+        return [_unescape(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _unescape(v) for k, v in value.items()}
+    return value

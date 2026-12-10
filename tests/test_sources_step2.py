@@ -468,7 +468,7 @@ def test_greylock_keeps_remote_jobs_with_their_countries() -> None:
     assert "utm_source" not in first.job_url
     assert str(first.posted_at) == "2026-12-10"  # a bare date, not shifted to Central
     assert first.places[0].countries == frozenset({"US"})
-    assert no_place.places == []
+    assert not no_place.places[0].countries  # "Remote" with no country
     assert singapore.places[0].countries == frozenset({"SG"})
 
 
@@ -518,3 +518,53 @@ def test_topstartups_title_drops_the_new_badge() -> None:
         '<h5 id="job-title">Backend Engineer, APINew</h5></a></div>'
     )
     assert cards(page)[0]["title"] == "Backend Engineer, API"
+
+
+def _rfj_feed_with_one_match() -> str:
+    return fixture_text("remotefirstjobs.xml")
+
+
+def test_remotefirstjobs_skips_a_failed_page_and_reports_it() -> None:
+    from scrapers.sources.remotefirstjobs import RemoteFirstJobs
+
+    pages: list[Any] = [_rfj_feed_with_one_match(), HttpError("https://x", 500)]
+    pages.append(fixture_text("remotefirstjobs_job.html"))
+    result = RemoteFirstJobs().fetch(
+        StubHttp(pages), {"queries": ["Account Director", "People Performance"]}
+    )
+    assert "failed 1" in result.notes[0]
+    assert len(result.jobs) >= 1
+
+
+def test_remotefirstjobs_page_without_jobposting_is_skipped_not_guessed() -> None:
+    from scrapers.sources.remotefirstjobs import RemoteFirstJobs
+
+    pages = [_rfj_feed_with_one_match(), "<html>no data</html>"]
+    with pytest.raises(ValueError, match="no JobPosting"):
+        RemoteFirstJobs().fetch(StubHttp(pages), {"queries": ["Account Director"]})
+
+
+def test_remotefirstjobs_needs_phrases_and_caps_pages() -> None:
+    from scrapers.sources.remotefirstjobs import RemoteFirstJobs
+
+    with pytest.raises(ValueError, match="search phrases"):
+        RemoteFirstJobs().fetch(StubHttp([_rfj_feed_with_one_match()]), {})
+    http = StubHttp([_rfj_feed_with_one_match(), fixture_text("remotefirstjobs_job.html")])
+    result = RemoteFirstJobs().fetch(http, {"queries": ["a"], "max_pages": 1})
+    assert len(http.requests) == 2  # the feed and one page, though every title matches "a"
+    assert result.notes == ["pages 1, failed 0, no data 0"]
+
+
+def test_a16z_counts_only_the_remote_part_of_mixed_locations() -> None:
+    from scrapers.sources.a16z import _places
+
+    assert _places("NYC; Remote - Canada")[0].countries == frozenset({"CA"})
+    assert _places("San Francisco, CA, US; Remote, US")[0].countries == frozenset({"US"})
+
+
+def test_nextflight_restores_dollar_strings() -> None:
+    from scrapers.sources import nextflight
+
+    page = 'self.__next_f.push([1,"{\\"jobs\\":[{\\"salary\\":\\"$$150K\\"}]}"])'
+    data = nextflight.object_at(nextflight.payload(page), '{"jobs"')
+    assert data["jobs"][0]["salary"] == "$150K"
