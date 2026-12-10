@@ -36,6 +36,8 @@ from scrapers.sources.lever import Lever
 from scrapers.sources.remoteok import RemoteOK
 from scrapers.sources.remoterocketship import RemoteRocketship
 from scrapers.sources.remotive import Remotive
+from scrapers.sources.simplify import Simplify
+from scrapers.sources.venturefizz import VentureFizz
 from scrapers.sources.workable import Workable
 from scrapers.sources.workingnomads import WorkingNomads
 from scrapers.sources.wwr import WeWorkRemotely
@@ -62,6 +64,8 @@ SOURCES: dict[str, Source] = {
         HackerNews(),
         Jobgether(),
         Jobright(),
+        Simplify(),
+        VentureFizz(),
     )
 }
 ERROR_LIMIT = 300

@@ -18,9 +18,9 @@ page is the summary and the build record.
 | Jobgether | GO | documented public jobs API (POST) | **live**, 6 h | [jobgether.md](sites/jobgether.md) |
 | That Startup Job | GO | server-rendered list pages | **live as company discovery** (weekly); its jobs are ATS copies | [thatstartupjob.md](sites/thatstartupjob.md) |
 | Himalayas, Built In, Remotive, Working Nomads, Remote Rocketship | GO | built in Steps 1–2 | live | see [sources.md](sources.md) |
-| Simplify | OWNER | page JSON on one curated list (30 jobs, no paging) | terms forbid automated access | [simplify.md](sites/simplify.md) |
+| Simplify | OWNER → approved (D42) | page JSON on one curated list (30 jobs, no paging) | **live**, every 3 h; `job_url` is Simplify's page | [simplify.md](sites/simplify.md) |
 | Jobright | OWNER → approved (D41) | page data on `/remote-jobs` | **live**, hourly; apply link needs login, so `job_url` is Jobright's page | [jobright.md](sites/jobright.md) |
-| VentureFizz | OWNER | WordPress API | terms §4(f) forbid scraping | [venturefizz.md](sites/venturefizz.md) |
+| VentureFizz | OWNER → approved (D42), **blocked** | WordPress API | built, row off: the site's firewall blocked us during research on 2026-12-10 | [venturefizz.md](sites/venturefizz.md) |
 | YC jobs (ycombinator.com/jobs) | OWNER, not recommended | page JSON | terms forbid scraping; YC companies already come in via discovery | [ycjobs.md](sites/ycjobs.md) |
 | Work at a Startup (YC) | NO | — | refuses our reader (406); login to apply | [ycjobs.md](sites/ycjobs.md) |
 | Indeed | NO | — | Cloudflare "Security Check" (403) | [indeed.md](sites/indeed.md) |
@@ -56,7 +56,7 @@ First live dry runs: HN 618 posts → 12 matching jobs; Jobgether 379 jobs →
 
 ## Open
 
-- **OWNER decisions:** Simplify, VentureFizz, YC jobs (Jobright approved as D41). Each page
+- **OWNER decisions:** YC jobs (Jobright approved as D41; Simplify and VentureFizz as D42). Each page
   states what the terms say. A yes needs the owner to accept that risk, as
   with D32.
 - **Unidentified tabs** from the Step 3 screenshots: the "Senior Software

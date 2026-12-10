@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **OWNER** (robots allows; terms forbid crawling and scraping) |
+| Status | built 2026-12-10, owner-approved (D42); **row off**: after four research requests faster than its `Crawl-delay: 10`, the site's firewall (Cloudflare in front of WP Engine) answered every request with "Sorry, you have been blocked". Per D36 we do not work around it. Turn the row on (every 12 h) only if one plain request on a later day returns 200 |
 | Method | WordPress REST API (core, no key): `/wp-json/wp/v2/job_listing`; RSS per category as a fallback |
 | `job_id` | `vf-` + the WordPress post id, unless the job's ATS id applies (D14) |
 | Company list needed | no |

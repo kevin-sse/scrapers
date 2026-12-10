@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **OWNER** (pages public, robots allows, terms forbid automated access) |
+| Status | **live** since 2026-12-10, every 3 h; owner-approved (D42, merger `decisions.md`): public list page only, stop if blocked |
 | Method | plain HTTP; a curated list page embeds 30 jobs as JSON (`__NEXT_DATA__` → `props.pageProps.initialJobHits`) |
 | `job_id` | `sim-` + the job's `id` (UUID) |
 | Company list needed | no |
@@ -59,7 +59,7 @@ GET https://simplify.jobs/l/List-Remote-Software-Engineering-Jobs-2026
   (list) — `updated_date` moves when the job is refreshed.
 - Remote/US: `location_eligibility_tokens` contains `remote:country:US`.
   Some hits list only an office (e.g. "Iowa, USA"); filter on the token.
-- Window: 30 jobs ≈ 6 h at ~125/day. Interval: every 4 h, 1 request.
+- Window: 30 jobs ≈ 6 h at ~125/day; the first live read reached back 4.5 h, so the row runs every 3 h, 1 request.
 
 ## Risks and solutions
 

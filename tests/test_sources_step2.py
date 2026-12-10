@@ -318,3 +318,54 @@ def test_jobright_page_without_its_data_is_an_error() -> None:
 
     with pytest.raises(ValueError, match="page changed"):
         Jobright().fetch(StubHttp(["<html>Just a moment...</html>"]), {})
+
+
+def test_simplify_reads_the_curated_list_page_data() -> None:
+    from scrapers.sources.simplify import URL, Simplify
+
+    http = StubHttp([fixture_text("simplify.html")])
+    source = Simplify()
+    result = source.fetch(http, {})
+    assert http.requests == [(URL, None)]
+    assert field_changes(source, result) == ([], [])
+    first, _, office = result.jobs
+    assert first.job_id == "sim-c41dc0ea-fe28-4e17-823f-44700343a894"
+    assert first.title == "Staff/Senior Machine Learning Engineer"
+    assert first.company == "Tempus"
+    assert first.job_url == "https://simplify.jobs/p/c41dc0ea-fe28-4e17-823f-44700343a894"
+    assert first.work_mode == "remote"
+    assert first.places[0].countries == frozenset({"US"})
+    assert first.salary == "200,000–260,000 USD"  # no salary_period on this hit
+    # An office-only job in the remote list carries no remote US place.
+    assert office.work_mode is None
+    assert office.location == "California, USA"
+
+
+def test_simplify_page_without_its_data_is_an_error() -> None:
+    from scrapers.sources.simplify import Simplify
+
+    with pytest.raises(ValueError, match="page changed"):
+        Simplify().fetch(StubHttp(["<html>Just a moment...</html>"]), {})
+
+
+def test_venturefizz_reads_remote_software_listings() -> None:
+    from scrapers.sources.venturefizz import URL, VentureFizz
+
+    http = StubHttp([fixture("venturefizz.json")])
+    source = VentureFizz()
+    result = source.fetch(http, {})
+    assert http.requests == [
+        (URL, {"per_page": "100", "job_listing_type": "86", "job_listing_category": "52,67"})
+    ]
+    assert field_changes(source, result) == ([], [])
+    assert len(result.jobs) == 3
+    first = result.jobs[0]
+    assert first.job_id == "vf-41256"
+    assert first.title == "Staff Software Engineer"
+    assert first.company == "Cohere Health"
+    assert first.work_mode == "remote"
+    assert first.apply_links[0].startswith(
+        "https://job-boards.greenhouse.io/coherehealth/jobs/8229981003"
+    )
+    assert str(first.posted_at) == "2026-12-10"
+    assert result.oldest_posted is not None and result.oldest_posted.day == 9

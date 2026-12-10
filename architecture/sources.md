@@ -32,6 +32,8 @@ is needed.
 | `hn` | live 2026-12-10, every 12 h | Algolia HN Search API, no key; this and last month's "Who is hiring?" threads | `hn` | no | whole threads | [hn.md](sites/hn.md) |
 | `jobgether` | live 2026-12-10, every 6 h | documented public JSON API, POST, no key; `united-states` + full remote, newest first | `jg` | no | 2 pages of 25 per title phrase | [jobgether.md](sites/jobgether.md) |
 | `jobright` | live 2026-12-10, every hour (D41) | page data (`__NEXT_DATA__`) on `/remote-jobs`: 20 newest US-remote software jobs | `jr` | no | one page | [jobright.md](sites/jobright.md) |
+| `simplify` | live 2026-12-10, every 3 h (D42) | page data (`__NEXT_DATA__`) on one curated US-remote software list: 30 most recently updated jobs | `sim` | no | one page | [simplify.md](sites/simplify.md) |
+| `venturefizz` | built 2026-12-10, **row off: blocked** (D42) | WordPress REST API `/wp-json/wp/v2/job_listing`, remote type + software/IT categories | `vf` | no | one page of 100 | [venturefizz.md](sites/venturefizz.md) |
 | `smartrecruiters` | deferred | JSON API per company, paged | `sr` | yes | none | [smartrecruiters.md](sites/smartrecruiters.md) |
 
 Sites run by other services (LinkedIn and Indeed through TheirStack in

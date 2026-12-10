@@ -1,0 +1,242 @@
+[
+ {
+  "id": 41256,
+  "date": "2026-12-10T08:05:47",
+  "date_gmt": "2026-12-10T13:05:47",
+  "guid": {
+   "rendered": "https://venturefizz.com/job/cohere-health-staff-software-engineer-2/"
+  },
+  "modified": "2026-12-10T08:05:47",
+  "modified_gmt": "2026-12-10T13:05:47",
+  "slug": "cohere-health-staff-software-engineer-2",
+  "status": "publish",
+  "type": "job_listing",
+  "link": "https://venturefizz.com/job/cohere-health-staff-software-engineer-2/",
+  "title": {
+   "rendered": "Staff Software Engineer"
+  },
+  "content": {
+   "rendered": "<p><strong>Opportunity Overview:&nbsp;</strong></p>\n<p>We are seeking a Staff Software Engineer to join our Engineering department. In this role, you will direct a fast-paced, collaborative, agile team of software engineers in the design, development, and scaling of highly available AI healthcare products on the Cohere platform. You&#039;ll set the technical direction for how the platform evolves ",
+   "protected": false
+  },
+  "author": 112,
+  "featured_media": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "template": "",
+  "meta": {
+   "inline_featured_image": false,
+   "cybocfi_hide_featured_image": ""
+  },
+  "job_listing_type": [
+   86
+  ],
+  "job_listing_category": [
+   52
+  ],
+  "job_listing_location": [],
+  "job_listing_tag": [],
+  "class_list": [
+   "post-41256",
+   "job_listing",
+   "type-job_listing",
+   "status-publish",
+   "hentry",
+   "job_listing_type-remote",
+   "job_listing_category-software-engineering"
+  ],
+  "aioseo_notices": [],
+  "aioseo_head": null,
+  "aioseo_head_json": null,
+  "aioseo_meta_data": null,
+  "aioseo_breadcrumb": null,
+  "aioseo_breadcrumb_json": null,
+  "metas": {
+   "_job_featured": "",
+   "_job_urgent": "",
+   "_job_expiry_date": "",
+   "_job_category": {
+    "52": "Software Engineering &amp; QA"
+   },
+   "_job_filled": "",
+   "_job_apply_type": "external",
+   "_job_apply_url": "https://job-boards.greenhouse.io/coherehealth/jobs/8229981003?gh_src=fbc59ee93us",
+   "_job_apply_email": "",
+   "_job_type": {
+    "86": "\ud83c\udfe0 Remote"
+   },
+   "_job_address": "Remote",
+   "_job_map_location": {
+    "address": "",
+    "latitude": "",
+    "longitude": ""
+   },
+   "job-ats-id": "8229981003",
+   "_job_logo": "https://venturefizz.com/wp-content/uploads/2024/07/coherehealth_logo.jpg",
+   "_job_employer_name": "Cohere Health",
+   "_job_employer_url": "https://venturefizz.com/company/cohere-health/"
+  },
+  "permalink_manager": null,
+  "_links": null
+ },
+ {
+  "id": 41253,
+  "date": "2026-12-10T08:02:42",
+  "date_gmt": "2026-12-10T13:02:42",
+  "guid": {
+   "rendered": "https://venturefizz.com/job/acuitymd-senior-it-manager/"
+  },
+  "modified": "2026-12-10T08:02:42",
+  "modified_gmt": "2026-12-10T13:02:42",
+  "slug": "acuitymd-senior-it-manager",
+  "status": "publish",
+  "type": "job_listing",
+  "link": "https://venturefizz.com/job/acuitymd-senior-it-manager/",
+  "title": {
+   "rendered": "Senior IT Manager"
+  },
+  "content": {
+   "rendered": "<h1>Senior IT Manager</h1>\n<p>AcuityMD is the AI platform for MedTech trusted by over 500 MedTech companies \u2013 including 16 of the top 20. Commercial leaders use AcuityMD to identify target markets, surface top opportunities, and grow their business. By combining real-world healthcare data with AI-powered insights, AcuityMD enables companies from pre-commercial to enterprise to understand where and",
+   "protected": false
+  },
+  "author": 281,
+  "featured_media": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "template": "",
+  "meta": {
+   "inline_featured_image": false,
+   "cybocfi_hide_featured_image": ""
+  },
+  "job_listing_type": [
+   86
+  ],
+  "job_listing_category": [
+   67
+  ],
+  "job_listing_location": [],
+  "job_listing_tag": [],
+  "class_list": [
+   "post-41253",
+   "job_listing",
+   "type-job_listing",
+   "status-publish",
+   "hentry",
+   "job_listing_type-remote",
+   "job_listing_category-it-security-devops"
+  ],
+  "aioseo_notices": [],
+  "aioseo_head": null,
+  "aioseo_head_json": null,
+  "aioseo_meta_data": null,
+  "aioseo_breadcrumb": null,
+  "aioseo_breadcrumb_json": null,
+  "metas": {
+   "_job_featured": "",
+   "_job_urgent": "",
+   "_job_expiry_date": "",
+   "_job_category": {
+    "67": "IT, Security, &amp; DevOps"
+   },
+   "_job_filled": "",
+   "_job_apply_type": "external",
+   "_job_apply_url": "https://job-boards.greenhouse.io/acuitymd/jobs/6285275004?gh_src=97hys2sn4us",
+   "_job_apply_email": "",
+   "_job_type": {
+    "86": "\ud83c\udfe0 Remote"
+   },
+   "_job_address": "Remote",
+   "_job_map_location": {
+    "address": "",
+    "latitude": "",
+    "longitude": ""
+   },
+   "job-ats-id": "6285275004",
+   "_job_logo": "https://venturefizz.com/wp-content/uploads/2026/07/acuitymd_logo.jpg",
+   "_job_employer_name": "AcuityMD",
+   "_job_employer_url": "https://venturefizz.com/company/acuitymd/"
+  },
+  "permalink_manager": null,
+  "_links": null
+ },
+ {
+  "id": 41224,
+  "date": "2026-12-09T08:16:56",
+  "date_gmt": "2026-12-09T13:16:56",
+  "guid": {
+   "rendered": "https://venturefizz.com/job/openly-engineering-manager/"
+  },
+  "modified": "2026-12-10T08:23:05",
+  "modified_gmt": "2026-12-10T13:23:05",
+  "slug": "openly-engineering-manager",
+  "status": "publish",
+  "type": "job_listing",
+  "link": "https://venturefizz.com/job/openly-engineering-manager/",
+  "title": {
+   "rendered": "Engineering Manager"
+  },
+  "content": {
+   "rendered": "<h2></h2>\n<div style=\"text-align:left\"><img decoding=\"async\" style=\"max-width:100%\" src=\"https://openly.com/hs-fs/hubfs/2026BPTW_GeneralBadge_FullColor.png?width=400&amp;height=458&amp;name=2026BPTW_GeneralBadge_FullColor.png\" width=\"196\" /></div>\n</p>\n<h2>Ready for your next chapter?</h2>\n<p>Build the future of insurance with a team that values simplicity, empathy, and innovation.</p>\n<p>Openly i",
+   "protected": false
+  },
+  "author": 156,
+  "featured_media": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "template": "",
+  "meta": {
+   "inline_featured_image": false,
+   "cybocfi_hide_featured_image": ""
+  },
+  "job_listing_type": [
+   86
+  ],
+  "job_listing_category": [
+   52
+  ],
+  "job_listing_location": [],
+  "job_listing_tag": [],
+  "class_list": [
+   "post-41224",
+   "job_listing",
+   "type-job_listing",
+   "status-publish",
+   "hentry",
+   "job_listing_type-remote",
+   "job_listing_category-software-engineering"
+  ],
+  "aioseo_notices": [],
+  "aioseo_head": null,
+  "aioseo_head_json": null,
+  "aioseo_meta_data": null,
+  "aioseo_breadcrumb": null,
+  "aioseo_breadcrumb_json": null,
+  "metas": {
+   "_job_featured": "",
+   "_job_urgent": "",
+   "_job_expiry_date": "",
+   "_job_category": {
+    "52": "Software Engineering &amp; QA"
+   },
+   "_job_filled": "",
+   "_job_apply_type": "external",
+   "_job_apply_url": "https://jobs.ashbyhq.com/openly/dad24a00-3e14-4564-839c-7254df61ee6e?utm_source=Nk7Me6lxmB&",
+   "_job_apply_email": "",
+   "_job_type": {
+    "86": "\ud83c\udfe0 Remote"
+   },
+   "_job_address": "Remote",
+   "_job_map_location": {
+    "address": "",
+    "latitude": "",
+    "longitude": ""
+   },
+   "job-ats-id": "dad24a00-3e14-4564-839c-7254df61ee6e",
+   "_job_logo": "https://venturefizz.com/wp-content/uploads/2024/08/openlyinc_logo.jpg",
+   "_job_employer_name": "Openly",
+   "_job_employer_url": "https://venturefizz.com/company/openly/"
+  },
+  "permalink_manager": null,
+  "_links": null
+ }
+]
