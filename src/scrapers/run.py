@@ -31,6 +31,7 @@ from scrapers.sources.himalayas import Himalayas
 from scrapers.sources.hn import HackerNews
 from scrapers.sources.jobgether import Jobgether
 from scrapers.sources.jobicy import Jobicy
+from scrapers.sources.jobright import Jobright
 from scrapers.sources.lever import Lever
 from scrapers.sources.remoteok import RemoteOK
 from scrapers.sources.remoterocketship import RemoteRocketship
@@ -60,6 +61,7 @@ SOURCES: dict[str, Source] = {
         Adzuna(),
         HackerNews(),
         Jobgether(),
+        Jobright(),
     )
 }
 ERROR_LIMIT = 300

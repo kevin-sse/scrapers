@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **OWNER** (pages public, robots allows; terms not found, and the company apply link needs an account) |
+| Status | **live** since 2026-12-10, every hour; owner-approved (D41, merger `decisions.md`): public page only, stop if blocked |
 | Method | plain HTTP; `/remote-jobs` embeds 20 jobs as JSON (`__NEXT_DATA__` → `props.pageProps.defaultData[].jobResult`) |
 | `job_id` | `jr-` + `jobId` (24-hex id) |
 | Company list needed | no |
@@ -71,8 +71,9 @@ GET https://jobright.ai/remote-jobs
 ## Plan
 
 - Adapter: **page-json**. Effort: **S**.
-- Done when: owner has read the terms and approved; one run reads 20 jobs
-  with `publishTime`; failures from resets stay under the retry budget.
+- Done 2026-12-10: approved as D41; first live dry run read 20 jobs, 9
+  matched `_default`, window 3 h. `publishTime` is UTC (a job shown as
+  "4 minutes ago" had a UTC time 4 minutes before the probe).
 
 ## References
 

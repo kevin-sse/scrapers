@@ -291,3 +291,30 @@ def test_jobgether_posts_a_us_remote_search_and_reads_each_job() -> None:
     assert first.work_mode == "remote" and first.places[0].countries == {"US"}
     assert first.job_url.startswith("https://jobgether.com/offer/")
     assert (third.work_mode, third.salary) == ("hybrid", "")
+
+
+def test_jobright_reads_the_remote_jobs_page_data() -> None:
+    from scrapers.sources.jobright import Jobright
+
+    http = StubHttp([fixture_text("jobright.html")])
+    source = Jobright()
+    result = source.fetch(http, {})
+    assert http.requests == [("https://jobright.ai/remote-jobs", None)]
+    assert field_changes(source, result) == ([], [])
+    first, _, third = result.jobs
+    assert (first.job_id, first.company, first.salary) == (
+        "jr-6b1aacb6e958dcd034884294",
+        "CareFirst BlueCross BlueShield",
+        "$99K/yr - $196K/yr",
+    )
+    assert first.job_url == "https://jobright.ai/jobs/info/6b1aacb6e958dcd034884294"
+    assert first.work_mode == "remote" and first.places[0].countries == {"US"}
+    assert str(first.posted_at) == "2026-12-10"
+    assert (third.work_mode, third.salary) == ("hybrid", "")
+
+
+def test_jobright_page_without_its_data_is_an_error() -> None:
+    from scrapers.sources.jobright import Jobright
+
+    with pytest.raises(ValueError, match="page changed"):
+        Jobright().fetch(StubHttp(["<html>Just a moment...</html>"]), {})

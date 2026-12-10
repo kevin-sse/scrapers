@@ -19,7 +19,7 @@ page is the summary and the build record.
 | That Startup Job | GO | server-rendered list pages | **live as company discovery** (weekly); its jobs are ATS copies | [thatstartupjob.md](sites/thatstartupjob.md) |
 | Himalayas, Built In, Remotive, Working Nomads, Remote Rocketship | GO | built in Steps 1–2 | live | see [sources.md](sources.md) |
 | Simplify | OWNER | page JSON on one curated list (30 jobs, no paging) | terms forbid automated access | [simplify.md](sites/simplify.md) |
-| Jobright | OWNER | page JSON on `/remote-jobs` | terms not found; apply link needs login | [jobright.md](sites/jobright.md) |
+| Jobright | OWNER → approved (D41) | page data on `/remote-jobs` | **live**, hourly; apply link needs login, so `job_url` is Jobright's page | [jobright.md](sites/jobright.md) |
 | VentureFizz | OWNER | WordPress API | terms §4(f) forbid scraping | [venturefizz.md](sites/venturefizz.md) |
 | YC jobs (ycombinator.com/jobs) | OWNER, not recommended | page JSON | terms forbid scraping; YC companies already come in via discovery | [ycjobs.md](sites/ycjobs.md) |
 | Work at a Startup (YC) | NO | — | refuses our reader (406); login to apply | [ycjobs.md](sites/ycjobs.md) |
@@ -49,12 +49,14 @@ page is the summary and the build record.
   week); companies with a matching title become board guesses, the same way
   YC companies are tried.
 
+- `sources/jobright.py`: the `/remote-jobs` page data, hourly (D41).
+
 First live dry runs: HN 618 posts → 12 matching jobs; Jobgether 379 jobs →
-104 matching.
+104 matching; Jobright 20 jobs → 9 matching.
 
 ## Open
 
-- **OWNER decisions:** Simplify, Jobright, VentureFizz, YC jobs. Each page
+- **OWNER decisions:** Simplify, VentureFizz, YC jobs (Jobright approved as D41). Each page
   states what the terms say. A yes needs the owner to accept that risk, as
   with D32.
 - **Unidentified tabs** from the Step 3 screenshots: the "Senior Software
