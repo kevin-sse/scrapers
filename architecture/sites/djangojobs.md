@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **YES** (low volume) |
+| Status | **live** since 2026-12-10, every 48 h (`sources/djangojobs.py`); row criteria `{"accept_unknown_country": false}` |
 | Method | RSS with job fields: `https://djangojobs.net/feed.xml` |
 | `job_id` | `dj-` + the number in `guid` (`https://djangojobs.net/jobs/id/<n>`) |
 | Company list needed | no |

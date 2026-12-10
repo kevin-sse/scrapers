@@ -588,3 +588,23 @@ def test_dynamitejobs_reads_the_category_page_state() -> None:
     assert result.jobs[1].salary == "45–50 USD hourly"
     assert result.jobs[2].places[0].countries == frozenset({"PH"})
     assert result.jobs[3].salary == ""  # not public
+
+
+def test_djangojobs_reads_feed_fields() -> None:
+    from scrapers.sources.djangojobs import URL, DjangoJobs
+
+    http = StubHttp([fixture_text("djangojobs.xml")])
+    source = DjangoJobs()
+    result = source.fetch(http, {})
+    assert http.requests == [(URL, None)]
+    assert field_changes(source, result) == ([], [])
+    assert len(result.jobs) == 5
+    first, toronto, delhi, seattle, _ = result.jobs
+    assert first.job_id == "dj-net-306"
+    assert first.title == "Senior ML Engineer (Remote, Full-Time) [HR231]"
+    assert first.company == "Smart Working"
+    assert first.work_mode == "remote"
+    assert not toronto.places[0].countries  # a bare city: unknown, so the row drops unknowns
+    assert delhi.work_mode == "onsite"
+    assert seattle.title == "Sr. Software Engineer | Framework"
+    assert str(first.posted_at) == "2026-12-10"
