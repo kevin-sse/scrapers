@@ -6,6 +6,7 @@ page of every query is read (up to `max_pages`).
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 from scrapers.core.ids import make_id
@@ -38,6 +39,8 @@ class Workable:
         max_pages = int(options.get("max_pages", DEFAULT_MAX_PAGES))
         if not isinstance(queries, list) or not all(isinstance(q, str) for q in queries):
             raise ValueError("source.queries must be a list of text")
+        # Runs can be rate limited part way; a different first query each hour spreads the reads.
+        queries = rotate(queries, datetime.now(UTC).hour)
         result = FetchResult()
         seen: set[str] = set()
         pages = 0
@@ -86,6 +89,11 @@ class Workable:
             not (capped or limited),
             result.fields_seen,
         )
+
+
+def rotate(queries: list[str], turn: int) -> list[str]:
+    start = turn % len(queries) if queries else 0
+    return queries[start:] + queries[:start]
 
 
 def merge_city_copies(jobs: list[Job]) -> list[Job]:

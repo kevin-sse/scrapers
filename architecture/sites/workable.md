@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **live** since 2026-12-04 (roadmap step 1). From 2026-12-17 runs got HTTP 429 (too many requests) at 0.5 s between pages; since 2026-12-21 requests to this host are 3 s apart and a 429 waits as `Retry-After` asks |
+| Status | **live** since 2026-12-04 (roadmap step 1). From 2026-12-17 runs got HTTP 429 (too many requests) at 0.5 s between pages; since 2026-12-21 requests to this host are 3 s apart and a 429 waits as `Retry-After` asks. GitHub's runners still get about 10 pages before a 429, so a run keeps the pages it read (note `rate limited after N pages`, run marked incomplete) and the first query rotates each hour |
 | Code | [`src/scrapers/sources/workable.py`](../../src/scrapers/sources/workable.py) |
 | Method | JSON API, undocumented, no key |
 | `job_id` prefix | `wk-` + the search's job UUID |
