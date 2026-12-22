@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **live** since 2026-12-04 (roadmap step 1) |
+| Status | **live** since 2026-12-04 (roadmap step 1). From 2026-12-17 runs got HTTP 429 (too many requests) at 0.5 s between pages; since 2026-12-21 requests to this host are 3 s apart and a 429 waits as `Retry-After` asks |
 | Code | [`src/scrapers/sources/workable.py`](../../src/scrapers/sources/workable.py) |
 | Method | JSON API, undocumented, no key |
 | `job_id` prefix | `wk-` + the search's job UUID |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **live** since 2026-12-10, every 6 h, 2 pages per title phrase (`source.max_pages`) |
+| Status | **blocked**: the API answers HTTP 403 to every request since at least 2026-12-15, from GitHub and from a home connection. Row turned off 2026-12-21 (D36). Before: **live** since 2026-12-10, every 6 h, 2 pages per title phrase (`source.max_pages`) |
 | Method | documented public JSON API, no key: `POST https://jobgether.com/api/v1/jobs` |
 | `job_id` | `jg-` + the API's `id` |
 | Company list needed | no |
