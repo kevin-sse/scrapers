@@ -78,7 +78,8 @@ class Http:
                 continue
             if r.status_code == 429 or r.status_code >= 500:
                 if attempt == TRIES - 1:
-                    raise HttpError(url, r.status_code)
+                    wait = r.headers.get("Retry-After", "")
+                    raise HttpError(url, r.status_code, f"(retry-after {wait})" if wait else "")
                 if r.status_code == 429:
                     self._sleep(retry_after(r) * (attempt + 1))
                 else:

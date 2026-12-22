@@ -11,10 +11,11 @@ from typing import Any
 from scrapers.core.ids import make_id
 from scrapers.core.job import Job
 from scrapers.core.location import Place, classify, country_code
-from scrapers.http import Http
+from scrapers.http import Http, HttpError
 from scrapers.sources.base import FetchResult, text, utc_date
 
 URL = "https://jobs.workable.com/api/v1/jobs"
+TOO_MANY = 429
 DEFAULT_QUERIES = ["software engineer", "software developer", "full stack", "backend", "frontend"]
 DEFAULT_MAX_PAGES = 20
 MODES = {"remote": "remote", "hybrid": "hybrid", "on_site": "onsite", "onsite": "onsite"}
@@ -41,13 +42,24 @@ class Workable:
         seen: set[str] = set()
         pages = 0
         capped = False
+        limited = False
         for query in queries:
+            if limited:
+                break
             token: str | None = None
             for page in range(max_pages):
                 params = {"query": query, "location": "United States", "workplace": "remote"}
                 if token:
                     params["pageToken"] = token
-                data = http.get_json(URL, params)
+                try:
+                    data = http.get_json(URL, params)
+                except HttpError as e:
+                    # Rate limited part way: keep what was read; the run is just incomplete.
+                    if e.status != TOO_MANY or not pages:
+                        raise
+                    result.notes.append(f"rate limited after {pages} pages at {query!r}")
+                    limited = True
+                    break
                 pages += 1
                 for item in data.get("jobs") or []:
                     job = parse(item)
@@ -68,7 +80,11 @@ class Workable:
             notes.append(f"city copies merged {len(result.jobs) - len(merged)}")
         # Every page of every query read: nothing older can fall off between runs.
         return FetchResult(
-            merged, notes + result.notes, result.oldest_posted, not capped, result.fields_seen
+            merged,
+            notes + result.notes,
+            result.oldest_posted,
+            not (capped or limited),
+            result.fields_seen,
         )
 
 

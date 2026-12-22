@@ -21,8 +21,10 @@ API = "https://sheets.googleapis.com/v4/spreadsheets"
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 Render = Literal["FORMATTED_VALUE", "FORMULA", "UNFORMATTED_VALUE"]
 InputOption = Literal["RAW", "USER_ENTERED"]
-MAX_TRIES = 5
+MAX_TRIES = 6
 TIMEOUT_S = 60
+# Sheets quotas are per minute, so a 429 waits long enough for the next minute.
+QUOTA_WAITS_S = (10, 20, 40, 60, 60)
 
 
 class SheetsError(RuntimeError):
@@ -95,7 +97,8 @@ class GoogleSheets:
             if r.status_code == 429 or r.status_code >= 500:
                 if attempt == MAX_TRIES - 1:
                     raise SheetsError(r.status_code, _message(r))
-                self._sleep(attempt)
+                log.warning("sheets_retry: status=%s attempt=%s", r.status_code, attempt + 1)
+                self._sleep(attempt, quota=r.status_code == 429)
                 continue
             if r.status_code >= 400:
                 raise SheetsError(r.status_code, _message(r))
@@ -103,8 +106,9 @@ class GoogleSheets:
         raise AssertionError("unreachable")
 
     @staticmethod
-    def _sleep(attempt: int) -> None:
-        time.sleep(min(2**attempt, 32) + random.random())
+    def _sleep(attempt: int, quota: bool = False) -> None:
+        base = QUOTA_WAITS_S[attempt] if quota else min(2**attempt, 32)
+        time.sleep(base + random.random())
 
     def tabs(self, spreadsheet_id: str) -> list[TabInfo]:
         data = self._call("GET", f"{API}/{spreadsheet_id}", params={"fields": "sheets.properties"})

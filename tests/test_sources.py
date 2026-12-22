@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 
+import pytest
 from helpers import StubHttp, fixture
 
+from scrapers.http import HttpError
 from scrapers.sources.remoteok import RemoteOK
 from scrapers.sources.remotive import Remotive
 from scrapers.sources.workable import Workable
@@ -133,6 +135,20 @@ def test_workable_complete_only_without_cap_hit() -> None:
     assert full.complete
     capped = Workable().fetch(StubHttp(pages[:1]), {"queries": ["a"], "max_pages": 1})
     assert not capped.complete
+
+
+def test_workable_keeps_pages_read_before_a_rate_limit() -> None:
+    page1 = fixture("workable_page1.json")
+    limited = HttpError("https://jobs.workable.com/api/v1/jobs", 429)
+    result = Workable().fetch(StubHttp([page1, limited]), {"queries": ["a", "b"]})
+    assert result.jobs and not result.complete
+    assert result.notes[-1] == "rate limited after 1 pages at 'a'"
+
+
+def test_workable_fails_when_the_first_page_is_refused() -> None:
+    limited = HttpError("https://jobs.workable.com/api/v1/jobs", 429)
+    with pytest.raises(HttpError):
+        Workable().fetch(StubHttp([limited]), {"queries": ["a"]})
 
 
 def test_saved_responses_match_each_sources_field_lists() -> None:
