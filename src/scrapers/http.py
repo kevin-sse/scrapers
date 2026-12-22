@@ -11,8 +11,12 @@ import httpx
 
 USER_AGENT = "scrapers/0.1 (job feed reader)"
 MIN_GAP_S = 0.5
+# Hosts that answer 429 when read at the default pace.
+HOST_GAPS_S = {"jobs.workable.com": 3.0}
 TRIES = 3
 TIMEOUT_S = 30.0
+RATE_LIMIT_WAIT_S = 30.0  # after a 429 that names no wait
+MAX_RETRY_AFTER_S = 120.0
 
 
 class HttpError(RuntimeError):
@@ -22,17 +26,28 @@ class HttpError(RuntimeError):
         self.status = status
 
 
+def retry_after(r: httpx.Response) -> float:
+    """Seconds the server asks us to wait, capped; a default when it doesn't say."""
+    try:
+        wait = float(r.headers.get("Retry-After", ""))
+    except ValueError:
+        return RATE_LIMIT_WAIT_S
+    return min(max(wait, 1.0), MAX_RETRY_AFTER_S)
+
+
 class Http:
     def __init__(
         self,
         client: httpx.Client | None = None,
         min_gap_s: float = MIN_GAP_S,
         sleep: Any = time.sleep,
+        host_gaps_s: dict[str, float] | None = None,
     ) -> None:
         self._client = client or httpx.Client(
             timeout=TIMEOUT_S, headers={"User-Agent": USER_AGENT}, follow_redirects=True
         )
         self._min_gap = min_gap_s
+        self._host_gaps = HOST_GAPS_S if host_gaps_s is None else host_gaps_s
         self._last: dict[str, float] = {}
         self._sleep = sleep
 
@@ -40,8 +55,9 @@ class Http:
         last = self._last.get(host)
         if last is not None:
             gap = time.monotonic() - last
-            if gap < self._min_gap:
-                self._sleep(self._min_gap - gap)
+            wanted = self._host_gaps.get(host, self._min_gap)
+            if gap < wanted:
+                self._sleep(wanted - gap)
         self._last[host] = time.monotonic()
 
     def _get(
@@ -63,7 +79,10 @@ class Http:
             if r.status_code == 429 or r.status_code >= 500:
                 if attempt == TRIES - 1:
                     raise HttpError(url, r.status_code)
-                self._sleep(2**attempt + random.random())
+                if r.status_code == 429:
+                    self._sleep(retry_after(r) * (attempt + 1))
+                else:
+                    self._sleep(2**attempt + random.random())
                 continue
             if r.status_code >= 400:
                 raise HttpError(url, r.status_code)
