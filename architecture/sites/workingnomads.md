@@ -13,7 +13,7 @@
 2026-12-03.
 
 To check before building: the fields, how many jobs it returns (the
-window), whether it can be filtered by category, the terms, and a stable id.
+window), whether it can be filtered by category, and a stable id.
 
 ## What the API gives (2026-12-04)
 
@@ -25,7 +25,4 @@ field (the `job_id` would be a hash of `url`). No salary or clearance fields.
 
 | What | Link | Checked |
 |---|---|---|
-| API docs | none found (`/api` and `/terms` return 404) | 2026-12-04 |
-| robots.txt | `Disallow:` with nothing listed (nothing blocked) | 2026-12-04 |
-
-No published terms were found. Look again before building.
+| API docs | none found (`/api` returns 404) | 2026-12-04 |

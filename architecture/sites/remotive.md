@@ -17,16 +17,6 @@
 - **The free feed ignores the category**: it returns ~16 jobs from all
   fields (tested 2026-12-04). The title filter does the work.
 
-## Terms
-
-From the response:
-- link back to Remotive and name it as the source;
-- jobs are **delayed 24 hours**;
-- call "a couple of times a day (we advise max. 4 times a day)".
-
-So this site runs weekly: `interval_hours` = **168** (set 2026-12-04).
-Never set it below 6. More than 2 requests a minute are blocked.
-
 ## What the site gives
 
 | Jobs column | Remotive field | Notes |
@@ -51,9 +41,10 @@ Not used: `job_type` (`full_time`, `contract`, …), `tags`, `category`.
 
 ## Check frequency
 
-The 16 jobs span about a month, so the window is long. The terms cap us at
+The 16 jobs span about a month, so the window is long. The API caps us at
 about 4 calls a day: never set `interval_hours` below 6, whatever
-`suggested_interval_h` says.
+`suggested_interval_h` says. More than 2 requests a minute are blocked, and
+jobs appear in the API 24 hours late.
 
 ## Flags
 
@@ -82,7 +73,6 @@ feed proves too small.
 | What | Link | Checked |
 |---|---|---|
 | API docs | <https://github.com/remotive-io/remote-jobs-api> (remotive.com/api-documentation redirects there) | 2026-12-04 |
-| Terms (from the docs) | jobs delayed 24 h; link back and name Remotive; max ~4 calls a day; **don't pass jobs on to other job sites** (Jooble, Google Jobs, LinkedIn named) or use them to collect signups. A paid private API exists | 2026-12-04 |
 
 Our use: jobs go into your own sheet and AiRG, not to another job board.
 

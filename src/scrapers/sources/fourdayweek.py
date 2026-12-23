@@ -1,7 +1,7 @@
 """4 Day Week's documented public jobs API (architecture/sites/fourdayweek.md).
 
 One call returns the newest 100 remote US engineering jobs, about a week's
-worth. The site's terms ban scraping but exempt this documented API.
+worth.
 """
 
 from __future__ import annotations

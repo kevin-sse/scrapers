@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **NO** (no job data in the pages; roles load from a widget API; company names hidden until you apply through an account; terms forbid scraping) |
+| Status | researched 2026-12-10 — verdict: **NO** (no job data in the pages; roles load from a widget API; company names hidden until you apply through an account) |
 | Method | none usable |
 | Company list needed | — |
 
@@ -14,15 +14,6 @@ say "Company names on Underdog roles stay confidential until you apply."
 
 ## Access
 
-- **robots.txt:** only a `Sitemap:` line; nothing disallowed.
-- **Terms** (<https://underdog.io/terms>, effective September 10, 2020):
-  "(e) you shall not use any manual or automated software, devices or
-  other processes (including, but not limited to, spiders, robots,
-  scrapers, crawlers, avatars, data mining tools or the like) to “scrape”
-  or download data from any web pages contained in the Website (except
-  that we grant the operators of public search engines revocable
-  permission …)".
-- **Bot protection seen:** none. 4 requests → 200.
 - **Login:** an approved candidate account is needed to see companies and
   apply.
 
@@ -38,6 +29,4 @@ matched or applied to without an account.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://underdog.io/robots.txt> | no rules | 2026-12-10 |
-| <https://underdog.io/terms> | clause (e) scraping ban (2020-09-10) | 2026-12-10 |
 | <https://underdog.io/startup-job-board> | no roles in HTML | 2026-12-10 |

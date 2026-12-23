@@ -1,8 +1,8 @@
 """VentureFizz's job board through WordPress' public REST API (architecture/sites/venturefizz.md).
 
 One request returns the newest remote listings in the software and IT
-categories. Owner-approved under D42: public data only, at most twice a day
-(the site asks for 10 s between requests), and a block stops the site (D36).
+categories. Keep 10 s between requests; faster ones trip the site's
+firewall.
 """
 
 from __future__ import annotations

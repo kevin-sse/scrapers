@@ -1,8 +1,6 @@
 """Jobright's public US-remote software jobs page (architecture/sites/jobright.md).
 
-`/remote-jobs` embeds its 20 newest jobs as page data, about 3 hours' worth,
-so the row runs hourly. Owner-approved under D41: public page only, and a
-block or bot check stops the site (D36).
+`/remote-jobs` embeds its 20 newest jobs as page data, about 3 hours' worth,.
 """
 
 from __future__ import annotations

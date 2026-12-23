@@ -1,8 +1,8 @@
 """Adzuna's search API, with a free key (architecture/sites/adzuna.md).
 
 The one site that needs an API key: `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` come from
-the environment (GitHub secrets), never from the sheet. Terms allow personal job
-search; each listing is credited as Adzuna (its `job_site`).
+the environment (GitHub secrets), never from the sheet. Each listing
+is credited as Adzuna (its `job_site`).
 """
 
 from __future__ import annotations

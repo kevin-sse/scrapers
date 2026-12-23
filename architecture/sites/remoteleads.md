@@ -18,14 +18,6 @@ gigs (micro1 via "Pro Integrate" / "Weekday"), ages 1 hour to 1 month.
 
 ## Access
 
-- **robots.txt** (`User-Agent: *`): disallows `/api/`, account paths, and
-  any query with `page=`, `keywords=`, `locations=`, `sort=` and other
-  filters. Clean category paths like `/jobs/software-engineer/` and
-  `/jobs/in-united-states/` are allowed. AI crawlers are "explicitly
-  welcome on public pages".
-- **Terms** (<https://remoteleads.io/terms/>): placeholder — "Your site's
-  terms go here."
-- **Bot protection seen:** Cloudflare, no challenge; 4 requests, all 200.
 - **Login:** needed to keep applying (paid); browsing is open.
 
 ## How it would be fetched (findings)
@@ -42,6 +34,4 @@ None.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://remoteleads.io/robots.txt> | clean paths allowed, filters/paging disallowed | 2026-12-10 |
-| <https://remoteleads.io/terms/> | placeholder terms | 2026-12-10 |
 | <https://remoteleads.io/jobs/software-engineer/> | 26 jobs | 2026-12-10 |

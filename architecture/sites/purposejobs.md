@@ -21,16 +21,7 @@ from GitLab and Wells Fargo to small startups (`organization.headCount`,
 
 ## Access
 
-- **robots.txt**: `User-agent: *`; disallows only HubSpot preview paths
-  (`/_hcms/preview/`, `/hs/manage-preferences/`, `/*?*hs_preview=*` …).
-  `/discover/jobs` is allowed.
-- **Terms** (<https://www.purpose.jobs/legal>, "Terms of service"): no
-  clause on scraping or automated reading. The only bot rule is about
-  accounts: "You must be a human. Accounts registered by “bots” or other
-  automated methods are not permitted." We register nothing. Getro's own
-  platform terms were not checked.
-- **Bot protection:** none; 5 requests → 200. No login.
-- Getro's internal search API is not used (ruled out earlier). Only the
+- Getro's internal search API is not used. Only the
   public page is read.
 
 ## How it would be fetched
@@ -86,7 +77,5 @@ jobs from the filter URL above.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://www.purpose.jobs/robots.txt> | only HubSpot preview paths disallowed | 2026-12-10 |
-| <https://www.purpose.jobs/legal> | Terms of service: bots may not register accounts; no scraping clause | 2026-12-10 |
 | <https://www.purpose.jobs/discover/jobs> | Getro board, `jobs.total` 9,274 | 2026-12-10 |
 | filter URL above | remote software engineering, `total` 379, 20 in page | 2026-12-10 |

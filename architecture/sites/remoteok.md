@@ -19,12 +19,6 @@
   about 5 days.
 - No paging and no filters: everything is filtered on our side.
 
-## Terms
-
-The legal notice in the response says: link back to the Remote OK page,
-name Remote OK as the source, and don't use their logo. So `job_url` is
-always Remote OK's own page and `job_site` is `remoteok`.
-
 ## What the site gives
 
 | Jobs column | Remote OK field | Notes |
@@ -83,8 +77,5 @@ used.
 | What | Link | Checked |
 |---|---|---|
 | API docs | none beyond the `legal` item in the response | 2026-12-04 |
-| Terms | <https://remoteok.com/legal> (updated 2026-10-26) | 2026-12-04 |
-| Attribution | "link back (with follow, and without nofollow!) to the URL on Remote OK and mention Remote OK as a source… If you do not we'll have to suspend API access." No logo without permission | 2026-12-04 |
-| robots.txt | 1-second crawl delay; blocks AI-training bots and `?action=get_jobs`; `/api` not blocked | 2026-12-04 |
 
 A field `verified` appeared on 2026-12-04 (caught by the field check).

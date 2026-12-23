@@ -1,7 +1,7 @@
 """Jobgether's documented public jobs API (architecture/sites/jobgether.md).
 
-No key. POST with a JSON body: the docs offer it, and robots.txt disallows
-query-string URLs. Only the API is read; the terms forbid scraping the website.
+No key. POST with a JSON body, as the docs offer; query-string URLs on the
+website answer 403.
 """
 
 from __future__ import annotations

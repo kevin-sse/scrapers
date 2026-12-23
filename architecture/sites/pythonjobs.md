@@ -15,16 +15,6 @@ are reviewed by volunteers. Mostly small companies and research groups.
 TGScope, Odette Technologies, HFT Architecture) are rarely on our boards,
 but volume is very low and many jobs are outside the US.
 
-## Access
-
-- **robots.txt:** `User-agent: *` disallows only `/~guido/orlijn/` and
-  `/webstats/`; HTTrack, puf, MSIECrawler and Nutch are blocked by name.
-  `/jobs/` and the feed are allowed.
-- **Terms:** <https://www.python.org/about/legal/> covers trademarks,
-  copyright ("All rights reserved") and licenses. No clause on automated
-  access. The site links the jobs RSS feed itself.
-- **Bot protection seen:** none (3 requests, all 200). **Login:** none.
-
 ## How it would be fetched
 
 ```
@@ -53,7 +43,5 @@ line, first-seen time as the posted date. Effort S.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://www.python.org/robots.txt> | allows `/jobs/` | 2026-12-10 |
-| <https://www.python.org/about/legal/> | legal statements, no automation clause | 2026-12-10 |
 | <https://www.python.org/jobs/feed/rss/> | 20 items, no dates | 2026-12-10 |
 | <https://www.python.org/jobs/> | list with posted dates | 2026-12-10 |

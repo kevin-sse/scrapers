@@ -20,15 +20,8 @@ board).
   for `www.usajobs.gov` and `www.opm.gov`, while other hosts worked, so
   the fault may be in this machine's network path rather than the site.
   Not a confirmed block.
-- **robots.txt, terms, bot protection, login:** not read.
 
 ## Plan
 
 Recheck once from a GitHub Actions runner (where the scraper runs) before
-deciding. If it answers there, do the full check (robots, terms, feed).
-
-## References
-
-| Link | What | Checked |
-|---|---|---|
-| <https://remotewoman.com/robots.txt> | TLS error, no response | 2026-12-10 |
+deciding. If it answers there, do the full check (pages, feed).

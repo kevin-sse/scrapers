@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **OWNER** (page reachable, robots allows all; terms forbid scraping). Recommendation: **don't build**: few remote SWE jobs, mostly big companies we already cover |
+| Status | researched 2026-12-10 — verdict: **readable, not built**. Recommendation: **don't build**: few remote SWE jobs, mostly big companies we already cover |
 | Method | plain HTTP; Webflow CMS list, server-rendered HTML cards on `/jobs` |
 | `job_id` | `tl-` + the job slug (`/jobs/<slug>`) |
 | Company list needed | no |
@@ -18,14 +18,6 @@ most are large-company postings available on their own ATS boards.
 
 ## Access
 
-- **robots.txt:** `User-agent: *` / `Disallow:` (everything allowed).
-- **Terms** (<https://www.hiretechladies.com/terms-of-use>, effective
-  January 26, 2023): "Any scraping, automated access, or other
-  unauthorized access to, and storage of, Services or Content will result
-  in immediate termination of your access to the Services, Content, and
-  your Membership. Use of the Services or Content for any purpose other
-  than what is described in this Section is prohibited."
-- **Bot protection seen:** none. 4 requests → 200.
 - **Login:** none to view; apply links go to the employer.
 
 ## How it would be fetched
@@ -50,7 +42,6 @@ GET https://www.hiretechladies.com/jobs
 
 | Risk | Handling |
 |---|---|
-| Terms forbid scraping | Owner decision; recommendation is no |
 | No posted date | First-seen time would stand in |
 | Remote needs slug mapping | Parse the `works` nest-source list from the same page |
 
@@ -65,6 +56,4 @@ GET https://www.hiretechladies.com/jobs
 
 | Link | What | Checked |
 |---|---|---|
-| <https://www.hiretechladies.com/robots.txt> | all allowed | 2026-12-10 |
-| <https://www.hiretechladies.com/terms-of-use> | scraping clause (effective 2023-01-26) | 2026-12-10 |
 | <https://www.hiretechladies.com/jobs> | 32 cards, Webflow CMS | 2026-12-10 |

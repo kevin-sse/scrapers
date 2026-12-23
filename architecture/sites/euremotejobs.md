@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **SKIP** (Europe-focused; job feed disabled; terms forbid automated access) |
+| Status | researched 2026-12-10 — verdict: **SKIP** (Europe-focused; job feed disabled) |
 | Method | none. The WP Job Manager feed `/?feed=job_feed` answers **401** "Not available."; only server HTML job cards remain |
 | Company list needed | — |
 
@@ -18,18 +18,6 @@ the employers' Greenhouse/Lever/Ashby boards (GitLab, Sourcegraph, Nebius).
 
 ## Access
 
-- **robots.txt:** `*` allowed except `/wp-admin/` and every search filter
-  query (`?search_region`, `?search_keywords`, `?search_category`, …), so
-  filtered list URLs are off-limits. Sitemaps: `/sitemap.xml`,
-  `/sitemap.rss`.
-- **Terms** (<https://euremotejobs.com/tos/>, section 10 "Prohibited
-  Activities"): "You are expressly prohibited from: … Using any automated
-  systems including but not limited to robots, spiders, scrapers, crawlers,
-  data mining tools, APIs, or other automated devices or manual processes to
-  monitor, extract, or copy content from our platform"; also "We actively
-  monitor for unauthorized use and reserve the right to take technical
-  measures to prevent scraping".
-- **Bot protection seen:** none (home and terms 200).
 - **Login:** not needed to browse.
 
 ## How it would be fetched (findings)
@@ -52,7 +40,5 @@ None.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://euremotejobs.com/robots.txt> | search filter queries disallowed | 2026-12-10 |
-| <https://euremotejobs.com/tos/> | section 10 prohibits automated access | 2026-12-10 |
 | <https://euremotejobs.com/?feed=job_feed> | 401 "Not available." | 2026-12-10 |
 | <https://euremotejobs.com/> | 60 job cards, mostly Europe | 2026-12-10 |

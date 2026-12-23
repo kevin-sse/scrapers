@@ -1,8 +1,7 @@
 """Simplify's curated US-remote software jobs list (architecture/sites/simplify.md).
 
 The list page embeds its 30 most recently updated jobs as page data, with no
-paging. Owner-approved under D42: public list page only, one request every
-3 hours, and a block or bot check stops the site (D36).
+paging.
 """
 
 from __future__ import annotations

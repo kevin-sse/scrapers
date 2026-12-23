@@ -58,6 +58,5 @@ AI-training gigs at the source.
 | What | Link | Checked |
 |---|---|---|
 | API docs | <https://himalayas.app/api>; OpenAPI spec <https://himalayas.app/docs/openapi.json> | 2026-12-04 |
-| Terms | <https://himalayas.app/terms>: general terms (§30, §93) ban scraping and bots, but **§30A allows the API, feeds and MCP server** within the documented limits | 2026-12-04 |
 | API rules | use `applicationLink` unchanged; link to Himalayas; show jobs only on your own sites; don't pass them to aggregators; remove expired jobs (`expiryDate`) | 2026-12-04 |
 | Changelog | in the response's `comments` field (cursor paging added 2026-08-21) | 2026-12-04 |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **SKIP**: allowed, but its jobs are NYC office roles |
+| Status | researched 2026-12-10 — verdict: **SKIP**: its jobs are NYC office roles |
 | Method | plain HTTP; sitemap (company and job URLs); job pages carry JSON-LD and the ATS link |
 | Company list needed | no |
 
@@ -13,12 +13,6 @@ A curated board of jobs at New York City startups, built on **Framer**
 StartupJobs.nyc lists 1887 open startup jobs at 389 New York City startups,
 with 707 posted in the last 7 days." Every job seen was located in New York;
 the browse and `/engineer-jobs` pages showed no remote jobs.
-
-## Access
-
-- **robots.txt**: `User-agent: *`, `Allow: /`.
-- **Terms:** no terms page linked from the site or listed in the sitemap.
-- **Bot protection:** none; 5 requests → 200. No login.
 
 ## How it would be fetched
 
@@ -57,7 +51,6 @@ trimmed to 3 company and 2 job URLs.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://startupjobs.nyc/robots.txt> | `Allow: /` | 2026-12-10 |
 | <https://startupjobs.nyc/browse> | 40 jobs; FAQ: 1,887 jobs at 389 startups | 2026-12-10 |
 | <https://startupjobs.nyc/engineer-jobs> | 40 engineering jobs, all NYC | 2026-12-10 |
 | <https://startupjobs.nyc/jobs/ramp-software-engineer-international> | JSON-LD `JobPosting`, Ashby apply link | 2026-12-10 |

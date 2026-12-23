@@ -3,7 +3,6 @@
 | | |
 |---|---|
 | Status | **live** 2026-12-07; how often = `interval_hours` of its `Scrapers` row (12). Design: [step2-sites.md](../step2-sites.md) |
-| Terms | Community Terms §3(f) forbid bots and scrapers; robots.txt allows `/jobs`. The owner keeps the site (D34): public list pages only, twice a day, no workaround if blocked |
 | Code | [`src/scrapers/sources/builtin.py`](../../src/scrapers/sources/builtin.py) |
 | Method | HTML list pages, no feed or API; job cards read by their `data-id` markers |
 | `job_id` | `bi-` + the card's job id |

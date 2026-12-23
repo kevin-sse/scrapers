@@ -15,16 +15,8 @@ can still log in until December 31, 2026, to download your data or
 delete your account." It links to
 <https://support.remote.com/platform/remote-recruit/recruit-and-remote-jobs-are-closing-what-you-need-to-know>.
 
-## Access
-
-- **robots.txt:** `User-Agent: *` disallows only HubSpot preview and
-  preference paths; AI bots get the same rules.
-- **Terms:** not checked; nothing to fetch.
-- **Bot protection seen:** none. 2 requests → 200.
-
 ## References
 
 | Link | What | Checked |
 |---|---|---|
-| <https://remote.com/robots.txt> | no relevant disallows | 2026-12-10 |
 | <https://remote.com/jobs> | "Remote Jobs has closed" banner | 2026-12-10 |

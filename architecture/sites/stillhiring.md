@@ -15,13 +15,8 @@ lists companies, not jobs.
 
 ## Access
 
-- **robots.txt**: `User-agent: *`; disallows `/api` and `/_next` (except
-  `/_next/static`). The home page is allowed.
-- **Terms:** none linked.
-- **Bot protection:** none on the home page (200). No login.
 - The company rows are not in the HTML; the Airtable view loads them from
-  Airtable's internal endpoints with tokens taken from its page script. That
-  is ruled out. No CSV or RSS export is offered.
+  Airtable's internal endpoints with tokens taken from its page script.  No CSV or RSS export is offered.
 
 ## Plan
 
@@ -32,5 +27,4 @@ and copy company names into the discovery candidates.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://stillhiring.today/robots.txt> | `/api`, `/_next` disallowed | 2026-12-10 |
 | <https://stillhiring.today> | Super/Notion page with embedded Airtable view | 2026-12-10 |

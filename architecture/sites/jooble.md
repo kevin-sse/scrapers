@@ -17,13 +17,9 @@ Adzuna, LinkedIn and Indeed. Its long tail of small boards is the gain.
 
 ## Access
 
-- **robots.txt** (`User-agent: *`): disallows `/away/`, `/desc/`,
-  `/redir`, `/SearchResult`, `/employer/api`; `/api/` itself is not
-  disallowed.
 - **Website:** `GET https://jooble.org/` → **403** with a Cloudflare
-  "Just a moment..." challenge. Per our rules, probing stopped; the terms
-  and the API page (<https://jooble.org/api/about>) were not read from the
-  site.
+  "Just a moment..." challenge. The API page
+  (<https://jooble.org/api/about>) was not read from the site.
 - **API (from Jooble's help center via search results):** register at
   `jooble.org/api/about` to get a key; then `POST /api/{api_key}` with
   `{"keywords": "...", "location": "...", ...}`. The same Cloudflare edge
@@ -54,6 +50,5 @@ POST https://jooble.org/api/<KEY>
 
 | Link | What | Checked |
 |---|---|---|
-| <https://jooble.org/robots.txt> | `/away/`, `/desc/` disallowed | 2026-12-10 |
 | <https://jooble.org/> | 403 Cloudflare challenge | 2026-12-10 |
 | <https://jooblehelpcenter.freshdesk.com/en/support/solutions/articles/60001448238-rest-api-documentation> | REST API docs (via search results) | 2026-12-10 |

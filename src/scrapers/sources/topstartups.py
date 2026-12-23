@@ -1,7 +1,7 @@
 """TopStartups' job cards (architecture/sites/topstartups.md).
 
 One search per title phrase with `job_location=Remote`; each page shows the
-12 newest cards (about 10 days). Paging is disallowed by robots.txt. Cards
+12 newest cards (about 10 days). Only page 1 is read. Cards
 give only a relative date ("Posted: 2 days ago"), turned into a date here.
 """
 
@@ -20,7 +20,7 @@ from scrapers.http import Http
 from scrapers.sources.base import FetchResult, places_from_names
 
 URL = "https://topstartups.io/jobs/"
-PAGE_SIZE = 12  # cards per page; paging is disallowed
+PAGE_SIZE = 12  # cards per page; only page 1 is read
 _NO_RESULTS = re.compile(r'id="count_results">\s*0 jobs')
 _CARD_SPLIT = 'id="item-card-filter"'
 _COMPANY = re.compile(r'id="startup-website-link"[^>]*>\s*<h7[^>]*>(.*?)</h7>', re.S)

@@ -16,20 +16,6 @@ basis." On 2026-12-10 it showed **16 featured jobs** (one software-ish:
 portfolio companies' own job boards. It also links Lumos Capital's Getro
 board (`lumoscapitalgroup.getro.com`).
 
-## Access
-
-- **robots.txt** (Squarespace default): blocks a list of AI crawlers by name
-  (ClaudeBot, GPTBot, CCBot …); for `*` it disallows `/config`, `/search`,
-  `/account`, `/api/`, `/static/`, `?format=json` variants. `/jobs` is
-  allowed for our user agent.
-- **Terms** (<https://www.theimpactengine.com/terms-of-use>): no clause on
-  automated access or scraping. Closest: "All content … is the property of
-  Impact Engine or its licensors … Users may not reproduce, distribute,
-  modify, or republish website content without prior written consent."
-  Reading company names and their public board links to find boards does not
-  republish the page.
-- **Bot protection:** none (one TLS reset, then 200 on retry). No login.
-
 ## How it would be fetched
 
 ```
@@ -61,6 +47,4 @@ Fixture: `tests/fixtures/impactengine.html` — 5 featured jobs trimmed from
 
 | Link | What | Checked |
 |---|---|---|
-| <https://www.theimpactengine.com/robots.txt> | Squarespace default; AI bots blocked by name; `/jobs` allowed for `*` | 2026-12-10 |
-| <https://www.theimpactengine.com/terms-of-use> | no automated-access clause; no republishing without consent | 2026-12-10 |
 | <https://www.theimpactengine.com/jobs> | 16 featured jobs, ~40 portfolio board links | 2026-12-10 |

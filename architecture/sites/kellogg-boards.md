@@ -64,7 +64,7 @@ URL shape; verify each.
 2. **Lerer Hippeau** (`jobs.lererhippeau.com`): many seed/Series A startups.
 3. **LLR Partners** (`portfoliojobs.llrpartners.com`): same URL shape as a16z.
 4. **Torch Capital Talent Connect** (`talentconnect.torchcapital.vc`).
-5. **Purpose Jobs** or **Next Play**: broader startup boards; check API/terms.
+5. **Purpose Jobs** or **Next Play**: broader startup boards; check for an API.
 
 Lower value: Built In city sites (already covered by builtin.com), static
 lists (Remote Startups sheet, StillHiring.today, Notion page) suit company

@@ -17,11 +17,6 @@ sorted by company name, not date, and has no posted date.
 
 ## Access
 
-- **robots.txt**: only a `Sitemap:` line, no rules. Everything allowed.
-- **Terms:** no terms-of-use page linked from the site or listed in its
-  sitemap (109 URLs: home, team, companies, jobs, search, `/company/*`,
-  posts). Nothing found on automated access.
-- **Bot protection seen:** none. 4 requests → 200.
 - **Login:** not needed.
 
 ## How it would be fetched
@@ -62,7 +57,6 @@ Fixture: `tests/fixtures/chicagoventures.html` — 5 items trimmed from
 
 | Link | What | Checked |
 |---|---|---|
-| <https://www.chicagoventures.com/robots.txt> | sitemap line only, no rules | 2026-12-10 |
-| <https://www.chicagoventures.com/sitemap.xml> | 109 URLs, no terms page | 2026-12-10 |
+| <https://www.chicagoventures.com/sitemap.xml> | 109 URLs | 2026-12-10 |
 | <https://www.chicagoventures.com/jobs> | 100 jobs, `1 / 5` pages | 2026-12-10 |
 | <https://www.chicagoventures.com/jobs?80fa4096_page=5> | last page, 3 jobs | 2026-12-10 |

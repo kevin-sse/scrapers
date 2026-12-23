@@ -22,18 +22,18 @@ is needed.
 | `himalayas` | **live** 2026-12-07, every 6 h | JSON search API | `him` | no | 3 pages per search phrase | [himalayas.md](sites/himalayas.md) |
 | `jobicy` | **live** 2026-12-07, every 6 h | JSON feed API, cursor | `jcy` | no | none (whole 7-day feed read) | [jobicy.md](sites/jobicy.md) |
 | `workingnomads` | **live** 2026-12-07, every 12 h | JSON list; link-out redirect gives the company page | `wn` | no | newest ~38 jobs | [workingnomads.md](sites/workingnomads.md) |
-| `wwr` | **live** 2026-12-07, every 24 h (D34) | RSS, 3 category feeds | `wwr` | no | the feeds' items | [wwr.md](sites/wwr.md) |
+| `wwr` | **live** 2026-12-07, every 24 h | RSS, 3 category feeds | `wwr` | no | the feeds' items | [wwr.md](sites/wwr.md) |
 | `greenhouse` | **live** 2026-12-07, every 12 h | JSON API per board | `gh` | yes (`_companies`, company-discovery.md) | none (whole board) | [greenhouse.md](sites/greenhouse.md) |
 | `lever` | **live** 2026-12-07, every 12 h | JSON API per company | `lv` | yes | none (whole board) | [lever.md](sites/lever.md) |
 | `ashby` | **live** 2026-12-07, every 12 h | JSON API per board | `ab` | yes | none (whole board) | [ashby.md](sites/ashby.md) |
-| `remoterocketship` | **live**, here since 2026-12-07, every 1 h (D32, D39) | page data (`__NEXT_DATA__`), plain HTTP | `rr` | no | 3 pages | [remoterocketship.md](sites/remoterocketship.md) |
-| `builtin` | **live** 2026-12-07, every 12 h (D34) | HTML job cards | `bi` | no | 3 pages | [builtin.md](sites/builtin.md) |
+| `remoterocketship` | **live**, here since 2026-12-07, every 1 h | page data (`__NEXT_DATA__`), plain HTTP | `rr` | no | 3 pages | [remoterocketship.md](sites/remoterocketship.md) |
+| `builtin` | **live** 2026-12-07, every 12 h | HTML job cards | `bi` | no | 3 pages | [builtin.md](sites/builtin.md) |
 | `adzuna` | built 2026-12-07, **waiting for its free key**; then every 12 h | JSON search API with a key (GitHub secrets) | `adz` | no | 2 pages per search phrase | [adzuna.md](sites/adzuna.md) |
 | `hn` | live 2026-12-10, every 12 h | Algolia HN Search API, no key; this and last month's "Who is hiring?" threads | `hn` | no | whole threads | [hn.md](sites/hn.md) |
 | `jobgether` | live 2026-12-10, every 6 h | documented public JSON API, POST, no key; `united-states` + full remote, newest first | `jg` | no | 2 pages of 25 per title phrase | [jobgether.md](sites/jobgether.md) |
-| `jobright` | live 2026-12-10, every hour (D41) | page data (`__NEXT_DATA__`) on `/remote-jobs`: 20 newest US-remote software jobs | `jr` | no | one page | [jobright.md](sites/jobright.md) |
-| `simplify` | live 2026-12-10, every 3 h (D42) | page data (`__NEXT_DATA__`) on one curated US-remote software list: 30 most recently updated jobs | `sim` | no | one page | [simplify.md](sites/simplify.md) |
-| `venturefizz` | built 2026-12-10, **row off: blocked** (D42) | WordPress REST API `/wp-json/wp/v2/job_listing`, remote type + software/IT categories | `vf` | no | one page of 100 | [venturefizz.md](sites/venturefizz.md) |
+| `jobright` | live 2026-12-10, every hour | page data (`__NEXT_DATA__`) on `/remote-jobs`: 20 newest US-remote software jobs | `jr` | no | one page | [jobright.md](sites/jobright.md) |
+| `simplify` | live 2026-12-10, every 3 h | page data (`__NEXT_DATA__`) on one curated US-remote software list: 30 most recently updated jobs | `sim` | no | one page | [simplify.md](sites/simplify.md) |
+| `venturefizz` | built 2026-12-10, **row off: blocked** | WordPress REST API `/wp-json/wp/v2/job_listing`, remote type + software/IT categories | `vf` | no | one page of 100 | [venturefizz.md](sites/venturefizz.md) |
 | `fourdayweek` | live 2026-12-10, every 24 h | documented public JSON API, no key; engineering + remote + United States, 100 newest (~7 days) | `4dw` | no | one page | [fourdayweek.md](sites/fourdayweek.md) |
 | `remotefirstjobs` | live 2026-12-10, every 4 h | RSS (100 newest, ~10 h), then the JobPosting data on each job page whose title matches, for the allowed countries; row sets `accept_unknown_country: false` | `rfj` | no | one feed | [remotefirstjobs.md](sites/remotefirstjobs.md) |
 | `a16z` | live 2026-12-10, every 24 h | Next.js page data (`sources/nextflight.py`) on the filtered jobs page: software engineer, US, remote, newest; echoed filters are checked | `a16z` | no | one page of 25 (~16 days) | [a16z.md](sites/a16z.md) |
@@ -122,7 +122,7 @@ nothing.
 
 ## Keeping site pages current
 
-Sites change their APIs and terms without telling us. Three things catch it:
+Sites change their APIs without telling us. Three things catch it:
 
 1. **Every run checks the response's fields.** Each adapter lists the
    fields it reads (`used_fields`) and every field seen at the last check
@@ -133,7 +133,7 @@ Sites change their APIs and terms without telling us. Three things catch it:
      fields: …`. It may be worth using.
 2. **Zero matches or a `cap hit`** in `last_counts`, or a `stale` status,
    are signs to look at the site.
-3. **References on each page** link the site's official docs and terms,
+3. **References on each page** link the site's official docs,
    with the date they were checked. Recheck them when a site changes, before
    building or widening a site, and at least every 3 months.
 
@@ -156,7 +156,7 @@ When something changes:
 3. Set `used_fields` and `known_fields`. Register it in `SOURCES` in
    `run.py`. Add tests in `test_sources.py`.
 4. Write `sites/<site>.md` with the same sections as the live pages,
-   including References (official docs and terms, checked date). Add it
+   including References (official docs, checked date). Add it
    to the status table above.
 5. Add a row to the `Scrapers` tab with `enabled` FALSE and an
    `interval_hours`. Run `python -m scrapers run --site <site> --dry-run`,

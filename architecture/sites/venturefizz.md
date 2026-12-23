@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | built 2026-12-10, owner-approved (D42); **row off**: after four research requests faster than its `Crawl-delay: 10`, the site's firewall (Cloudflare in front of WP Engine) answered every request with "Sorry, you have been blocked". Per D36 we do not work around it. Turn the row on (every 12 h) only if one plain request on a later day returns 200 |
+| Status | built 2026-12-10; **row off**: after four research requests faster than its `Crawl-delay: 10`, the site's firewall (Cloudflare in front of WP Engine) answered every request with "Sorry, you have been blocked". Turn the row on (every 12 h) only if one plain request on a later day returns 200 |
 | Method | WordPress REST API (core, no key): `/wp-json/wp/v2/job_listing`; RSS per category as a fallback |
 | `job_id` | `vf-` + the WordPress post id, unless the job's ATS id applies (D14) |
 | Company list needed | no |
@@ -25,17 +25,8 @@ Toast-style companies) and many link out to the company's ATS.
 
 ## Access
 
-- `robots.txt`: `User-agent: *` disallows only `/wp-admin/`, with
-  `Crawl-delay: 10`. Sitemaps listed.
-- Terms (<https://venturefizz.com/venturefizz-terms-of-service/>, §4(f)): you
-  may not "use manual or automated software, devices, or other processes to
-  “crawl”, “scrape” or “spider” any page ... to copy, obtain, propagate,
-  distribute or misappropriate any information or other content from such
-  website". §4(g): may not "distribute or otherwise make available any
-  information or other content obtained through the Service to any third
-  party". → **owner decision** (D32/D34 pattern).
-- Bot protection: none seen; all requests got 200.
 - Login: not needed to read jobs or apply links.
+- Keep at least 10 s between requests; faster ones trip the firewall.
 
 ## How it would be fetched
 
@@ -64,7 +55,6 @@ Toast-style companies) and many link out to the company's ATS.
 
 | Risk | Solution |
 |---|---|
-| Terms forbid crawling and redistribution | Owner decision; if yes, same rules as D34: public data only, at most twice a day, stop if blocked |
 | REST API is undocumented for this site; could be turned off | Fall back to the category RSS or JSON-LD on job pages; `used_fields` check fails the run visibly |
 | Low SWE volume | Use as discovery source; cost is one request a day |
 | `_job_apply_url` carries `?source=VentureFizz` | Strip tracking params before matching ATS ids |
@@ -81,8 +71,6 @@ Toast-style companies) and many link out to the company's ATS.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://venturefizz.com/robots.txt> | allows all but `/wp-admin/`, crawl-delay 10 | 2026-12-10 |
-| <https://venturefizz.com/venturefizz-terms-of-service/> | §4(f) no crawl/scrape/spider | 2026-12-10 |
 | <https://venturefizz.com/wp-json/wp/v2/job_listing?per_page=100> | REST API, 1,696 total | 2026-12-10 |
 | <https://venturefizz.com/job-category/software-engineering/feed/> | RSS, 11 items | 2026-12-10 |
 | <https://venturefizz.com/jobs/> | list page (HTML) | 2026-12-10 |

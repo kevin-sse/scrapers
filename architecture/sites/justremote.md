@@ -17,11 +17,6 @@ at companies on boards we read (LaunchDarkly, Kraken, GitLab, Twilio).
 
 ## Access
 
-- **robots.txt** (`User-agent: *`): disallows `/favourite-remote-jobs`,
-  `/thank-you`, `/subscribed`, `/l/*`, `/a/*`. Category pages allowed.
-- **Terms** (<https://justremote.co/terms>, updated 2020-01-05): no clause
-  on bots, scraping or automated access.
-- **Bot protection seen:** none (Heroku). 4 requests, all 200.
 - **Login:** none.
 
 ## How it would be fetched (findings)
@@ -45,6 +40,4 @@ None. Revisit only if volume grows.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://justremote.co/robots.txt> | category pages allowed | 2026-12-10 |
-| <https://justremote.co/terms> | no automated-access clause | 2026-12-10 |
 | <https://justremote.co/remote-developer-jobs> | 85 jobs in page JSON, ~1 month | 2026-12-10 |

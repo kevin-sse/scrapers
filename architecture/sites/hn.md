@@ -50,19 +50,6 @@ Discovery still mines the same posts for ATS links; both use the shared
   documented search API for HN. (Its doc page is JS-rendered; the commonly
   cited limit of 10,000 requests/hour per IP could not be re-read today:
   verify before relying on it. We need ~2 requests per run.)
-- `news.ycombinator.com/robots.txt`: `User-Agent: *`, `Crawl-delay: 30`,
-  disallows only action URLs (`/login`, `/vote?`, `/reply?`, `/x?` and
-  similar). Irrelevant when we use the APIs.
-- YC Terms of Use (<https://www.ycombinator.com/legal/>): "In connection
-  with your use of the Site you will not engage in or use any data mining,
-  robots, scraping"; and no access "through any means not intentionally
-  made available or provided for through the Site". The APIs are the means
-  HN made available, so we use them and never scrape `news.ycombinator.com`
-  HTML.
-- Blocking: none. Several requests failed with a TLS reset at connect time
-  (`SSL_ERROR_SYSCALL`) and worked on a retry; this looked like local
-  network flakiness (other hosts did it too), not blocking. The shared
-  HTTP retry covers it.
 - Login: none.
 
 ## How it would be fetched
@@ -144,7 +131,7 @@ in count, but largely jobs no other source has.
 
 - HN "jobs" (YC-company ads, `news.ycombinator.com/jobs`, API
   `/v0/jobstories`) is a separate registry row; not covered here.
-- [hnhiring.md](hnhiring.md): HNHIRING mirrors these threads and is behind a
+- HNHIRING mirrors these threads and is behind a
   challenge; the official APIs give the same posts.
 
 ## References
@@ -156,6 +143,4 @@ in count, but largely jobs no other source has.
 | `https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=12` | thread list, 200 | 2026-12-10 |
 | `https://hn.algolia.com/api/v1/items/50716606` | Dec 2026 thread, 208 posts, 200 | 2026-12-10 |
 | `https://hacker-news.firebaseio.com/v0/item/50716606.json` | 266 kids, 200 | 2026-12-10 |
-| <https://news.ycombinator.com/robots.txt> | robots, crawl-delay 30 | 2026-12-10 |
-| <https://www.ycombinator.com/legal/> | YC terms (no scraping of the Site) | 2026-12-10 |
 | `src/scrapers/discovery.py` `from_hn` | existing HN read for discovery | 2026-12-10 |

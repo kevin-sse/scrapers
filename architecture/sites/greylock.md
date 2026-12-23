@@ -15,13 +15,6 @@ Greylock's own job board. `https://jobs.greylock.com/jobs` redirects to
 
 ## Access
 
-- **robots.txt** (<https://greylock.com/robots.txt>, Cloudflare managed):
-  `User-Agent: *` `Allow: /` with `Content-Signal: search=yes,ai-train=no,
-  use=reference`; AI training crawlers (GPTBot, ClaudeBot, CCBot, …)
-  `Disallow: /`. jobs.greylock.com's robots.txt says the same.
-- **Terms:** none found. The footer links only `/privacy-policy`;
-  `/terms-of-use/` → 404.
-- **Bot protection seen:** none; 5 requests → 200 (pages are 1.8 MB).
 - **Login:** not needed.
 
 ## How it would be fetched
@@ -69,6 +62,4 @@ GET https://greylock.com/jobs/portfolio-jobs/
 
 | Link | What | Checked |
 |---|---|---|
-| <https://greylock.com/robots.txt> | `Allow: /`, content signals | 2026-12-10 |
-| <https://greylock.com/terms-of-use/> | 404; no terms linked | 2026-12-10 |
 | <https://greylock.com/jobs/portfolio-jobs/> | 60 jobs embedded, total 1,734 | 2026-12-10 |

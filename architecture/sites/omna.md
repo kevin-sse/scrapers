@@ -16,9 +16,7 @@ in the HTML or its page data. Omna also runs a newsletter
 
 ## Access
 
-- **robots.txt**: none (the path redirects to the home page HTML).
-- **Login:** required to see jobs; signing up is out of bounds.
-- Terms not checked (nothing to read without an account).
+- **Login:** required to see jobs.
 
 ## Plan
 

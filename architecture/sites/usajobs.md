@@ -23,7 +23,7 @@ feed our flags.
 - **Host unreachable from this machine:** `www.usajobs.gov`,
   `data.usajobs.gov` (and `www.opm.gov`) failed with `SSL_ERROR_SYSCALL`
   before the TLS handshake, 3 tries. Other hosts worked, so this looks like
-  this machine's network path. robots.txt and terms were not read here;
+  this machine's network path.
   recheck from a GitHub Actions runner.
 - **API docs** (found by web search; the pages themselves could not be
   loaded here):
@@ -87,4 +87,3 @@ Authorization-Key: <key from GitHub secrets>
 | <https://developer.usajobs.gov/Guides/Authentication> | three required headers (via web search) | 2026-12-10 |
 | <https://developer.usajobs.gov/Tutorials/Search-Jobs> | `/api/search`, `JobCategoryCode=2210` example (via web search) | 2026-12-10 |
 | <https://developer.usajobs.gov/API-Reference/GET-api-Search> | parameter list — not loaded, confirm `RemoteIndicator` | 2026-12-10 |
-| <https://www.usajobs.gov/robots.txt> | not reachable from here | 2026-12-10 |

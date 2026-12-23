@@ -18,17 +18,6 @@ company ATS boards (Rescale, UiPath, Loopio, Octopus Energy).
 list (Norm, Ailytics, Camden Kelly Staffing, Beghou), plus a structured
 `work_mode` field. Many companies are on Greenhouse / Lever already.
 
-## Access
-
-- **robots.txt:** `User-agent: *` `Allow: /`; disallows `/api/`,
-  `/dashboard`, `/login`, `/signup`, password pages. `/feed.xml` is allowed.
-- **Terms** (<https://djangojobs.net/terms>, "Last updated: October 9,
-  2026"): a short page about listings and guarantees. No clause on automated
-  access, bots or scraping. The home page advertises the feed
-  (`<link rel="alternate" type="application/rss+xml">`) and the feed carries
-  its own `job:` namespace, so it is meant for machine reading.
-- **Bot protection seen:** none (5 requests, all 200). **Login:** none.
-
 ## How it would be fetched
 
 ```
@@ -74,7 +63,5 @@ items).
 
 | Link | What | Checked |
 |---|---|---|
-| <https://djangojobs.net/robots.txt> | allows all but `/api/` and account pages | 2026-12-10 |
-| <https://djangojobs.net/terms> | no automation clause (updated 2026-10-09) | 2026-12-10 |
 | <https://djangojobs.net/feed.xml> | 100 items, `job:` fields | 2026-12-10 |
 | <https://djangojobs.net/remote-django-jobs> | remote list page | 2026-12-10 |

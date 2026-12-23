@@ -1,7 +1,6 @@
 """Hacker News "Ask HN: Who is hiring?" posts as jobs (architecture/sites/hn.md).
 
-Read through HN's official search API (Algolia), never the HN pages: YC's terms
-forbid scraping the site, and the APIs are the access HN provides. One request
+Read through HN's official search API (Algolia). One request
 finds the threads, one per thread returns every post.
 """
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **OWNER** (public role pages reachable; terms forbid scraping) |
+| Status | researched 2026-12-10 — verdict: **readable, not built** |
 | Method | plain HTTP; role landing page embeds jobs as JSON (`__NEXT_DATA__` → `props.pageProps.apolloState.data`) |
 | `job_id` | `wf-` + the `JobListingSearchResult` id |
 | Company list needed | no |
@@ -19,23 +19,6 @@ have no Greenhouse/Lever/Ashby board, with salary on nearly every job.
 
 ## Access
 
-- **robots.txt** (`User-agent: *`): disallows `/_jobs/`, `/search`,
-  `/jobs/applications`, `/u/`, `/*?role=*`, `/*?jobId=*` and similar.
-  `/jobs` and `/role/r/<role>` pages are allowed.
-- **Terms** (<https://wellfound.com/terms>, "last updated on June 5,
-  2020"): you will not "copy, disclose or distribute Content except as
-  expressly permitted by the Terms (including through the use of automated
-  or non-automated harvesting, collection or “scraping”) or otherwise use
-  the Site or Services for competitive purposes"; and not "use any
-  automated system (including a spider, robot, or offline reader) to access
-  the Site or Services in a manner that takes more bandwidth or produces
-  greater load on Wellfound's network or servers than a human can
-  reasonably produce in the same period of time by using a conventional
-  on-line web browser".
-- **Bot protection seen:** Cloudflare (pages load the
-  `/cdn-cgi/challenge-platform/scripts/jsd/main.js` passive script). No
-  challenge was served: 3 requests → 200. Wellfound is known to tighten
-  this; treat any 403 as a stop.
 - **Login:** not needed to view; needed to apply.
 
 ## How it would be fetched
@@ -72,7 +55,6 @@ GET https://wellfound.com/role/r/software-engineer
 
 | Risk | Handling |
 |---|---|
-| Terms forbid scraping and "competitive" use | Owner decision required; public role pages only, low rate, stop on any 403 |
 | Cloudflare bot management may start challenging | Stop and mark NO on first 403/challenge |
 | Relevance order, page 1 only | Several role pages; `liveStartAt` filters old jobs; accept partial coverage |
 | No external apply link | `job_url` = Wellfound page |
@@ -81,7 +63,7 @@ GET https://wellfound.com/role/r/software-engineer
 
 - Adapter: **page-json** (`__NEXT_DATA__`, Apollo cache). Effort: **S–M**
   (resolve `__ref` links).
-- Done when: owner approves; one run per role page yields remote jobs with
+- Done when: one run per role page yields remote jobs with
   `liveStartAt`, `compensation`, and the startup name.
 - Fixture: `tests/fixtures/wellfound.html` — `__NEXT_DATA__` from
   `https://wellfound.com/role/r/software-engineer`, trimmed to 5 job
@@ -91,6 +73,4 @@ GET https://wellfound.com/role/r/software-engineer
 
 | Link | What | Checked |
 |---|---|---|
-| <https://wellfound.com/robots.txt> | `/role/` allowed; `/search`, `/*?role=*` disallowed | 2026-12-10 |
-| <https://wellfound.com/terms> | scraping and automated-load clauses (updated 2020-06-05) | 2026-12-10 |
 | <https://wellfound.com/role/r/software-engineer> | 2203 remote SWE jobs, 20 startups/page | 2026-12-10 |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — **YES** (robots allow, no automated-access clause) but **low priority**: no jobs in the list page; only a sitemap plus one page per job |
+| Status | researched 2026-12-10 — readable, **low priority**: no jobs in the list page; only a sitemap plus one page per job |
 | Method | sitemap diff + JSON-LD `JobPosting` on each new job page |
 | `job_id` | `idx-` + the job URL path (`{company}/{slug}`) |
 | Company list needed | no |
@@ -12,18 +12,6 @@
 Index Ventures' own board: "9,497 openings across our network". The list
 page `/startup-jobs/` is a template filled in the browser from a search
 index (`result._source…`), so it carries no jobs.
-
-## Access
-
-- **robots.txt** (<https://www.indexventures.com/robots.txt>): `User-agent: *`;
-  disallows only `*.pdf$` and two landing pages. Sitemap index lists
-  `/sitemap-jobs.xml`.
-- **Terms** (<https://www.indexventures.com/disclaimer/>, "Disclaimers &
-  Disclosures"): "The content on this site – including trademarks, logos,
-  photos, descriptions and other original material – should not be
-  reproduced without our prior written consent." No clause on robots or
-  automated access.
-- **Bot protection seen:** none; 6 requests → 200.
 
 ## How it would be fetched
 
@@ -63,7 +51,5 @@ GET https://www.indexventures.com/startup-jobs/{company}/{slug}/   (new URLs onl
 
 | Link | What | Checked |
 |---|---|---|
-| <https://www.indexventures.com/robots.txt> | allows job pages | 2026-12-10 |
-| <https://www.indexventures.com/disclaimer/> | "should not be reproduced without our prior written consent" | 2026-12-10 |
 | <https://www.indexventures.com/sitemap-jobs.xml> | 7,404 job URLs | 2026-12-10 |
 | <https://www.indexventures.com/startup-jobs/> | no jobs in HTML | 2026-12-10 |

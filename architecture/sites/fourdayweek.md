@@ -23,22 +23,12 @@ Nutanix, Ohio State University, BHG Financial), with salary on most rows.
 
 ## Access
 
-- **robots.txt** (`User-Agent: *`): `Allow: /api/v1`, `Allow: /api/v2`,
-  `Allow: /api/mcp`, then `Disallow: /api/`; also disallows `/job-search`,
-  `/company-search`, account pages. The v2 jobs API is allowed.
 - **Developer docs** (<https://4dayweek.io/developers>): "A free, public,
   no-auth JSON API for the live jobs on 4dayweek.io. … designed for scripts,
   dashboards, and aggregators. If you build something cool with it, a link
   back to 4dayweek.io is all we ask." Rate limit "60 requests per minute per
   IP"; "Jobs are refreshed a few times per day … a few polls per hour is
   plenty." "A new listing can take up to 48 hours to appear here."
-- **Terms** (<https://4dayweek.io/terms>, "Last updated: November 2026"), §10
-  Prohibited Uses: "Scraping, crawling, harvesting, or using any automated
-  means to access, collect, or extract data from the Service without our
-  prior written permission. … This restriction does not apply to our
-  documented public API and MCP endpoint". So the API is allowed; HTML pages
-  are not.
-- **Bot protection seen:** none. 5 requests, all 200.
 - **Login:** none for the API.
 
 ## How it would be fetched
@@ -95,8 +85,6 @@ descriptions cut to 600 characters).
 
 | Link | What | Checked |
 |---|---|---|
-| <https://4dayweek.io/robots.txt> | allows `/api/v1`, `/api/v2`, `/api/mcp` | 2026-12-10 |
 | <https://4dayweek.io/llms.txt> | API overview, rate limit | 2026-12-10 |
 | <https://4dayweek.io/developers> | API docs, fair use | 2026-12-10 |
-| <https://4dayweek.io/terms> | §10, API exception (updated November 2026) | 2026-12-10 |
 | <https://4dayweek.io/api/v2/jobs?category=engineering&work_arrangement=remote&country=United%20States&limit=100> | 100 items, total 1363 | 2026-12-10 |

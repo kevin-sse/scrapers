@@ -13,14 +13,6 @@ A small board for Elixir (programming language) jobs, posted by employers.
 **Unique value vs our sources:** real but tiny. Small Elixir shops that may
 not be on our boards, but 10 jobs in almost 4 months.
 
-## Access
-
-- **robots.txt:** `User-agent: *`; disallows only `/login` and `/admin`.
-- **Terms** (<https://elixirjobs.net/terms-and-conditions>, "Last updated on
-  March 28, 2024"): no clause on automated access, bots or scraping. The
-  site links its RSS feed in the header.
-- **Bot protection seen:** none (4 requests, all 200). **Login:** none.
-
 ## How it would be fetched
 
 ```
@@ -45,6 +37,4 @@ location" from the description. Effort S.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://elixirjobs.net/robots.txt> | allows all | 2026-12-10 |
-| <https://elixirjobs.net/terms-and-conditions> | no automation clause | 2026-12-10 |
 | <https://elixirjobs.net/rss> | 10 items over 4 months | 2026-12-10 |

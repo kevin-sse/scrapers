@@ -18,11 +18,6 @@ boards we read.
 
 ## Access
 
-- **robots.txt** (<https://javascript.jobs/robots.txt>): `User-agent: *`,
-  `Allow: /`.
-- **Terms** (<https://javascript.jobs/terms-condition>): placeholder Latin
-  text ("Praesent placerat dictum elementum…"); no real terms.
-- **Bot protection seen:** none (Apache). `/feed` → 404; no RSS link.
 - **Login:** none to browse.
 
 ## How it would be fetched (findings)
@@ -39,5 +34,3 @@ None.
 | Link | What | Checked |
 |---|---|---|
 | <https://jsremotely.com/> | 301 → javascript.jobs/remote | 2026-12-10 |
-| <https://javascript.jobs/robots.txt> | all allowed | 2026-12-10 |
-| <https://javascript.jobs/terms-condition> | placeholder text | 2026-12-10 |

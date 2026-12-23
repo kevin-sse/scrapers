@@ -18,9 +18,6 @@ on-site or outside the US and link to ATS boards we already read.
 
 ## Access
 
-- **robots.txt**: `User-agent: *` / `Disallow:` (everything allowed).
-- **Terms**: `/terms` → 404; only a privacy policy is linked. No terms found.
-- **Bot protection seen:** none (nginx). 4 requests: 3 × 200, 1 × 404.
 - **Login:** none.
 
 ## How it would be fetched (findings)
@@ -37,5 +34,4 @@ None.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://reactjobs.io/robots.txt> | all allowed | 2026-12-10 |
 | <https://reactjobs.io/jobs/reactjs/remote> | 10 jobs, 1–7 months old | 2026-12-10 |

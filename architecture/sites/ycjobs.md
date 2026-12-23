@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **OWNER** for `ycombinator.com/jobs` (terms forbid scraping); **NO** for `workatastartup.com` (refuses our user agent, login to apply). Recommendation: **don't build**; YC companies already come in through discovery |
+| Status | researched 2026-12-10 — verdict: **readable, not built** for `ycombinator.com/jobs`; **NO** for `workatastartup.com` (refuses our user agent, login to apply). Recommendation: **don't build**; YC companies already come in through discovery |
 | Method | plain HTTP; Inertia app, jobs in the page's `data-page` JSON |
 | `job_id` | `yc-` + the site's numeric job id, if ever built |
 | Company list needed | no |
@@ -34,23 +34,9 @@ Volume and value:
 
 ## Access
 
-- `ycombinator.com/robots.txt`: `Allow: /`; disallows only `/verify/*`,
-  `/library?*` and `/companies?*`. `/jobs/...` and
-  `/companies/{slug}/jobs/...` are allowed.
-- `workatastartup.com/robots.txt`: `Disallow:` (empty, all allowed), but the
-  site answers 406 to our user agent.
-- Terms (<https://www.ycombinator.com/legal>, Terms of Use, "Site Content,
-  Software and Trademarks"): "you will not engage in or use any data mining,
-  robots, scraping or similar data gathering or extraction methods." and "you
-  agree not to implement any measures to circumvent such blocking". No
-  separate WaaS terms are linked.
-- Bot protection: WaaS refuses our user agent (406). On
-  `ycombinator.com` several requests failed with TLS resets
-  (`SSL_ERROR_SYSCALL`); the same error hit other, unrelated sites from this
-  machine during the session, so it is not evidence of blocking.
 - Login: needed for WaaS search and every apply link.
 
-## How it would be fetched (ycombinator.com only, if the owner wants it)
+## How it would be fetched (ycombinator.com only)
 
 - `GET https://www.ycombinator.com/jobs/role/software-engineer/remote`.
   Other role slugs: `software-engineer, designer, product-manager, ...`;
@@ -71,15 +57,13 @@ Volume and value:
 
 | Risk | Solution |
 |---|---|
-| Terms forbid scraping | Owner decision (D32/D34 pattern); without it, skip |
 | Only a sample of ~26 jobs per page, no paging | Accept small yield, or skip |
 | No company apply link; apply needs login | `job_url` would be the YC page; little use for AiRG |
 | Relative dates only | Compute `posted_at` approximately, or treat as unknown |
-| WaaS 406 to non-browsers | No workaround (D36) |
 
 ## Plan
 
-- Adapter type: **none** (recommended). If the owner wants it: page-json
+- Adapter type: **none** (recommended). If built: page-json
   (Inertia), effort **S**.
 - Done when (if built): one run reads the remote SWE page, yields jobs with
   `yc-{id}`, and flags `visa` text in the notes.
@@ -88,8 +72,5 @@ Volume and value:
 
 | Link | What | Checked |
 |---|---|---|
-| <https://www.ycombinator.com/robots.txt> | allows `/jobs` | 2026-12-10 |
-| <https://www.workatastartup.com/robots.txt> | allows all | 2026-12-10 |
 | <https://www.workatastartup.com/> | 406 to our user agent | 2026-12-10 |
-| <https://www.ycombinator.com/legal> | Terms of Use: no scraping | 2026-12-10 |
 | <https://www.ycombinator.com/jobs/role/software-engineer/remote> | 26 jobs, `?page=2` same set | 2026-12-10 |

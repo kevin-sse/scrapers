@@ -1,8 +1,7 @@
 """Remote Rocketship's job list pages (architecture/sites/remoterocketship.md).
 
 Each page embeds its 20 jobs as JSON (`__NEXT_DATA__` →
-`props.pageProps.initialJobOpenings`), so plain HTTP is enough. Terms forbid
-scraping; the owner keeps the site (D32): public pages only.
+`props.pageProps.initialJobOpenings`), so plain HTTP is enough.
 """
 
 from __future__ import annotations

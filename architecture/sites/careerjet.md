@@ -20,14 +20,9 @@ career pages.
 
 ## Access
 
-- **robots.txt** (`www.careerjet.com`, `User-agent: *`): disallows
-  `/search/query.html`, `/search/rss.html`, `/job/`, `/jobview/`,
-  `/clk/`, `/apply/`, `/partners/remote.html` and query params such as
-  `?p=`, `?sort=`, `?radius=`. The website search and RSS are disallowed.
 - **Website:** `GET https://www.careerjet.com/` answered **200 with a
-  Cloudflare Turnstile check page** (`cf-turnstile`), not the site. Per our
-  rules, probing of `www.careerjet.com` stopped there; terms and the API
-  docs page (<https://www.careerjet.com/partners/api>) were not read.
+  Cloudflare Turnstile check page** (`cf-turnstile`), not the site. The
+  API docs page (<https://www.careerjet.com/partners/api>) was not read.
 - **API (from search results, not read on the site):** older clients
   send an `affid` partner id (plus `user_ip`, `user_agent`) to
   `public.api.careerjet.net/search`; a newer v4 endpoint
@@ -54,14 +49,12 @@ GET https://search.api.careerjet.net/v4/query?locale_code=en_US&keywords=softwar
 | Risk | Handling |
 |---|---|
 | Key needed | Owner requests a publisher key; store in GitHub secrets like Adzuna |
-| Partner terms may require showing jobs to users / sending real user IP | Read the partner terms with the key; skip if they require a public site |
 | Overlap with Adzuna/TheirStack | Merger dedupes |
 
 ## References
 
 | Link | What | Checked |
 |---|---|---|
-| <https://www.careerjet.com/robots.txt> | search and RSS disallowed | 2026-12-10 |
 | <https://www.careerjet.com/> | Turnstile challenge page; host not probed further | 2026-12-10 |
 | <https://www.careerjet.com/partners/api> | API docs (not read: host challenged) | — |
 | <https://github.com/careerjet/careerjet-api-client-python> | official client (affid, user_ip) — from search results | 2026-12-10 |

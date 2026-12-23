@@ -37,4 +37,3 @@ salaryMax, salaryCurrency, salaryPeriod`.
 | What | Link | Checked |
 |---|---|---|
 | API docs | <https://jobicy.com/jobs-rss-feed> (`jobi.cy/apidocs` redirects there); docs updated 2026-11-26, `apiVersion` 2.4.1 | 2026-12-04 |
-| Terms (from the docs) | credit Jobicy and link to the source; caching and redistribution allowed with credit | 2026-12-04 |

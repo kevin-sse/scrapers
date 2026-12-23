@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **SKIP** (allowed, but under 0.1 remote US software jobs a day, mostly on-site; ~31 item calls a run for almost nothing) |
+| Status | researched 2026-12-10 — verdict: **SKIP** (under 0.1 remote US software jobs a day, mostly on-site; ~31 item calls a run for almost nothing) |
 | Method | Firebase HN API: `GET https://hacker-news.firebaseio.com/v0/jobstories.json`, then `GET /v0/item/{id}.json` per id |
 | `job_id` | `hnj-` + the item id |
 | Company list needed | no |
@@ -20,12 +20,6 @@ page (or, rarely, a text body). This is a different feed from the monthly
 - **API:** the Firebase HN API is HN's official, documented public API
   (<https://github.com/HackerNews/API>; docs not re-read in this check):
   no key. `jobstories.json` returned 31 ids on 2026-12-10.
-- **robots.txt** (news.ycombinator.com): `Crawl-delay: 30`; `/jobs` is not
-  disallowed. Not relevant when only the Firebase host is used.
-- **Terms:** HN's API is published for public use; no scraping clause
-  applies to it. The HTML page is not needed.
-- **Bot protection seen:** none. 4 calls → 200 (2 Firebase, 1 HTML page,
-  1 robots.txt).
 - **Login:** none.
 
 ## How it would be fetched
@@ -72,5 +66,4 @@ GET https://hacker-news.firebaseio.com/v0/item/50807128.json   -> one job
 |---|---|---|
 | <https://github.com/HackerNews/API> | official API docs (not re-read; item fields taken from live responses) | 2026-12-10 |
 | <https://hacker-news.firebaseio.com/v0/jobstories.json> | 31 job ids | 2026-12-10 |
-| <https://news.ycombinator.com/robots.txt> | `Crawl-delay: 30`; `/jobs` not disallowed | 2026-12-10 |
 | <https://news.ycombinator.com/jobs> | 30 posts, newest 2026-12-08, oldest shown 2026-10-17 | 2026-12-10 |

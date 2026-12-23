@@ -22,12 +22,6 @@ company discovery) plus funding/size metadata.
 
 ## Access
 
-- **robots.txt:** `User-Agent: *` / `Disallow: /*?page=`. Everything else
-  is allowed, including `/jobs/?role=…&job_location=…`. Paging
-  (`?page=2`) is disallowed, so read page 1 only.
-- **Terms:** none found. The site has no terms link; `/terms/` answers a
-  404 page. No API is offered.
-- **Bot protection seen:** none. 4 requests → 200.
 - **Login:** none to view; apply goes to the company's ATS.
 
 ## How it would be fetched
@@ -59,7 +53,7 @@ GET https://topstartups.io/jobs/?role=software+engineer&job_location=Remote
 | Risk | Handling |
 |---|---|
 | Posted date is relative ("2 days ago") | Convert at fetch time; day precision is enough |
-| Only 12 cards, paging disallowed | 24 h interval is well inside a ~10-day window; add role queries for breadth |
+| Only 12 cards, one page read | 24 h interval is well inside a ~10-day window; add role queries for breadth |
 | No job id | Hash the apply URL; it is the ATS posting URL and stable |
 | Overlap with our ATS boards | Merger dedupes; send new ATS slugs to discovery |
 | Markup change | Missing `job-title`/`apply-button` → `changed` status |
@@ -77,6 +71,4 @@ GET https://topstartups.io/jobs/?role=software+engineer&job_location=Remote
 
 | Link | What | Checked |
 |---|---|---|
-| <https://topstartups.io/robots.txt> | only `Disallow: /*?page=` | 2026-12-10 |
-| <https://topstartups.io/terms/> | 404; no terms page linked anywhere | 2026-12-10 |
 | <https://topstartups.io/jobs/?role=software+engineer&job_location=Remote> | 565 jobs, 12 cards | 2026-12-10 |

@@ -22,19 +22,6 @@ Anaconda). Salary is filled when the company publishes it.
 
 ## Access
 
-- **robots.txt** (`User-agent: *`): disallows `/api/` (except
-  `/api/jobs-search-key`), `/form/`, `/webhook/`, `/job-edit/`, dashboards,
-  `/admin/`, `/app/`. Category pages `/category/…` and job pages
-  `/company/…/remote-job/…` are allowed. Many SEO bots and
-  "PersonalJobAlertBot" are blocked by name; it says they also get a 403 by
-  user agent. Our agent is not on the list.
-- **Terms** (<https://dynamitejobs.com/terms-and-conditions>, "Last updated:
-  December 16, 2020"): a generic template about subscriptions and billing.
-  No clause on automated access, bots or scraping.
-- **Bot protection seen:** no 403 or challenge. 2 of 6 requests failed with
-  a TLS reset (`SSL_ERROR_SYSCALL`); the same request worked when repeated
-  later. The same reset hit nodesk.co and jobspresso.co once each in the
-  same session, so it may be our network. Retry once with a pause.
 - **Login:** none for category and job pages.
 - **Not used:** `/remote-jobs` loads its jobs in the browser from a hosted
   search index, using a key from `/api/jobs-search-key`. That is a key the
@@ -87,8 +74,6 @@ with 5 of the 20 jobs, in a minimal HTML shell).
 
 | Link | What | Checked |
 |---|---|---|
-| <https://dynamitejobs.com/robots.txt> | allows `/category/`; blocks `/api/` | 2026-12-10 |
-| <https://dynamitejobs.com/terms-and-conditions> | no automation clause (2020) | 2026-12-10 |
 | <https://dynamitejobs.com/category/remote-development-jobs> | 20 jobs in page JSON | 2026-12-10 |
 | <https://dynamitejobs.com/remote-jobs> | no jobs in HTML (search index) | 2026-12-10 |
 | <https://dynamitejobs.com/feed/rss.xml> | blog feed only | 2026-12-10 |

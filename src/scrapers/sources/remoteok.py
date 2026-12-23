@@ -1,6 +1,5 @@
 """Remote OK's public API (architecture/sites/remoteok.md).
 
-Terms: link back to the Remote OK page and name Remote OK as the source, so
 `job_url` is always Remote OK's URL and `job_site` is `remoteok`.
 """
 

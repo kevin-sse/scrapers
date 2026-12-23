@@ -1,4 +1,4 @@
-"""HTTP for source APIs: timeouts, retries with backoff, polite per-host spacing."""
+"""HTTP for source APIs: timeouts, retries with backoff, per-host spacing."""
 
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ class Http:
             raise HttpError(url, r.status_code, "response is not JSON") from None
 
     def post_json(self, url: str, body: dict[str, Any]) -> Any:
-        """For APIs that take a JSON body (and sites whose robots.txt disallows query URLs)."""
+        """For APIs that take a JSON body ."""
         r = self._get(url, None, body)
         try:
             return r.json()

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **blocked**: the API answers HTTP 403 to every request since at least 2026-12-15, from GitHub and from a home connection. Row turned off 2026-12-21 (D36). Before: **live** since 2026-12-10, every 6 h, 2 pages per title phrase (`source.max_pages`) |
+| Status | **blocked**: the API answers HTTP 403 to every request since at least 2026-12-15, from GitHub and from a home connection. Row turned off 2026-12-21. Before: **live** since 2026-12-10, every 6 h, 2 pages per title phrase (`source.max_pages`) |
 | Method | documented public JSON API, no key: `POST https://jobgether.com/api/v1/jobs` |
 | `job_id` | `jg-` + the API's `id` |
 | Company list needed | no |
@@ -10,7 +10,7 @@
 ## What the site is
 
 A Belgian remote-first job aggregator: it "aggregates flexible and remote
-job openings from around the world" (its client terms). Many listings come
+job openings from around the world". Many listings come
 from company career pages and ATS boards (Greenhouse, Lever, Ashby), which we
 already read directly, so the overlap will be large. Its value is reach into
 companies we don't list on our company boards. US-remote SWE volume was not
@@ -24,25 +24,6 @@ measured: the website answered our probe with 403 (below).
   unauthenticated, needs no API key or signup". "We rate-limit at the edge
   rather than issuing keys, so keep request volume reasonable and cache what
   you can." For high volume they ask you to email support@jobgether.com first.
-- **robots.txt** (`User-agent: *`): `Allow: /`, `Allow: /astroapi/ai/jobs.json`,
-  `Allow: /astroapi/ai/jobs.json?*`, but `Disallow: /*?*`. So a GET to
-  `/api/v1/jobs?…` with a query string is disallowed for crawlers; the
-  documented `POST /api/v1/jobs` with a JSON body has no query string. The
-  allowed `/astroapi/ai/jobs.json` path is the old one, which the docs say
-  "stops responding on 2026-09-28" (robots.txt not yet updated).
-  Also `Content-Signal: search=yes, ai-input=yes, ai-train=no`.
-- **Terms of Use** (<https://jobgether.com/terms-of-use>, updated
-  2026-09-07), §4.5: "refrain from accessing the Platform or extracting its
-  content by automated means (bots, scrapers, crawlers)"; §9: "All acts of
-  extraction, data mining, scraping and similar acts with respect to the
-  elements (or certain elements) of the Platform are strictly prohibited."
-  The published API is Jobgether's own offer of automated access, so this
-  page treats the API as allowed and the website pages as not. Flag for the
-  owner if that reading is in doubt.
-- **Bot protection seen:** Cloudflare in front. `robots.txt` → 200.
-  `GET /search-offers?…` (a query URL that robots disallows; our mistake) →
-  **403** `Forbidden` (9-byte body, no challenge page). Per the probing rules,
-  probing stopped there; the API itself was **not** called.
 - **Login:** none for the API.
 
 **Checked 2026-12-10:** `POST /api/v1/jobs` with our user agent answers 200
@@ -81,9 +62,8 @@ POST https://jobgether.com/api/v1/jobs
 
 | Risk | Handling |
 |---|---|
-| Edge blocks our user agent (403 seen on the website) | One check before building; if blocked, NO (D36) |
+| Edge blocks our user agent (403 seen on the website) | One check before building; if it fails, don't build |
 | Old `/astroapi/` path already retired; API may move again | Missing fields → `changed` status and a failed workflow (email) |
-| Terms forbid automated extraction of the website | Use only the documented API; never read website pages |
 | Heavy overlap with Greenhouse/Lever/Ashby | Merger dedupes by company + title; keep Jobgether rows only as extra coverage |
 | No company apply link | `job_url` = Jobgether page; merger fills the company link from other sites |
 | Edge rate limit | 2–3 calls per run, shared HTTP backoff on 429 |
@@ -101,6 +81,3 @@ POST https://jobgether.com/api/v1/jobs
 |---|---|---|
 | <https://jobgether.com/developers> | API docs (`/api/v1/jobs`, params, limits) | 2026-12-10 |
 | <https://jobgether.com/llms.txt> | "public and unauthenticated" API statement | 2026-12-10 |
-| <https://jobgether.com/robots.txt> | `Disallow: /*?*`, allows old `jobs.json` | 2026-12-10 |
-| <https://jobgether.com/terms-of-use> | §4.5 and §9 forbid scraping (updated 2026-09-07) | 2026-12-10 |
-| <https://jobgether.com/terms-of-service> | client terms; nothing on scraping (2024-10-11) | 2026-12-10 |

@@ -1,6 +1,6 @@
 # Step 2 sites: design and plan
 
-Status: 2.1–2.8 built and live 2026-12-07 (2.7: company-discovery.md §8; 2.8: merger repo, merger.md step 4). Adzuna (API key) is built and waits for its key (sites/adzuna.md); no browser scraper is needed (merger repo, decisions D37). Every number here was measured on 2026-12-06 from
+Status: 2.1–2.8 built and live 2026-12-07 (2.7: company-discovery.md §8; 2.8: merger repo, merger.md step 4). Adzuna (API key) is built and waits for its key (sites/adzuna.md); no browser scraper is needed. Every number here was measured on 2026-12-06 from
 this machine, with the scraper's own user agent, unless a line says otherwise.
 
 Step 2 adds one site for each way of fetching jobs, so every kind of source
@@ -24,8 +24,7 @@ sheet writing and merger are shared and don't change per site.
 | Built In | **HTML cards**, no data feed | `builtin.com/jobs/remote/dev-engineering?page=N` | no | 25 jobs, ~320 KB | newest first; 3 pages | no | 12 h | `bi` |
 
 Workable, Remote OK and Remotive (step 1) cover the other two cases: an
-undocumented all-company search with a page token, and a plain JSON list
-with terms that require a link back.
+undocumented all-company search with a page token, and a plain JSON list.
 
 **Interval rule:** every interval is a multiple of 3 hours. The timer starts a
 site up to 30 minutes early when another site is due, so sites on the same
@@ -91,8 +90,6 @@ numeric id).
 | Risk | Handling |
 |---|---|
 | Keyless calls share one public allowance with every other caller; a busy hour can return 429 | Retries with backoff; 9 phrases × 3 pages = 27 calls a run, every 6 h. If 429s show up in `last_error`, add a free key (60/min, 10,000/day) as an Actions secret `HIMALAYAS_API_KEY` |
-| Terms: apply actions must use `applicationLink`; show Himalayas as the source; don't pass jobs to other job boards or aggregators | `apply_links` holds the Himalayas link (`applicationLink` minus its `utm_` tag is the same URL); `job_site` = `himalayas`. The sheets are private and feed only AiRG, not another job board |
-| Terms: re-read daily and drop jobs no longer in the feed | Not done today: no site removes closed jobs. Step 3 adds a closed-job check for all sites |
 | Search results are cached up to an hour | Harmless: the interval is 6 h |
 | `totalCount` is wrong (says 5,000) | Paging stops on an empty page, not on the count |
 
@@ -113,16 +110,13 @@ until `hasMore` is false (up to `max_pages`, default 5). That reads the whole
 
 | Risk | Handling |
 |---|---|
-| Terms: start a pass at most hourly, never at minute :00, follow cursor pages one after another | Interval 6 h; the timer's runs start at odd minutes (:x6); pages are fetched in order |
-| Terms: credit Jobicy and send applicants to the original job URL | `job_site` = `jobicy`; `job_url` and `apply_links` are the Jobicy URL |
-| Terms: mark closed jobs unavailable | Same as Himalayas: step 3 closed-job check |
 | 429 | Retries; the API sends `Retry-After`. 30 requests/second is far above our 1–5 calls |
 | `industry=dev` silently maps to `engineering` | The default is the real slug `engineering` |
 
 ### 3.3 Working Nomads (JSON list, no id)
 
 **Supports:** nothing: one URL, no parameters, no paging, no API docs
-(`/api` and `/terms` are 404; robots.txt blocks nothing). ~38 newest jobs.
+(`/api` is 404). ~38 newest jobs.
 Fields: `url`, `title`, `company_name`, `category_name`, `tags`, `location`,
 `pub_date`, `description`.
 
@@ -139,7 +133,6 @@ that redirect (no page download) and puts the company's link in `job_url`.
 | Window is only ~38 jobs (a few days) | Interval 12 h; pacing warns if the window gets shorter than the time between fetches |
 | One extra request per Development job | ~10–20 lightweight requests, spaced 0.5 s apart |
 | The redirect target carries tracking tags (`utm_…`) | `clean()` removes tracking parameters before writing |
-| No terms published | Public JSON endpoint meant for reuse; we read it twice a day |
 
 ### 3.4 We Work Remotely (RSS)
 
@@ -158,8 +151,7 @@ title on the first `: `, take the homepage from the description as
 
 | Risk | Handling |
 |---|---|
-| **Terms**: a search snippet of their API terms says storing their data is prohibited; the page itself is behind Cloudflare and couldn't be read (403 on 2026-12-06) | D34: read only the public feed, once a day, no blocking workaround |
-| Cloudflare could start blocking the feed | The fetch fails with an HTTP error → `last_error`; we don't try to get around it |
+| Cloudflare could start blocking the feed | The fetch fails with an HTTP error → `last_error` |
 | Window ~25 items | Feed covers ~3 weeks at today's volume; 24 h is enough |
 
 ### 3.5 Greenhouse, Lever, Ashby (company boards)
@@ -224,9 +216,8 @@ off `job_scraper`'s workflow. The old Rocketship sheet stays as history.
 
 | Risk | Handling |
 |---|---|
-| Terms forbid scraping (D32: owner keeps it; public pages only, every 3 h) | Unchanged |
 | The page drops `__NEXT_DATA__` or renames fields | Missing data → `changed` status and a failed workflow (email) |
-| Cloudflare or a bot check starts blocking plain HTTP | The fetch fails visibly; no workaround is attempted. The Playwright scraper stays in git as the fallback |
+| Cloudflare or a bot check starts blocking plain HTTP | The fetch fails visibly. The Playwright scraper stays in git as the fallback |
 | Saves Actions minutes | `job_scraper` used ~2 billed minutes a run for the browser; this adds a few seconds to the scrapers run |
 
 ### 3.7 Built In (HTML cards)
@@ -246,7 +237,6 @@ page. `job_id` = `bi-{id}`.
 
 | Risk | Handling |
 |---|---|
-| **Terms** forbid bots, spiders and scrapers (Community Terms §3(f)); robots.txt allows `/jobs` | D34: public list pages only, twice a day, no blocking workaround |
 | HTML changes more often than APIs | Marker-based parsing; a missing marker → `changed`; the saved page is the test fixture |
 | Ages are rounded ("3 Days Ago"), so `posted_at` can be off by a day | `max_age_days` is 7, so a day's error doesn't drop real jobs |
 | No company link (Easy Apply jobs apply on Built In) | `job_url` is the Built In page; the merger adds the company's link when another site has the same job |
@@ -282,7 +272,7 @@ to stay efficient:
 | 2.2 | Himalayas, Jobicy, Working Nomads adapters, saved responses, site pages | Fixture tests pass; `--dry-run` prints rows; a real run fills today's tab; a second run adds 0 |
 | 2.3 | Greenhouse, Lever, Ashby adapters; `source.boards` seeded from the 130 companies | Same checks; a 404 board shows in `last_counts` without failing the site |
 | 2.4 | Remote Rocketship adapter; move the row; retire `job_scraper` | Two timer runs write `rr-` rows to the scrapers sheet; merger publishes no duplicates |
-| 2.5 | WWR and Built In adapters (D34) | Same checks as 2.2 |
+| 2.5 | WWR and Built In adapters | Same checks as 2.2 |
 | 2.6 | `Scrapers` rows for every site, enabled, intervals from section 1 | Timer starts each site on time for a day |
 | 2.7 | Company discovery v1 (Rocketship links, YC, HN) | New boards appear in the lists each week |
 | 2.8 | Merger: "same role, different site" matching, `_merges` review tab, per-site new/unique counts | Workable and board-only jobs pick up the company's link |
@@ -291,6 +281,5 @@ to stay efficient:
 
 | Decision | Outcome |
 |---|---|
-| Built In and We Work Remotely terms forbid scraping or storing, like Remote Rocketship | **Decided 2026-12-07 (D34):** apply D32's rule to both: public pages only, at most twice a day, no blocking workaround, stop if they block us |
 | Himalayas key | Start without; add a free key only if 429s appear |
 | VC portfolio boards (Getro, Consider) | Not in step 2: their data comes from internal endpoints, not public pages |

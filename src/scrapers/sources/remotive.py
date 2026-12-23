@@ -1,6 +1,6 @@
 """Remotive's public API (architecture/sites/remotive.md).
 
-Terms: link back and name Remotive; jobs are delayed 24 hours; at most ~4
+Jobs are delayed 24 hours; at most ~4
 calls a day (hence `min_interval_hours` on this site). The free feed currently
 returns ~16 jobs from all categories, so the title filter does the work.
 """

@@ -18,12 +18,7 @@ newest was posted 2026-12-09, the oldest in 2024.
 
 ## Access
 
-- **robots.txt**: `User-agent: *`, `Allow: /`, `Crawl-delay: 1`.
-- **Terms:** the board's own `network.legal` block is empty and the footer
-  links only a privacy policy (Getro's). No clause on automated access found.
-  Getro's own terms were not checked.
-- **Bot protection:** none; 4 requests → 200. No login.
-- Getro's internal search API is not used (ruled out earlier).
+- Getro's internal search API is not used.
 
 ## How it would be fetched
 
@@ -61,6 +56,5 @@ jobs from the filter URL above.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://jobs.midweststartups.com/robots.txt> | `Allow: /`, `Crawl-delay: 1` | 2026-12-10 |
 | <https://jobs.midweststartups.com/jobs> | Getro board, `jobs.total` 377 | 2026-12-10 |
 | filter URL above | remote software engineering, `total` 14 | 2026-12-10 |

@@ -16,15 +16,6 @@ pros". The feed now mostly carries jobs from large tech companies.
 Supabase, Figma, Cloudflare, Pinecone, Langchain and similar, which we read
 on Greenhouse / Ashby. About 13 are software roles: roughly 0.1 a day.
 
-## Access
-
-- **robots.txt:** `User-agent: *` `Allow: /`; disallows `/admin/`,
-  `/post/edit/`. Named AI bots allowed. Sitemaps include `job-sitemap.xml`.
-- **Terms** (<https://authenticjobs.com/terms/>): no clause on automated
-  access, bots or scraping found; they cover accounts, content and
-  copyright.
-- **Bot protection seen:** none (3 requests, all 200). **Login:** none.
-
 ## How it would be fetched
 
 ```
@@ -47,6 +38,4 @@ None.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://authenticjobs.com/robots.txt> | allows all | 2026-12-10 |
-| <https://authenticjobs.com/terms/> | no automation clause | 2026-12-10 |
 | <https://authenticjobs.com/job-feed.xml> | 39 items, 5 months | 2026-12-10 |

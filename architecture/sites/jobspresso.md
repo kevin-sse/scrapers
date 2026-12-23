@@ -18,18 +18,6 @@ on Greenhouse / Lever / Ashby that we read directly or could add there.
 
 ## Access
 
-- **robots.txt:** `User-agent: *`; `Disallow: /*?` (every URL with a query
-  string, except `/remote-work/?search_location=`), plus calendar/event and
-  `/cdn-cgi` paths. So WP Job Manager's feed filters (`?job_types=…`) and its
-  AJAX list are off limits; `/feed/job_feed/` without a query is allowed.
-- **Terms** (<https://jobspresso.co/terms-and-conditions/>), §2 Use License:
-  "Permission is granted to temporarily download one copy of the materials …
-  for personal, non-commercial transitory viewing only. … you may not:
-  modify or copy the materials; use the materials for any commercial
-  purpose, or for any public display". No explicit clause on bots or
-  scraping.
-- **Bot protection seen:** none (6 requests answered 200). One request failed
-  with a TLS reset and worked when repeated.
 - **Login:** none.
 
 ## How it would be fetched (findings)
@@ -58,7 +46,5 @@ None.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://jobspresso.co/robots.txt> | `Disallow: /*?` | 2026-12-10 |
-| <https://jobspresso.co/terms-and-conditions/> | §2 Use License | 2026-12-10 |
 | <https://jobspresso.co/feed/job_feed/> | 10 items | 2026-12-10 |
 | <https://jobspresso.co/remote-software-jobs/> | 20 newest software jobs in HTML | 2026-12-10 |

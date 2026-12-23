@@ -127,7 +127,7 @@ are retried next time. Failures are listed in the run log. The site is
 | Own sheet append fails or times out | Re-read the tab's `job_id` column (a timed-out append may have gone through), retry only the missing ids. Still failing → site `status = error`; the next run rebuilds `seen` from the sheet, so the rows are written then and never twice |
 | Sheets `429` | Backoff as Google advises; a run makes ~5 + 2 × sites requests, well under 60/min |
 
-Politeness: one request at a time per host, at least 0.5 s apart; ATS
+Pacing: one request at a time per host, at least 0.5 s apart; ATS
 companies fetched with up to 4 hosts in parallel at most. User-Agent names the
 tool, no personal details.
 

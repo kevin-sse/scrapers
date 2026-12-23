@@ -28,13 +28,6 @@ function, not only engineering.
 
 ## Access
 
-- `robots.txt`: **none** (`/robots.txt` returns 404), so nothing is
-  disallowed. `sitemap.xml` exists (pages and categories only, no job URLs).
-- Terms: **no terms-of-use page found.** The footer links only
-  `/privacy` and `/cookie-policy`; the privacy policy has no sentence about
-  scraping, crawling or automated access (checked 2026-12-10).
-- Bot protection: none seen. Plain requests with our user agent got 200.
-  Responses were slow (3–10 s per page).
 - Login: none needed to see lists, job pages or apply links.
 
 ## How it would be fetched
@@ -86,7 +79,5 @@ function, not only engineering.
 
 | Link | What | Checked |
 |---|---|---|
-| <https://www.thatstartupjob.com/robots.txt> | 404, no rules | 2026-12-10 |
-| <https://www.thatstartupjob.com/privacy> | privacy policy; no terms page linked | 2026-12-10 |
 | <https://www.thatstartupjob.com/sitemap.xml> | pages and categories only | 2026-12-10 |
 | <https://www.thatstartupjob.com/list?f=bG9jPXVuaXRlZCBzdGF0ZXMmd21yZW09MQ%3D%3D> | US remote list, 11 pages | 2026-12-10 |

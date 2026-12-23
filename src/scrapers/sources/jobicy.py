@@ -1,7 +1,6 @@
 """Jobicy's public API (architecture/sites/jobicy.md).
 
-Terms: credit Jobicy with a link and send applicants to the original job URL;
-poll at most hourly. The feed covers the last 7 days, so every page is read.
+Poll at most hourly. The feed covers the last 7 days, so every page is read.
 """
 
 from __future__ import annotations

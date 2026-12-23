@@ -99,8 +99,6 @@ but not used yet.
 |---|---|---|
 | Search API docs | none found: `jobs.workable.com/api/v1/jobs` is undocumented | 2026-12-04 |
 | Official per-account API (fallback) | <https://help.workable.com/hc/en-us/articles/115012771647> (`www.workable.com/api/accounts/{subdomain}?details=true`) | 2026-12-04 |
-| Terms | <https://www.workable.com/terms> (updated 2026-11-24): no scraping clause; §4.5.2 limits use to what is permitted, §4.5.3 bans interfering with the service | 2026-12-04 |
-| robots.txt | `jobs.workable.com/robots.txt` disallows `/search*?*`, not `/api`; sets `ai-train=no` | 2026-12-04 |
 
 Live keys seen 2026-12-04: top level `title, totalSize, nextPageToken, jobs,
 autoAppliedFilters`.

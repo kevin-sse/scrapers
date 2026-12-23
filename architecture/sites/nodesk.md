@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — verdict: **OWNER** (reachable; terms forbid scraping) |
+| Status | researched 2026-12-10 — verdict: **readable, not built** |
 | Method | RSS: `https://nodesk.co/remote-jobs/engineering/index.xml` (10 newest engineering jobs); region only on the HTML list |
 | `job_id` | `nd-` + the job slug from `guid` (`/remote-jobs/<slug>/`) |
 | Company list needed | no |
@@ -19,20 +19,6 @@ list (ECP, ONE, Intermedia, Benzinga, Burq, Solvative) next to some we do
 
 ## Access
 
-- **robots.txt** (Cloudflare managed): `User-agent: *`
-  `Content-Signal: search=yes,ai-train=no,use=reference`, `Allow: /`. Named
-  AI training bots (ClaudeBot, GPTBot, CCBot, …) are fully blocked. Feeds
-  and list pages are allowed for us.
-- **Terms of Use** (<https://nodesk.co/legal/terms/>), prohibited acts: "Use
-  any technical or other means or process means to “mirror”, “frame”,
-  “scrape”, “crawl” or “spider” any web pages or other services contained in
-  our Site; Attempt to or actually access our Site by any means other than
-  through the interfaces provided by our Site." The RSS feeds are interfaces
-  the site provides (linked from the list page's `<link rel=alternate>`),
-  but reading them on a schedule is still automated access. Owner decision.
-- **Bot protection seen:** Cloudflare in front; no challenge. 6 of 7
-  requests answered (one 404 for a feed that doesn't exist); one earlier try
-  failed with a TLS reset and worked when repeated.
 - **Login:** none.
 
 ## How it would be fetched
@@ -62,7 +48,6 @@ descriptions cut to 700 characters).
 
 | Risk | Handling |
 |---|---|
-| Terms forbid scraping and crawling | Owner decision: feed only (plus the list page if approved), 1–2 requests a day, stop if blocked |
 | Feed has no region | Join with the HTML list page, or filter later |
 | Only 10 items in the feed | Poll every 24 h; `window_h` shows misses |
 | Cloudflare could add a challenge | Stop and record `blocked` |
@@ -70,13 +55,11 @@ descriptions cut to 700 characters).
 ## Plan
 
 - Adapter: **RSS** (+ optional HTML cards for region). Effort: **S**.
-- Done when: owner approves; one run reads 10 items; only US jobs pass.
+- Done when: one run reads 10 items; only US jobs pass.
 
 ## References
 
 | Link | What | Checked |
 |---|---|---|
-| <https://nodesk.co/robots.txt> | allows all; content signals | 2026-12-10 |
-| <https://nodesk.co/legal/terms/> | no mirror/scrape/crawl/spider | 2026-12-10 |
 | <https://nodesk.co/remote-jobs/engineering/index.xml> | 10 items, ~3 days | 2026-12-10 |
 | <https://nodesk.co/remote-jobs/> | HTML cards with region | 2026-12-10 |

@@ -1,7 +1,7 @@
 """Django Jobs' RSS feed (architecture/sites/djangojobs.md).
 
 The feed holds the newest 100 jobs (about 10 days) with company, location and
-work mode in its own namespace. The site's terms say nothing on automated reading.
+work mode in its own namespace.
 """
 
 from __future__ import annotations
