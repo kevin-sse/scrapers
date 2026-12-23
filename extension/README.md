@@ -22,7 +22,8 @@ the next Scrape run merges them into Jobs.
 `extension` and `enabled` = TRUE, it runs at `next_run_at` while Chrome is open,
 saves new jobs without a click, and writes its status to the row. A waiting
 check shows as `needs_check`. Edit `next_run_at` to run sooner (noticed within
-10 minutes); set `enabled` to FALSE to stop.
+10 minutes); set `enabled` to FALSE to stop. **Test timer** makes the next 3 runs
+come 5 minutes apart, then returns to `interval_hours`; **Reset timer** ends it.
 
 **Settings:** paste the service account key (JSON or base64) and the Jobs sheet
 link. The key's text isn't kept: Chrome stores it as a key that can sign but

@@ -6,8 +6,10 @@ import { getRun, setRun } from './runs.js';
 import { loadSettings } from './settings.js';
 
 const REFRESH_MS = 10 * 60_000; // how soon an edit in the Scrapers tab is noticed
-const RESTART_GAP_MS = 15 * 60_000; // so a run that keeps getting cut off can't hammer the site
+const RESTART_GAP_MS = 5 * 60_000; // so a run that keeps getting cut off can't hammer the site
 const ERROR_LIMIT = 300;
+const TEST_INTERVAL_MS = 5 * 60_000;
+const TEST_RUNS = 3; // then back to the normal interval, so a test can't be left on
 
 /** Keeps what the row says; `active` means the extension runs and saves the site by itself. */
 export function noteRow(site, { active, intervalMs, nextRunAt }) {
@@ -34,11 +36,12 @@ export const reportCheck = site => report(site, { status: 'needs_check', last_er
 
 /** Reports a finished run and sets the next one; `cells` adds last_tab and last_counts. */
 export async function reportEnd(site, status, error = '', cells = {}) {
-  const { schedule } = await getRun(site);
+  const { schedule, testRuns = 0 } = await getRun(site);
   if (!schedule?.active) return;
   const now = Date.now();
-  const nextRunAt = now + schedule.intervalMs;
-  await setRun(site, { schedule: { ...schedule, nextRunAt } });
+  const testsLeft = Math.max(0, testRuns - 1);
+  const nextRunAt = now + (testsLeft ? TEST_INTERVAL_MS : schedule.intervalMs);
+  await setRun(site, { testRuns: testsLeft, schedule: { ...schedule, nextRunAt } });
   await report(site, {
     ...cells,
     status,
@@ -46,6 +49,25 @@ export async function reportEnd(site, status, error = '', cells = {}) {
     last_run_at: stamp(new Date(now)),
     next_run_at: stamp(new Date(nextRunAt)),
   });
+}
+
+async function moveNextRun(site, testRuns, nextRunAt) {
+  const { schedule } = await getRun(site);
+  await setRun(site, { testRuns, schedule: { ...schedule, nextRunAt } });
+  await report(site, { next_run_at: stamp(new Date(nextRunAt)) });
+}
+
+/** The next few runs come minutes apart, to try the timer. */
+export async function startTest(site) {
+  const { schedule } = await getRun(site);
+  if (schedule?.active) await moveNextRun(site, TEST_RUNS, Date.now() + TEST_INTERVAL_MS);
+}
+
+/** Back to the normal interval, counted from the last run. */
+export async function endTest(site) {
+  const { schedule, testRuns, finishedAt } = await getRun(site);
+  if (!schedule?.active || !testRuns) return;
+  await moveNextRun(site, 0, Date.parse(finishedAt) + schedule.intervalMs);
 }
 
 /** True when the site should start now. Throws when the sheet can't be read. */

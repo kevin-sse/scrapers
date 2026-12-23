@@ -82,6 +82,7 @@ function siteCard(site, run) {
   if (run.schedule?.active && !['reading', 'check'].includes(run.state)) {
     const at = Math.max(run.schedule.nextRunAt, Date.now());
     card.append(line(`Next run ${time(at)}, while Chrome is open.`));
+    if (run.testRuns) card.append(line(`Testing: ${run.testRuns} quick runs left.`));
   } else if (run.schedule && !run.schedule.active) {
     card.append(line('Automatic runs are off in the Scrapers tab.'));
   }
@@ -89,6 +90,9 @@ function siteCard(site, run) {
   const unsaved = run.jobs?.filter(j => j.decision?.state === 'new').length;
   if (unsaved && ['done', 'problem'].includes(run.state)) {
     buttons.unshift(['save', `Save ${unsaved} new jobs`]);
+  }
+  if (run.schedule?.active && ['done', 'problem'].includes(run.state)) {
+    buttons.push(run.testRuns ? ['reset', 'Reset timer'] : ['test', 'Test timer (5 min)']);
   }
   for (const [action, label] of buttons) {
     const button = make('button', label);

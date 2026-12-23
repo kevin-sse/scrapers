@@ -1,7 +1,7 @@
 import { classify, collectFacts } from './analyze.js';
 import { collectPage, decideAll, readSheets, runInPage, saveNew, summarize } from './reader.js';
 import { endRun, getRun, setRun } from './runs.js';
-import { isDue, noteRow, reportCheck, reportEnd } from './schedule.js';
+import { endTest, isDue, noteRow, reportCheck, reportEnd, startTest } from './schedule.js';
 import { SITES } from './sites.js';
 
 // Each poll calls a Chrome API, which also keeps Chrome from stopping this worker mid-run.
@@ -214,6 +214,9 @@ const actions = {
       saving.delete(site);
     }
   },
+
+  test: startTest,
+  reset: endTest,
 
   async stop(site) {
     await fail(site, 'Stopped.', { runId: null });

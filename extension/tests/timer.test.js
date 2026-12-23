@@ -60,4 +60,19 @@ test('runs when due, saves, reports, and waits for the next time', { timeout: 12
   await chrome.until('stopped', async () => cells().last_error === 'Stopped.');
   assert.ok(Date.parse(cells().next_run_at) > Date.now(), 'Stop does not start it again at once');
   assert.equal(browser.sheet[first.last_tab].length, 2);
+
+  const minutesAhead = from => Math.round((Date.parse(cells().next_run_at) - from) / 60_000);
+  await chrome.until('Test button', () => chrome.evaluate("Boolean(document.querySelector('[data-action=test]'))"));
+  await chrome.click('test');
+  await chrome.until('5 minutes', async () => minutesAhead(Date.now()) === 5);
+  page = 'jobs';
+  setCell('next_run_at', first.last_run_at); // as if the 5 minutes are over
+  await anHourLater();
+  await tick();
+  await chrome.until('test run', async () => cells().status === 'ok');
+  assert.equal(minutesAhead(Date.parse(cells().last_run_at)), 5);
+  assert.equal((await chrome.run()).testRuns, 2);
+  await chrome.until('Reset button', () => chrome.evaluate("Boolean(document.querySelector('[data-action=reset]'))"));
+  await chrome.click('reset');
+  await chrome.until('3 hours', async () => minutesAhead(Date.parse(cells().last_run_at)) === 180);
 });
