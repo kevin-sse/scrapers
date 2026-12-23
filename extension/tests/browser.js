@@ -1,0 +1,146 @@
+// Runs the extension in headless Chrome, where every address leads to a local server.
+import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer } from 'node:https';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const CHROME = process.env.CHROME ?? 'google-chrome';
+const EXTENSION = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+export const PAGES = {
+  check: [403, read('pages/check.html')],
+  jobs: [200, read('../../tests/fixtures/remoterocketship.html')],
+  blocked: [403, read('pages/blocked.html')],
+};
+const values = maxPages => ({
+  "'Scrapers'": [
+    ['site', 'criteria', 'sheet'],
+    ['_default', '{"title_include":["software engineer","full stack"],"title_exclude":["ops"],"max_age_days":36500}'],
+    ['remoterocketship', JSON.stringify({ source: { max_pages: maxPages } }), 'https://docs.google.com/spreadsheets/d/OWN/edit'],
+  ],
+  "'2026-12-07'!1:1": [['job_id']],
+  "'2026-12-07'!A2:A": [['rr-21021472']],
+});
+export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/** A server that answers page n with `serve(n)`, and a way to launch Chrome against it. */
+export async function startBrowserTest(serve, maxPages) {
+  const sheet = values(maxPages);
+  const dir = mkdtempSync(join(tmpdir(), 'extension-'));
+  const loads = []; // page numbers asked for, in order
+  let signIns = 0;
+
+  const certificate = ['-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')];
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=test', ...certificate], { stdio: 'ignore' });
+  const tls = { key: readFileSync(join(dir, 'key.pem')), cert: readFileSync(join(dir, 'cert.pem')) };
+  const server = createServer(tls, (req, res) => {
+    const url = new URL(req.url, `https://${req.headers.host}`);
+    const json = data => res.setHeader('content-type', 'application/json').end(JSON.stringify(data));
+    if (url.hostname === 'oauth2.googleapis.com') {
+      signIns += 1;
+      return json({ access_token: 'T' });
+    }
+    if (url.hostname === 'sheets.googleapis.com') {
+      if (!url.pathname.endsWith(':batchGet')) return json({ sheets: [{ properties: { title: '2026-12-07' } }] });
+      return json({ valueRanges: url.searchParams.getAll('ranges').map(r => ({ values: sheet[r] })) });
+    }
+    if (!url.pathname.startsWith('/remote-jobs')) return res.writeHead(404).end();
+    const number = Number(url.searchParams.get('page'));
+    loads.push(number);
+    const [status, html] = serve(number);
+    return res.writeHead(status, { 'content-type': 'text/html; charset=utf-8' }).end(html);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+
+  async function launch() {
+    const child = spawn(CHROME, [
+      '--headless=new', '--no-first-run', '--disable-gpu', '--ignore-certificate-errors',
+      `--host-resolver-rules=MAP * 127.0.0.1:${server.address().port}`,
+      '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
+      `--user-data-dir=${join(dir, 'profile')}`, 'about:blank',
+    ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+    const exited = new Promise(resolve => child.once('exit', resolve));
+    const pending = new Map();
+    let buffer = '';
+    let lastId = 0;
+    child.stdio[4].setEncoding('utf8').on('data', data => {
+      const messages = (buffer + data).split('\0');
+      buffer = messages.pop();
+      for (const m of messages.map(JSON.parse)) pending.get(m.id)?.(m);
+    });
+    const send = async (method, params = {}, sessionId = undefined) => {
+      const id = (lastId += 1);
+      const reply = new Promise(resolve => pending.set(id, resolve));
+      child.stdio[3].write(`${JSON.stringify({ id, method, params, sessionId })}\0`);
+      const { result, error } = await reply;
+      if (error) throw new Error(`${method}: ${error.message}`);
+      return result;
+    };
+    const attach = async targetId => (await send('Target.attachToTarget', { targetId, flatten: true })).sessionId;
+    const { id } = await send('Extensions.loadUnpacked', { path: EXTENSION });
+    const { targetId } = await send('Target.createTarget', { url: `chrome-extension://${id}/panel.html` });
+    const panel = await attach(targetId);
+    const evaluate = async expression => {
+      const options = { expression, awaitPromise: true, returnByValue: true };
+      const { result, exceptionDetails } = await send('Runtime.evaluate', options, panel);
+      if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? 'failed');
+      return result.value;
+    };
+    const siteTabs = async () =>
+      (await send('Target.getTargets')).targetInfos.filter(t => t.type === 'page' && t.url.includes('remoterocketship'));
+    const run = () => evaluate("chrome.storage.local.get().then(s => s['run:remoterocketship'])");
+    const until = async (what, check, limitMs = 25_000) => {
+      for (const end = Date.now() + limitMs; Date.now() < end; await sleep(200)) {
+        if (await check().catch(() => false)) return;
+      }
+      assert.fail(`timed out: ${what}; run: ${JSON.stringify(await run())}`);
+    };
+    return {
+      until,
+      untilState: state => until(state, async () => (await run())?.state === state),
+      evaluate,
+      siteTabs,
+      run,
+      badge: () => evaluate('chrome.action.getBadgeText({})'),
+      click: action => evaluate(`document.querySelector('[data-action="${action}"]').click()`),
+      async setUp() {
+        const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+        const creds = JSON.stringify({ type: 'service_account', client_email: 'robot@example.com', private_key: pem });
+        await until('panel', () => evaluate("Boolean(document.querySelector('[data-action=start]'))"));
+        await evaluate(`document.getElementById('key').value = ${JSON.stringify(creds)};
+          document.getElementById('jobs-sheet').value = 'JOBS';
+          document.getElementById('connect').click()`);
+        await until('connected', () => evaluate("document.getElementById('settings-message').textContent.startsWith('Connected')"));
+      },
+      async stopWorker() {
+        await send('ServiceWorker.enable', {}, panel);
+        await send('ServiceWorker.stopAllWorkers', {}, panel);
+        const running = async () =>
+          (await send('Target.getTargets')).targetInfos.some(t => t.type === 'service_worker');
+        while (await running()) await sleep(100);
+      },
+      async reloadSite() {
+        const [tab] = await siteTabs();
+        await send('Page.reload', {}, await attach(tab.targetId));
+      },
+      async close() {
+        await send('Browser.close').catch(() => {});
+        await exited;
+      },
+    };
+  }
+  return {
+    launch,
+    loads,
+    signIns: () => signIns,
+    close() {
+      server.closeAllConnections();
+      server.close();
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    },
+  };
+}

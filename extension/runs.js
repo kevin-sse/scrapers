@@ -2,7 +2,7 @@
 const HISTORY_LIMIT = 50;
 
 /**
- * {state, message, runId, tabId, url, jobs, sawCheck, finishedAt, history}
+ * {state, message, runId, tabId, url, page, maxPages, readAt, jobs, sawCheck, finishedAt, history}
  * state: idle | reading | check | problem | done
  */
 export async function getRun(site) {
@@ -20,7 +20,7 @@ export async function setRun(site, patch) {
 export async function endRun(site, state, message, extra = {}) {
   const run = await getRun(site);
   const finishedAt = new Date().toISOString();
-  const entry = { at: finishedAt, result: state, check: run.sawCheck ?? 'none' };
+  const entry = { at: finishedAt, result: state, message, check: run.sawCheck ?? 'none' };
   const history = [entry, ...run.history].slice(0, HISTORY_LIMIT);
   await setRun(site, { ...extra, state, message, finishedAt, history });
 }

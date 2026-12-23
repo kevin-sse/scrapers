@@ -9,6 +9,7 @@ export const START_URL =
   'https://www.remoterocketship.com/remote-jobs/?page=1&sort=DateAdded&locations=United+States' +
   '&jobTitle=Full-stack+Engineer%2CBackend+Engineer%2CFrontend+Engineer%2CSoftware+Engineer' +
   '&seniority=mid%2Csenior&companySize=1%2C10-51%2C200-11%2C50';
+export const MAX_PAGES = 3; // when the criteria cell has no max_pages
 export const OPTION_KEYS = ['url', 'max_pages'];
 const BASE = 'https://www.remoterocketship.com';
 const MODES = new Set(['remote', 'hybrid', 'onsite']);
@@ -18,6 +19,14 @@ const CENTRAL = new Intl.DateTimeFormat('en-CA', {
   month: '2-digit',
   day: '2-digit',
 });
+
+export function pageUrl(url, page) {
+  const out = new URL(url);
+  out.searchParams.set('page', page);
+  return out.href;
+}
+
+export const pageNumber = url => Number(new URL(url).searchParams.get('page') ?? 1);
 
 /** Runs inside the page, so it can use nothing defined outside itself. */
 export function collectJobs() {

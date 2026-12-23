@@ -8,6 +8,8 @@ const POLL_MS = 500;
 const LOAD_LIMIT_MS = 60_000;
 const CHECK_GRACE_MS = 15_000; // some checks clear by themselves
 const UNKNOWN_GRACE_MS = 6_000;
+const PAGE_WAIT_MS = 5_000; // between pages: this, up to twice this
+const PAGES_KEPT_MS = 30 * 60_000;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -25,57 +27,102 @@ async function siteTab(run) {
   return tab?.url && new URL(tab.url).origin === new URL(run.url).origin ? tab : null;
 }
 
-/** Watches the tab until it is clear what the page is. Only looks; never reloads or clicks. */
-async function follow(site, runId, tabId, checkGraceMs, reading) {
+/**
+ * Watches the tab until it is clear what the page is: {kind, message}, or null if the run ended.
+ * kind: jobs | empty | check | problem. Only looks; never reloads or clicks.
+ */
+async function watch(site, runId, tabId, page, checkGraceMs) {
   const deadline = Date.now() + LOAD_LIMIT_MS;
   let checkSince = null;
   let unknownSince = null;
   while (Date.now() < deadline) {
-    if ((await getRun(site)).runId !== runId) return;
+    if ((await getRun(site)).runId !== runId) return null;
     const tab = await chrome.tabs.get(tabId).catch(() => null);
-    if (!tab) return endRun(site, 'problem', 'The page was closed before it was read.');
+    if (!tab) return { kind: 'problem', message: 'The page was closed before it was read.' };
     // Fails while the page is changing; the next poll tries again.
     const facts = tab.status === 'complete' && (await runInPage(tabId, collectFacts).catch(() => null));
-    if (facts) {
+    // Just after moving on, the tab still shows the previous page.
+    if (facts && (page === 1 || SITES[site].pageNumber(facts.url) === page)) {
       const { kind, message } = classify(facts);
-      if (facts.nextDataJobs > 0 && kind === 'jobs') return finish(site, runId, tabId, reading);
-      if (kind === 'jobs' || kind === 'blocked') return endRun(site, 'problem', message);
+      if (facts.nextDataJobs > 0 && kind === 'jobs') return { kind, message };
+      if (page > 1 && facts.nextDataJobs === 0) return { kind: 'empty', message };
+      if (kind === 'jobs' || kind === 'blocked') return { kind: 'problem', message };
       if (kind === 'check') {
         checkSince ??= Date.now();
         unknownSince = null;
         if ((await getRun(site)).sawCheck !== 'you') await setRun(site, { sawCheck: 'auto' });
-        if (Date.now() - checkSince >= checkGraceMs) {
-          const text = checkGraceMs
-            ? 'Bot check. Open the page, pass it, then click Resume.'
-            : 'Still a bot check. Pass it in the page, then click Resume.';
-          await setRun(site, { state: 'check', message: text, sawCheck: 'you' });
-          return;
-        }
+        if (Date.now() - checkSince >= checkGraceMs) return { kind, message };
       } else {
         unknownSince ??= Date.now();
-        if (Date.now() - unknownSince >= UNKNOWN_GRACE_MS) return endRun(site, 'problem', message);
+        if (Date.now() - unknownSince >= UNKNOWN_GRACE_MS) return { kind: 'problem', message };
       }
     }
     await sleep(POLL_MS);
   }
-  return endRun(site, 'problem', 'The page did not load within a minute.');
+  return { kind: 'problem', message: 'The page did not load within a minute.' };
 }
 
-async function finish(site, runId, tabId, reading) {
-  const jobs = await collectPage(site, tabId);
+/** Reads from the run's current page to the last one, or until a check needs you. */
+async function readPages(site, runId, reading, resumedTab = null) {
+  let { page, maxPages, url, jobs } = await getRun(site);
+  let tabId = resumedTab?.id;
+  let checkGraceMs = resumedTab ? 0 : CHECK_GRACE_MS;
+  let problem = '';
+  for (;;) {
+    await setRun(site, { page, message: `Reading page ${page} of ${maxPages}…` });
+    if (!tabId) {
+      tabId = (await chrome.tabs.create({ url: SITES[site].pageUrl(url, page), active: false })).id;
+      await setRun(site, { tabId });
+    }
+    const seen = await watch(site, runId, tabId, page, checkGraceMs);
+    if (!seen) return;
+    if (seen.kind === 'check') {
+      const message = checkGraceMs
+        ? `Bot check on page ${page}. Open the page, pass it, then click Resume.`
+        : 'Still a bot check. Pass it in the page, then click Resume.';
+      await setRun(site, { state: 'check', message, sawCheck: 'you' });
+      return;
+    }
+    if (seen.kind === 'problem') problem = `Page ${page}: ${seen.message}`;
+    if (seen.kind !== 'jobs') {
+      page -= 1;
+      break;
+    }
+    const known = new Set(jobs.map(j => j.job_id));
+    const fresh = (await collectPage(site, tabId)).filter(j => !known.has(j.job_id));
+    jobs = [...jobs, ...fresh];
+    if ((await getRun(site)).runId !== runId) return;
+    await setRun(site, { jobs, readAt: Date.now() });
+    // A page with nothing new means the site is repeating its last page.
+    if (page >= maxPages || !fresh.length) break;
+
+    const waitMs = PAGE_WAIT_MS + Math.random() * PAGE_WAIT_MS;
+    const seconds = Math.round(waitMs / 1000);
+    await setRun(site, { message: `Read page ${page} of ${maxPages}. Next page in ${seconds} s…` });
+    await sleep(waitMs);
+    if ((await getRun(site)).runId !== runId) return;
+    page += 1;
+    checkGraceMs = CHECK_GRACE_MS;
+    const moved = await chrome.tabs
+      .update(tabId, { url: SITES[site].pageUrl(url, page) })
+      .catch(() => null);
+    if (!moved) tabId = null; // you closed it; the next round opens a new one
+  }
+  await finish(site, runId, { tabId, pages: page, jobs, problem }, reading);
+}
+
+/** Checks the jobs against the sheets; pages read before a problem still count. */
+async function finish(site, runId, { tabId, pages, jobs, problem }, reading) {
+  if (!jobs.length) return endRun(site, 'problem', problem);
   await setRun(site, { message: 'Checking the jobs against your sheets…' });
   const decided = await decideAll(jobs, reading);
   if ((await getRun(site)).runId !== runId) return;
-  await endRun(site, 'done', summarize(decided), { jobs: decided });
+  const summary = `${pages} ${pages === 1 ? 'page' : 'pages'}, ${summarize(decided)}`;
+  const message = problem ? `${problem} Before that: ${summary}` : summary;
+  await endRun(site, problem ? 'problem' : 'done', message, { jobs: decided });
   const tab = await chrome.tabs.get(tabId).catch(() => null);
   // Left open if you are looking at it.
   if (tab && !tab.active) await chrome.tabs.remove(tabId);
-}
-
-async function openAndFollow(site, runId, url, reading) {
-  const tab = await chrome.tabs.create({ url, active: false });
-  await setRun(site, { tabId: tab.id });
-  await follow(site, runId, tab.id, CHECK_GRACE_MS, reading);
 }
 
 const actions = {
@@ -83,25 +130,29 @@ const actions = {
     if (['reading', 'check'].includes((await getRun(site)).state)) return;
     const runId = crypto.randomUUID();
     const begin = { state: 'reading', message: 'Reading your sheets…', runId, sawCheck: 'none' };
-    await setRun(site, { ...begin, tabId: null, jobs: [] });
+    await setRun(site, { ...begin, tabId: null, page: 1, jobs: [] });
     const reading = await readSheets(site);
     if ((await getRun(site)).runId !== runId) return;
-    const url = reading.rules.source.url ?? SITES[site].START_URL;
-    await setRun(site, { url, message: 'Reading page 1…' });
-    await openAndFollow(site, runId, url, reading);
+    const { url = SITES[site].START_URL, max_pages: maxPages = SITES[site].MAX_PAGES } =
+      reading.rules.source;
+    await setRun(site, { url, maxPages });
+    await readPages(site, runId, reading);
   },
 
   async resume(site) {
     const run = await getRun(site);
     if (run.state !== 'check') return;
     const runId = crypto.randomUUID();
-    await setRun(site, { state: 'reading', message: 'Reading page 1…', runId });
+    // New jobs push old ones down the pages, so an old start would leave a gap.
+    const stale = run.page > 1 && Date.now() - run.readAt > PAGES_KEPT_MS;
+    const restart = stale ? { page: 1, jobs: [] } : {};
+    await setRun(site, { ...restart, state: 'reading', message: 'Looking at the page…', runId });
     await updateBadge();
     const reading = readSheets(site);
     reading.catch(() => {}); // reported when the jobs are checked
     const tab = await siteTab(run);
-    if (tab) await follow(site, runId, tab.id, 0, reading);
-    else await openAndFollow(site, runId, run.url, reading);
+    if (stale && tab) await chrome.tabs.remove(tab.id);
+    await readPages(site, runId, reading, stale ? null : tab);
   },
 
   async open(site) {
@@ -111,7 +162,7 @@ const actions = {
       await chrome.tabs.update(tab.id, { active: true });
       await chrome.windows.update(tab.windowId, { focused: true });
     } else if (run.url) {
-      const created = await chrome.tabs.create({ url: run.url });
+      const created = await chrome.tabs.create({ url: SITES[site].pageUrl(run.url, run.page) });
       await setRun(site, { tabId: created.id });
     }
   },

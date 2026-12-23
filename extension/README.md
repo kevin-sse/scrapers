@@ -3,7 +3,8 @@
 Reads job sites whose bot check you pass by hand (merger repo, D44). It never
 solves or clicks a check.
 
-**Now:** "Run now" opens Remote Rocketship's page 1 in a background tab. If a
+**Now:** "Run now" reads Remote Rocketship page by page in a background tab, up
+to `max_pages`, with 5-10 seconds between pages. If a
 bot check appears and doesn't clear within 15 seconds, the badge turns red and
 the page is left alone until you pass the check and click **Resume**. The site's
 card keeps a history of which runs needed you.

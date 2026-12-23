@@ -89,7 +89,7 @@ function siteCard(site, run) {
     const past = make('details', '');
     past.append(make('summary', `Last run ${time(run.history[0].at)}`));
     for (const h of run.history.slice(0, HISTORY_SHOWN)) {
-      past.append(line(`${time(h.at)}: ${RUN_LABELS[h.result]}, ${CHECK_LABELS[h.check]}`));
+      past.append(line(`${time(h.at)}: ${RUN_LABELS[h.result]}, ${CHECK_LABELS[h.check]}. ${h.message ?? ''}`));
     }
     card.append(past);
   }
