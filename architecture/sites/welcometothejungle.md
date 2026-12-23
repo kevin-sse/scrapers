@@ -53,8 +53,7 @@ not a jobs feed.
 ## Why no fetch plan
 
 The list needs JavaScript and its query URLs are disallowed; job pages are
-blocked for our reader; the terms forbid scraping. A browser would not help
-(D37: browser only when a site needs JS **and** allows reading).
+blocked for our reader; the terms forbid scraping. A browser would not help.
 
 The only reachable data is the sitemap URLs (company slug, job slug, city,
 `lastmod`). That gives no title, remote flag or apply link, so it is not a

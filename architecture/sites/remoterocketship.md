@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **blocked** since at least 2026-12-15: every request gets HTTP 403 (a Cloudflare challenge), from GitHub and from a home connection. Row turned off 2026-12-21 (D36: no getting around blocks). Before: **live**; in this repo since 2026-12-07 (before: `job_scraper`, a browser, now turned off). How often = `interval_hours` of its `Scrapers` row (3) |
+| Status | **blocked** since at least 2026-12-15: every request gets HTTP 403 (a Cloudflare challenge), from GitHub and from a home connection. Row turned off 2026-12-21 . Before: **live**; in this repo since 2026-12-07 (before: `job_scraper`, a browser, now turned off). How often = `interval_hours` of its `Scrapers` row (3) |
 | Terms | Forbid scraping; the owner keeps the site (D32): public pages only, no workaround if blocked |
 | Code | [`src/scrapers/sources/remoterocketship.py`](../../src/scrapers/sources/remoterocketship.py) |
 | Method | plain HTTP; each list page embeds its jobs as JSON (`__NEXT_DATA__` → `props.pageProps.initialJobOpenings`) |

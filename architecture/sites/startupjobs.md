@@ -23,8 +23,7 @@ Cloudflare challenge.
   fetched, since the site itself challenges us).
 - Terms (`https://startup.jobs/terms`): could not be read; also 403.
 
-So robots would allow reading, but the bot check says no. D36: no
-workaround.
+So robots would allow reading, but the bot check says no.
 
 ## Plan
 
