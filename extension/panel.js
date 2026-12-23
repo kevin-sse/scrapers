@@ -1,7 +1,7 @@
 import { classify, collectFacts } from './analyze.js';
 import { readSite, sheetId } from './control.js';
 import { connect, importKey } from './google.js';
-import { collectPage, decideAll, runInPage, summarize } from './reader.js';
+import { collectPage, decideAll, readSheets, runInPage, summarize } from './reader.js';
 import { getRun } from './runs.js';
 import { clearSettings, loadSettings, saveSettings } from './settings.js';
 import { SITES } from './sites.js';
@@ -146,7 +146,7 @@ async function showPageJobs(site, tabId) {
   el('jobs').replaceChildren(...jobs.map(jobItem));
   el('message').textContent = `${summarize(jobs)} Reading your sheets…`;
   try {
-    const decided = await decideAll(site, jobs);
+    const decided = await decideAll(jobs, readSheets(site));
     el('jobs').replaceChildren(...decided.map(jobItem));
     el('message').textContent = summarize(decided);
   } catch (e) {

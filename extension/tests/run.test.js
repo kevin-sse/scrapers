@@ -31,6 +31,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const dir = mkdtempSync(join(tmpdir(), 'extension-'));
 let page = 'check';
 let pageLoads = 0;
+let signIns = 0;
 let chrome = null;
 
 const certificate = ['-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')];
@@ -39,7 +40,10 @@ const tls = { key: readFileSync(join(dir, 'key.pem')), cert: readFileSync(join(d
 const server = createServer(tls, (req, res) => {
   const url = new URL(req.url, `https://${req.headers.host}`);
   const json = data => res.setHeader('content-type', 'application/json').end(JSON.stringify(data));
-  if (url.hostname === 'oauth2.googleapis.com') return json({ access_token: 'T' });
+  if (url.hostname === 'oauth2.googleapis.com') {
+    signIns += 1;
+    return json({ access_token: 'T' });
+  }
   if (url.hostname === 'sheets.googleapis.com') {
     if (!url.pathname.endsWith(':batchGet')) return json({ sheets: [{ properties: { title: '2026-12-07' } }] });
     return json({ valueRanges: url.searchParams.getAll('ranges').map(r => ({ values: VALUES[r] })) });
@@ -165,8 +169,10 @@ test('a bot check waits for you, survives a restart and resumes', { timeout: 120
   assert.equal(done.history[0].check, 'you');
   await until('badge cleared', async () => (await chrome.badge()) === '');
 
+  signIns = 0;
   await chrome.click('start');
   await until('second run', async () => (await chrome.run()).history.length === 2);
+  assert.equal(signIns, 1, 'a run reads the sheets once');
   assert.equal((await chrome.run()).history[0].check, 'none');
 
   page = 'blocked';

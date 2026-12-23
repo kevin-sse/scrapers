@@ -12,14 +12,16 @@ export async function runInPage(tabId, func) {
   return frame.result;
 }
 
-/** The site's rules and sheet; throws when setup or criteria are wrong. */
-export async function readRules(site) {
+/** {rules, savedIds}: the ids are a promise, so the page can load meanwhile. */
+export async function readSheets(site) {
   const settings = await loadSettings();
   if (!settings) throw new Error('Add your Google key in Settings first.');
   const sheets = await connect(settings.account);
   const row = await readSite(sheets, settings.jobsSheetId, site);
   const rules = resolve(row.defaultCriteria, row.criteria, SITES[site].OPTION_KEYS);
-  return { sheets, sheet: row.sheet, rules };
+  const savedIds = readSavedIds(sheets, row.sheet);
+  savedIds.catch(() => {}); // reported by whoever awaits it
+  return { rules, savedIds };
 }
 
 /** What to do with a job: {state: new | saved | filtered, label}. */
@@ -35,10 +37,10 @@ export async function collectPage(site, tabId) {
   return items.map(SITES[site].parseJob).filter(Boolean);
 }
 
-/** The jobs, each with its `decision`. */
-export async function decideAll(site, jobs) {
-  const { sheets, sheet, rules } = await readRules(site);
-  const savedIds = await readSavedIds(sheets, sheet);
+/** The jobs, each with its `decision`; `reading` is what readSheets returned. */
+export async function decideAll(jobs, reading) {
+  const { rules, savedIds: pending } = await reading;
+  const savedIds = await pending;
   const today = centralDate(new Date());
   return jobs.map(job => ({ ...job, decision: decide(job, rules, savedIds, today) }));
 }
