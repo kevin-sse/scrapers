@@ -1,6 +1,9 @@
 // Same rules as src/scrapers/sources/remoterocketship.py; tests/rocketship.test.js compares the two.
+import { classify } from './location.js';
 import { clean, isCompanyForm } from './urls.js';
 
+export const SITE = 'remoterocketship';
+export const OPTION_KEYS = ['url', 'max_pages'];
 const BASE = 'https://www.remoterocketship.com';
 const MODES = new Set(['remote', 'hybrid', 'onsite']);
 const CENTRAL = new Intl.DateTimeFormat('en-CA', {
@@ -29,11 +32,14 @@ export function collectJobs() {
 
 const text = value => (typeof value === 'string' ? value.trim() : '');
 
+/** The date in the sheets' time zone, as YYYY-MM-DD. */
+export const centralDate = date => CENTRAL.format(date);
+
 function postedDate(value) {
   if (!text(value)) return '';
   const hasZone = /(z|[+-]\d\d:?\d\d)$/i.test(value.trim());
   const date = new Date(hasZone ? value.trim() : `${value.trim()}Z`);
-  return Number.isNaN(date.getTime()) ? '' : CENTRAL.format(date);
+  return Number.isNaN(date.getTime()) ? '' : centralDate(date);
 }
 
 function salaryText(range) {
@@ -56,6 +62,7 @@ export function parseJob(item) {
   const page = `${BASE}/publicjobs/company/${companySlug}/jobs/${slug}/`;
   const link = clean(item.url);
   const mode = text(item.locationType).toLowerCase();
+  const place = classify(text(item.location));
   return {
     job_id: `rr-${id.replace(/[^A-Za-z0-9_-]/g, '_')}`,
     title: text(item.roleTitle),
@@ -67,5 +74,7 @@ export function parseJob(item) {
     work_mode: MODES.has(mode) ? mode : null,
     posted_at: postedDate(item.created_at),
     salary: salaryText(item.salaryRange),
+    place,
+    description: text(item.jobDescriptionSummary),
   };
 }

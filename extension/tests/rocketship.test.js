@@ -1,12 +1,42 @@
+// Every expected value here was written by the Python code (tests/extension_cases.py).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { parseJob } from '../rocketship.js';
+import { flagsFor, judge, normCompany, resolve, titleOk } from '../criteria.js';
+import { classify } from '../location.js';
+import { OPTION_KEYS, parseJob } from '../rocketship.js';
 
-// `expected` was written by the Python parser for the same items.
-const { items, expected } = JSON.parse(readFileSync(new URL('pages/rocketship.json', import.meta.url)));
+const load = name => JSON.parse(readFileSync(new URL(`pages/${name}`, import.meta.url)));
+const cases = load('rules.json');
 
-test('jobs match what the Python parser produces', () => {
-  assert.deepEqual(items.map(parseJob), expected);
+test('jobs are read and filtered as in Python', () => {
+  const { items, criteria, today, expected } = load('rocketship.json');
+  const rules = resolve(JSON.stringify(criteria), '', []);
+  const got = items.map(parseJob).map(job => {
+    if (!job) return null;
+    const { place, description, ...fields } = job;
+    const { reason, flags } = judge(rules, job, today);
+    return { ...fields, keep: !reason, flags };
+  });
+  assert.deepEqual(got, expected);
+});
+
+test('titles, flags, companies and places match Python', () => {
+  const rules = resolve(cases.default, '', []);
+  for (const [title, ok] of cases.titles) assert.equal(titleOk(rules, title), ok, title);
+  for (const [text, flags] of cases.flags) assert.deepEqual(flagsFor(rules, text), flags, text);
+  for (const [name, norm] of cases.companies) assert.equal(normCompany(name), norm, name);
+  for (const [text, mode, countries, worldwide] of cases.places) {
+    const place = classify(text);
+    assert.deepEqual({ ...place, countries: place.countries.sort() }, { mode, countries, worldwide }, text);
+  }
+});
+
+test('the same criteria cells are accepted and refused as in Python', () => {
+  for (const [cell, ok] of cases.cells) {
+    const run = () => resolve(cases.default, cell, OPTION_KEYS);
+    if (ok) assert.doesNotThrow(run, cell);
+    else assert.throws(run, /criteria/, cell);
+  }
 });

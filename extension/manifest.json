@@ -1,11 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Job Scrapers",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Reads job sites whose bot check you pass by hand.",
-  "minimum_chrome_version": "116",
+  "minimum_chrome_version": "123",
   "permissions": ["scripting", "sidePanel"],
-  "host_permissions": ["https://www.remoterocketship.com/*"],
+  "host_permissions": [
+    "https://www.remoterocketship.com/*",
+    "https://oauth2.googleapis.com/*",
+    "https://sheets.googleapis.com/*"
+  ],
   "background": { "service_worker": "background.js" },
   "action": { "default_title": "Job Scrapers" },
   "side_panel": { "default_path": "panel.html" }

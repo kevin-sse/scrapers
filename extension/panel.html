@@ -15,6 +15,11 @@
       #kind { font-weight: 600; }
       ol { padding-left: 24px; }
       li { margin-bottom: 12px; overflow-wrap: anywhere; }
+      label { display: block; margin: 8px 0; }
+      textarea, input { font: inherit; box-sizing: border-box; width: 100%; }
+      .tag { font-size: 12px; font-weight: 600; }
+      .tag[data-state='new'] { color: #2e9e4f; }
+      .tag[data-state='saved'], .tag[data-state='filtered'] { color: gray; }
       pre { font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
     </style>
   </head>
@@ -34,6 +39,18 @@
         <pre id="report"></pre>
       </details>
     </div>
+    <details id="settings">
+      <summary>Settings</summary>
+      <label>Google key (JSON or base64)
+        <textarea id="key" rows="3" autocomplete="off" spellcheck="false"></textarea>
+      </label>
+      <label>Jobs sheet link
+        <input id="jobs-sheet" autocomplete="off" spellcheck="false" />
+      </label>
+      <button id="connect">Save and test</button>
+      <button id="forget">Remove key</button>
+      <p id="settings-message" aria-live="polite"></p>
+    </details>
     <script type="module" src="panel.js"></script>
   </body>
 </html>

@@ -5,11 +5,19 @@ solves or clicks a check.
 
 **Now:** the side panel's "Analyze this page" says whether a Remote Rocketship
 page is a jobs page, a bot check, a block or something else, and what job data
-it holds. On a jobs page it lists each job with its company link. It saves
-nothing to the sheets yet.
+it holds. On a jobs page it lists each job with its company link and marks
+it new, already saved or filtered out. It only reads the sheets; it saves
+nothing yet.
 
-`urls.js` and `rocketship.js` copy rules from `src/scrapers/`. Change both
-together; `tests/pages/rocketship.json` holds the Python parser's results.
+**Settings:** paste the service account key (JSON or base64) and the Jobs sheet
+link. The key's text isn't kept: Chrome stores it as a key that can sign but
+not be exported. It still sits unencrypted in the Chrome profile folder, so
+treat that folder like `.env`. Access is read-only.
+
+**Shared rules:** `urls.js`, `location.js`, `criteria.js` and `rocketship.js`
+copy rules from `src/scrapers/`. After changing a rule in Python, run
+`python tests/extension_cases.py`, then `npm test` here, and update the
+JavaScript until it passes. CI fails if the first step is skipped.
 
 **Install:** open `chrome://extensions`, turn on **Developer mode**, click
 **Load unpacked** and pick this folder. After a code change, click its reload

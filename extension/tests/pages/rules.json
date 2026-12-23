@@ -1,0 +1,273 @@
+{
+ "default": "{\"title_include\": [\"software engineer\", \"full stack\", \"c#\", \"re:\\\\bsr\\\\.? dev\\\\b\"], \"title_exclude\": [\"staff\", \"manager\", \"intern\"], \"companies_exclude\": [\"Acme Inc.\"], \"flags\": {\"clearance\": [\"security clearance\", \"clearance\", \"ts sci\"], \"government\": [\"federal government\", \"re:us citizens? only\"]}}",
+ "titles": [
+  [
+   "Senior Software Engineer",
+   true
+  ],
+  [
+   "FULL.STACK dev",
+   true
+  ],
+  [
+   "Full-Stack Developer",
+   true
+  ],
+  [
+   "C# Developer",
+   true
+  ],
+  [
+   "Sr. Dev",
+   true
+  ],
+  [
+   "Software Engineering",
+   false
+  ],
+  [
+   "Staff Software Engineer",
+   false
+  ],
+  [
+   "Software Engineer, International",
+   true
+  ],
+  [
+   "Data Scientist",
+   false
+  ]
+ ],
+ "flags": [
+  [
+   "Active security clearance required.",
+   [
+    "clearance"
+   ]
+  ],
+  [
+   "No security clearance required.",
+   []
+  ],
+  [
+   "Security clearance is not required for this role.",
+   []
+  ],
+  [
+   "This role doesn’t need a security clearance.",
+   []
+  ],
+  [
+   "Clearance not required; remote OK.",
+   []
+  ],
+  [
+   "Security clearance required. Not a contract role.",
+   [
+    "clearance"
+   ]
+  ],
+  [
+   "<li>No visa sponsorship</li><li>Security clearance required</li>",
+   [
+    "clearance"
+   ]
+  ],
+  [
+   "Must hold TS/SCI, no exceptions.",
+   [
+    "clearance"
+   ]
+  ],
+  [
+   "Works with the federal government. US citizens only",
+   [
+    "government"
+   ]
+  ],
+  [
+   "Nothing special",
+   []
+  ]
+ ],
+ "places": [
+  [
+   "US Only",
+   null,
+   [
+    "US"
+   ],
+   false
+  ],
+  [
+   "Remote - USA",
+   "remote",
+   [
+    "US"
+   ],
+   false
+  ],
+  [
+   "Worldwide",
+   null,
+   [],
+   true
+  ],
+  [
+   "Anywhere in the world",
+   "remote",
+   [],
+   true
+  ],
+  [
+   "UK Only",
+   null,
+   [
+    "GB"
+   ],
+   false
+  ],
+  [
+   "Americas, LATAM, Canada, USA timezones",
+   null,
+   [
+    "CA",
+    "LATAM",
+    "US"
+   ],
+   false
+  ],
+  [
+   "Austin, TX",
+   null,
+   [
+    "US"
+   ],
+   false
+  ],
+  [
+   "Hybrid - New York",
+   "hybrid",
+   [
+    "US"
+   ],
+   false
+  ],
+  [
+   "On-site: New Mexico",
+   "onsite",
+   [
+    "MX"
+   ],
+   false
+  ],
+  [
+   "Mexico",
+   null,
+   [
+    "MX"
+   ],
+   false
+  ],
+  [
+   "Remote",
+   "remote",
+   [],
+   false
+  ],
+  [
+   "Latin America",
+   null,
+   [
+    "LATAM"
+   ],
+   false
+  ],
+  [
+   "",
+   null,
+   [],
+   false
+  ]
+ ],
+ "companies": [
+  [
+   "Acme Inc.",
+   "acme"
+  ],
+  [
+   "ACME, LLC",
+   "acme"
+  ],
+  [
+   "Acme Labs",
+   "acme labs"
+  ],
+  [
+   "Foo Co. Ltd",
+   "foo"
+  ],
+  [
+   "Inc",
+   ""
+  ]
+ ],
+ "cells": [
+  [
+   "",
+   true
+  ],
+  [
+   "{“max_age_days”: 3}",
+   true
+  ],
+  [
+   "{\"title_include\": [\"designer\"], \"source\": {\"url\": \"x\", \"max_pages\": 2}}",
+   true
+  ],
+  [
+   "{\"contries\": [\"US\"]}",
+   false
+  ],
+  [
+   "{\"max_age_days\": \"7\"}",
+   false
+  ],
+  [
+   "{\"max_age_days\": -1}",
+   false
+  ],
+  [
+   "{\"title_include\": \"engineer\"}",
+   false
+  ],
+  [
+   "{\"work_modes\": [\"remotely\"]}",
+   false
+  ],
+  [
+   "{\"flags\": {\"a\": \"b\"}}",
+   false
+  ],
+  [
+   "{not json",
+   false
+  ],
+  [
+   "[1]",
+   false
+  ],
+  [
+   "{\"source\": {\"queries\": [\"x\"]}}",
+   false
+  ],
+  [
+   "{\"drop_flags\": [\"nope\"]}",
+   false
+  ],
+  [
+   "{\"title_include\": [\"re:(\"]}",
+   false
+  ]
+ ]
+}
