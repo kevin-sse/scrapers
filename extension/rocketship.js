@@ -1,0 +1,71 @@
+// Same rules as src/scrapers/sources/remoterocketship.py; tests/rocketship.test.js compares the two.
+import { clean, isCompanyForm } from './urls.js';
+
+const BASE = 'https://www.remoterocketship.com';
+const MODES = new Set(['remote', 'hybrid', 'onsite']);
+const CENTRAL = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Chicago',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Runs inside the page, so it can use nothing defined outside itself. */
+export function collectJobs() {
+  const data = JSON.parse(document.getElementById('__NEXT_DATA__').textContent);
+  return data.props.pageProps.initialJobOpenings.map(j => ({
+    id: j.id,
+    roleTitle: j.roleTitle,
+    slug: j.slug,
+    url: j.url,
+    created_at: j.created_at,
+    location: j.location,
+    locationType: j.locationType,
+    salaryRange: j.salaryRange,
+    jobDescriptionSummary: j.jobDescriptionSummary,
+    company: { name: j.company?.name, slug: j.company?.slug, homePageURL: j.company?.homePageURL },
+  }));
+}
+
+const text = value => (typeof value === 'string' ? value.trim() : '');
+
+function postedDate(value) {
+  if (!text(value)) return '';
+  const hasZone = /(z|[+-]\d\d:?\d\d)$/i.test(value.trim());
+  const date = new Date(hasZone ? value.trim() : `${value.trim()}Z`);
+  return Number.isNaN(date.getTime()) ? '' : CENTRAL.format(date);
+}
+
+function salaryText(range) {
+  if (!range?.min && !range?.max) return '';
+  const short = n => {
+    if (typeof n !== 'number' || !n) return '';
+    return n >= 1000 ? `${Number((n / 1000).toPrecision(6))}k` : `${Number(n.toPrecision(6))}`;
+  };
+  const [low, high] = [short(range.min), short(range.max)];
+  const span = low && high && low !== high ? `${low}–${high}` : low || high;
+  return [span, text(range.currencyCode), text(range.salaryType)].filter(Boolean).join(' ');
+}
+
+/** One job in the sheet's terms, or null when it lacks an id or a page of its own. */
+export function parseJob(item) {
+  const id = String(item.id ?? '').trim();
+  const slug = text(item.slug);
+  const companySlug = text(item.company?.slug);
+  if (!id || !slug || !companySlug) return null;
+  const page = `${BASE}/publicjobs/company/${companySlug}/jobs/${slug}/`;
+  const link = clean(item.url);
+  const mode = text(item.locationType).toLowerCase();
+  return {
+    job_id: `rr-${id.replace(/[^A-Za-z0-9_-]/g, '_')}`,
+    title: text(item.roleTitle),
+    job_url: link && isCompanyForm(link) ? link : page,
+    apply_links: link && link !== page ? [link, page] : [page],
+    company: text(item.company.name),
+    company_url: clean(item.company.homePageURL) ?? `${BASE}/company/${companySlug}/`,
+    location: text(item.location),
+    work_mode: MODES.has(mode) ? mode : null,
+    posted_at: postedDate(item.created_at),
+    salary: salaryText(item.salaryRange),
+  };
+}

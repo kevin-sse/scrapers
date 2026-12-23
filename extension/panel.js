@@ -1,4 +1,6 @@
 import { classify, collectFacts } from './analyze.js';
+import { collectJobs, parseJob } from './rocketship.js';
+import { isCompanyForm } from './urls.js';
 
 const LABELS = {
   jobs: 'Jobs page',
@@ -17,6 +19,36 @@ function show(kind, message, report = '') {
   el('message').textContent = message;
   el('more').hidden = !report;
   el('report').textContent = report;
+  el('jobs').replaceChildren();
+}
+
+function link(url, label = url) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noreferrer';
+  a.textContent = label;
+  return a;
+}
+
+function line(...parts) {
+  const div = document.createElement('div');
+  div.append(...parts);
+  return div;
+}
+
+function jobItem(job) {
+  const li = document.createElement('li');
+  const title = document.createElement('strong');
+  title.textContent = job.title;
+  const facts = [job.location, job.posted_at, job.salary].filter(Boolean).join(' · ');
+  const own = isCompanyForm(job.job_url);
+  li.append(
+    line(title),
+    line(link(job.company_url, job.company), ` · ${facts}`),
+    line(own ? 'Company link: ' : 'No company link, only: ', link(job.job_url)),
+  );
+  return li;
 }
 
 async function runInPage(tabId, func) {
@@ -38,6 +70,12 @@ async function analyze() {
     // Page text can hold account details, so only its length goes in the report.
     const { text, ...rest } = facts;
     show(kind, message, JSON.stringify({ kind, ...rest, textLength: text.length }, null, 2));
+    if (facts.nextDataJobs > 0) {
+      const jobs = (await runInPage(tab.id, collectJobs)).map(parseJob).filter(Boolean);
+      const own = jobs.filter(j => isCompanyForm(j.job_url)).length;
+      el('message').textContent = `${jobs.length} jobs, ${own} with a company link.`;
+      el('jobs').replaceChildren(...jobs.map(jobItem));
+    }
   } catch (e) {
     show('error', e.message);
   }

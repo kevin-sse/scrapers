@@ -1,0 +1,414 @@
+{
+ "items": [
+  {
+   "id": 21021477,
+   "roleTitle": "Full Stack Developer",
+   "slug": "full-stack-developer-united-states-remote-2",
+   "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "created_at": "2026-12-07T02:29:05.477+00:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "max": 145000,
+    "min": 120000,
+    "salaryType": "per year",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "maxSalaryAsUSD": 145000,
+    "minSalaryAsUSD": 120000,
+    "salaryHumanReadableText": "$120,000 - $145,000 per year"
+   },
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "Quavo Fraud & Disputes",
+    "slug": "quavo",
+    "homePageURL": "https://www.quavo.com"
+   }
+  },
+  {
+   "id": 21021472,
+   "roleTitle": "Software Engineer, Platform",
+   "slug": "software-engineer-platform-united-states-remote",
+   "url": "https://ats.rippling.com/aigent-energy/jobs/1eb98b2c-5113-4823-8c3a-03bf863fd82b",
+   "created_at": "2026-12-07T02:26:09.706+00:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "max": 150000,
+    "min": 110000,
+    "salaryType": "per year",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "maxSalaryAsUSD": 150000,
+    "minSalaryAsUSD": 110000,
+    "salaryHumanReadableText": "$110,000 - $150,000 per year"
+   },
+   "jobDescriptionSummary": "Software Engineer building AWS-powered distributed energy management platforms at AGent Energy",
+   "company": {
+    "name": "AiGent",
+    "slug": "aigent-energy",
+    "homePageURL": "https://www.aigent.energy"
+   }
+  },
+  {
+   "id": 21021471,
+   "roleTitle": "Software Engineer – EM Ops",
+   "slug": "software-engineer-em-ops-united-states-remote",
+   "url": "https://ats.rippling.com/aigent-energy/jobs/64a3a9f7-59be-49ad-84e6-c6f323ca8ea8",
+   "created_at": "2026-12-07T02:26:09.706+00:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "max": 150000,
+    "min": 110000,
+    "salaryType": "per year",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "maxSalaryAsUSD": 150000,
+    "minSalaryAsUSD": 110000,
+    "salaryHumanReadableText": "$110,000 - $150,000 per year"
+   },
+   "jobDescriptionSummary": "Software Engineer building energy-market automation for AGent’s distributed-generation platform",
+   "company": {
+    "name": "AiGent",
+    "slug": "aigent-energy",
+    "homePageURL": "https://www.aigent.energy"
+   }
+  },
+  {
+   "id": 1,
+   "roleTitle": "Full Stack Developer",
+   "slug": "full-stack-developer-united-states-remote-2",
+   "url": "https://www.linkedin.com/jobs/view/123?trk=x",
+   "created_at": "2026-12-07T02:29:05.477+00:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "max": 145000,
+    "min": 120000,
+    "salaryType": "per year",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "maxSalaryAsUSD": 145000,
+    "minSalaryAsUSD": 120000,
+    "salaryHumanReadableText": "$120,000 - $145,000 per year"
+   },
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "Quavo Fraud & Disputes",
+    "slug": "quavo",
+    "homePageURL": "https://www.quavo.com"
+   }
+  },
+  {
+   "id": 2,
+   "roleTitle": "Full Stack Developer",
+   "slug": "full-stack-developer-united-states-remote-2",
+   "url": null,
+   "created_at": "2026-12-07T02:29:05.477+00:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "max": 145000,
+    "min": 120000,
+    "salaryType": "per year",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "maxSalaryAsUSD": 145000,
+    "minSalaryAsUSD": 120000,
+    "salaryHumanReadableText": "$120,000 - $145,000 per year"
+   },
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "Quavo Fraud & Disputes",
+    "slug": "quavo",
+    "homePageURL": "https://www.quavo.com"
+   }
+  },
+  {
+   "id": 3,
+   "roleTitle": "Full Stack Developer",
+   "slug": "full-stack-developer-united-states-remote-2",
+   "url": "https://acme.com/careers?gh_jid=55&utm_source=rr&q=a%20b*~(c)#top",
+   "created_at": "2026-12-07T02:29:05.477+00:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "max": 145000,
+    "min": 120000,
+    "salaryType": "per year",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "maxSalaryAsUSD": 145000,
+    "minSalaryAsUSD": 120000,
+    "salaryHumanReadableText": "$120,000 - $145,000 per year"
+   },
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "Quavo Fraud & Disputes",
+    "slug": "quavo",
+    "homePageURL": "https://www.quavo.com"
+   }
+  },
+  {
+   "id": 4,
+   "roleTitle": "Full Stack Developer",
+   "slug": "full-stack-developer-united-states-remote-2",
+   "url": "https://boards.greenhouse.io/acme/jobs/77?gh_jid=77&gh_src=z",
+   "created_at": "2026-12-07T02:29:05.477+00:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "max": 145000,
+    "min": 120000,
+    "salaryType": "per year",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "maxSalaryAsUSD": 145000,
+    "minSalaryAsUSD": 120000,
+    "salaryHumanReadableText": "$120,000 - $145,000 per year"
+   },
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "Quavo Fraud & Disputes",
+    "slug": "quavo",
+    "homePageURL": "https://www.quavo.com"
+   }
+  },
+  {
+   "id": 5,
+   "roleTitle": "Full Stack Developer",
+   "slug": "full-stack-developer-united-states-remote-2",
+   "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "created_at": "2026-12-07T06:30:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "min": 45.5,
+    "max": null,
+    "currencyCode": "USD",
+    "salaryType": "per hour"
+   },
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "Quavo Fraud & Disputes",
+    "slug": "quavo",
+    "homePageURL": "https://www.quavo.com"
+   }
+  },
+  {
+   "id": 6,
+   "roleTitle": "Full Stack Developer",
+   "slug": "full-stack-developer-united-states-remote-2",
+   "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "created_at": null,
+   "location": "United States",
+   "locationType": "Flexible",
+   "salaryRange": null,
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "Acme",
+    "slug": "acme",
+    "homePageURL": null
+   }
+  },
+  {
+   "id": 7,
+   "roleTitle": "Full Stack Developer",
+   "slug": "full-stack-developer-united-states-remote-2",
+   "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "created_at": "2026-12-07T02:29:05.477+00:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "min": 137500,
+    "max": 137500,
+    "currencyCode": "USD",
+    "salaryType": "per year"
+   },
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "Quavo Fraud & Disputes",
+    "slug": "quavo",
+    "homePageURL": "https://www.quavo.com"
+   }
+  },
+  {
+   "id": 8,
+   "roleTitle": "Full Stack Developer",
+   "slug": "",
+   "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "created_at": "2026-12-07T02:29:05.477+00:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "max": 145000,
+    "min": 120000,
+    "salaryType": "per year",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "maxSalaryAsUSD": 145000,
+    "minSalaryAsUSD": 120000,
+    "salaryHumanReadableText": "$120,000 - $145,000 per year"
+   },
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "Quavo Fraud & Disputes",
+    "slug": "quavo",
+    "homePageURL": "https://www.quavo.com"
+   }
+  }
+ ],
+ "expected": [
+  {
+   "job_id": "rr-21021477",
+   "title": "Full Stack Developer",
+   "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "apply_links": [
+    "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "120k–145k USD per year"
+  },
+  {
+   "job_id": "rr-21021472",
+   "title": "Software Engineer, Platform",
+   "job_url": "https://ats.rippling.com/aigent-energy/jobs/1eb98b2c-5113-4823-8c3a-03bf863fd82b",
+   "apply_links": [
+    "https://ats.rippling.com/aigent-energy/jobs/1eb98b2c-5113-4823-8c3a-03bf863fd82b",
+    "https://www.remoterocketship.com/publicjobs/company/aigent-energy/jobs/software-engineer-platform-united-states-remote/"
+   ],
+   "company": "AiGent",
+   "company_url": "https://www.aigent.energy",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "110k–150k USD per year"
+  },
+  {
+   "job_id": "rr-21021471",
+   "title": "Software Engineer – EM Ops",
+   "job_url": "https://ats.rippling.com/aigent-energy/jobs/64a3a9f7-59be-49ad-84e6-c6f323ca8ea8",
+   "apply_links": [
+    "https://ats.rippling.com/aigent-energy/jobs/64a3a9f7-59be-49ad-84e6-c6f323ca8ea8",
+    "https://www.remoterocketship.com/publicjobs/company/aigent-energy/jobs/software-engineer-em-ops-united-states-remote/"
+   ],
+   "company": "AiGent",
+   "company_url": "https://www.aigent.energy",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "110k–150k USD per year"
+  },
+  {
+   "job_id": "rr-1",
+   "title": "Full Stack Developer",
+   "job_url": "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/",
+   "apply_links": [
+    "https://www.linkedin.com/jobs/view/123",
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "120k–145k USD per year"
+  },
+  {
+   "job_id": "rr-2",
+   "title": "Full Stack Developer",
+   "job_url": "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/",
+   "apply_links": [
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "120k–145k USD per year"
+  },
+  {
+   "job_id": "rr-3",
+   "title": "Full Stack Developer",
+   "job_url": "https://acme.com/careers?gh_jid=55&q=a+b%2A~%28c%29",
+   "apply_links": [
+    "https://acme.com/careers?gh_jid=55&q=a+b%2A~%28c%29",
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "120k–145k USD per year"
+  },
+  {
+   "job_id": "rr-4",
+   "title": "Full Stack Developer",
+   "job_url": "https://boards.greenhouse.io/acme/jobs/77",
+   "apply_links": [
+    "https://boards.greenhouse.io/acme/jobs/77",
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "120k–145k USD per year"
+  },
+  {
+   "job_id": "rr-5",
+   "title": "Full Stack Developer",
+   "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "apply_links": [
+    "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-07",
+   "salary": "45.5 USD per hour"
+  },
+  {
+   "job_id": "rr-6",
+   "title": "Full Stack Developer",
+   "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "apply_links": [
+    "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "https://www.remoterocketship.com/publicjobs/company/acme/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Acme",
+   "company_url": "https://www.remoterocketship.com/company/acme/",
+   "location": "United States",
+   "work_mode": null,
+   "posted_at": "",
+   "salary": ""
+  },
+  {
+   "job_id": "rr-7",
+   "title": "Full Stack Developer",
+   "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "apply_links": [
+    "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "137.5k USD per year"
+  },
+  null
+ ]
+}
