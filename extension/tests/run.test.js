@@ -83,8 +83,6 @@ async function launch() {
     return result;
   };
   const attach = async targetId => (await send('Target.attachToTarget', { targetId, flatten: true })).sessionId;
-  // Twice: in a used profile, the first load leaves the worker without its listeners.
-  await send('Extensions.loadUnpacked', { path: EXTENSION });
   const { id } = await send('Extensions.loadUnpacked', { path: EXTENSION });
   const { targetId } = await send('Target.createTarget', { url: `chrome-extension://${id}/panel.html` });
   const panel = await attach(targetId);
@@ -102,6 +100,12 @@ async function launch() {
     run: () => evaluate("chrome.storage.local.get().then(s => s['run:remoterocketship'])"),
     badge: () => evaluate('chrome.action.getBadgeText({})'),
     click: action => evaluate(`document.querySelector('[data-action="${action}"]').click()`),
+    async stopWorker() {
+      await send('ServiceWorker.enable', {}, panel);
+      await send('ServiceWorker.stopAllWorkers', {}, panel);
+      await until('worker stopped', async () =>
+        !(await send('Target.getTargets')).targetInfos.some(t => t.type === 'service_worker'));
+    },
     async reloadSite() {
       const [tab] = await siteTabs();
       await send('Page.reload', {}, await attach(tab.targetId));
@@ -138,6 +142,7 @@ test('a bot check waits for you, survives a restart and resumes', { timeout: 120
   await sleep(3000);
   assert.equal(pageLoads, 1, 'the page is left alone while it waits');
 
+  await chrome.stopWorker(); // Chrome does this itself after 30 idle seconds
   await chrome.click('resume');
   await until('still a check', async () => /^Still/.test((await chrome.run()).message));
   assert.equal(pageLoads, 1, 'Resume looks at the page without reloading it');

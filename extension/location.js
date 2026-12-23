@@ -1,5 +1,5 @@
-// Same rules as src/scrapers/core/location.py, with its place names in places.json.
-import names from './places.json' with { type: 'json' };
+// Same rules as src/scrapers/core/location.py, with its place names in places.js.
+import names from './places.js';
 
 const OTHER = Object.keys(names.otherPlaces).sort((a, b) => b.length - a.length);
 

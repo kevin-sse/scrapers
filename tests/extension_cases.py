@@ -194,6 +194,10 @@ def _accepted(default: str, cell: str) -> bool:
     return True
 
 
+def _dump(data: Any) -> str:
+    return json.dumps(data, indent=1, ensure_ascii=False)
+
+
 def place_names() -> dict[str, Any]:
     return {
         "usStates": sorted(US_STATES),
@@ -205,15 +209,19 @@ def place_names() -> dict[str, Any]:
     }
 
 
-def files() -> dict[Path, Any]:
+def files() -> dict[Path, str]:
+    """Each file's full text."""
     ext = ROOT / "extension"
     return {
-        ext / "places.json": place_names(),
-        ext / "tests/pages/rocketship.json": job_cases(),
-        ext / "tests/pages/rules.json": rule_cases(),
+        # Not .json: Chrome can't restart a background worker that imports JSON.
+        ext / "places.js": "// Written by tests/extension_cases.py.\nexport default "
+        + _dump(place_names())
+        + ";\n",
+        ext / "tests/pages/rocketship.json": _dump(job_cases()) + "\n",
+        ext / "tests/pages/rules.json": _dump(rule_cases()) + "\n",
     }
 
 
 if __name__ == "__main__":
-    for path, data in files().items():
-        path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    for path, content in files().items():
+        path.write_text(content, encoding="utf-8")

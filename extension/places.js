@@ -1,4 +1,5 @@
-{
+// Written by tests/extension_cases.py.
+export default {
  "usStates": [
   "alabama",
   "alaska",
@@ -200,4 +201,4 @@
   "telecommute",
   "distributed"
  ]
-}
+};
