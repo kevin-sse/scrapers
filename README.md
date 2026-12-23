@@ -13,6 +13,8 @@ One of several scraper services; the system docs live in the `merger` repo
 - [architecture/sources.md](architecture/sources.md) — site index, status, check frequency; one page per site in [architecture/sites/](architecture/sites/)
 - [architecture/company-discovery.md](architecture/company-discovery.md) — how the Greenhouse/Lever/Ashby company list is found and kept fresh
 
+- [extension/](extension/) — Chrome extension for sites with a bot check (being built, D44)
+
 Status: step 1 built — `workable`, `remoteok`, `remotive`.
 
 ```bash
