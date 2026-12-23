@@ -1,6 +1,8 @@
 name: Scrape
 
 # Started by the Apps Script timer (merger repo, architecture/trigger.md) or by hand.
+# Merges right after scraping, in the same job: a separate Merge run cost its own
+# billed minute every time.
 on:
   workflow_dispatch:
     inputs:
@@ -10,6 +12,11 @@ on:
         default: ""
       force:
         description: "Run every enabled site now, due or not"
+        type: boolean
+        required: false
+        default: false
+      merge_only:
+        description: "Skip scraping; only merge what the scraper sheets hold"
         type: boolean
         required: false
         default: false
@@ -36,6 +43,7 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt && python -m pip install --no-deps .
       - name: Scrape
+        if: ${{ !inputs.merge_only }}
         env:
           GOOGLE_CREDS_JSON: ${{ secrets.GOOGLE_CREDS_JSON }}
           JOBS_SPREADSHEET_ID: ${{ secrets.JOBS_SPREADSHEET_ID }}
@@ -49,3 +57,18 @@ jobs:
           if [ -n "$SITE" ]; then python -m scrapers run --site "$SITE"
           elif [ "$FORCE" = "true" ]; then python -m scrapers run --force
           else python -m scrapers run; fi
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          repository: kevin-sse/merger
+          ssh-key: ${{ secrets.MERGER_DEPLOY_KEY }}
+          path: merger
+          persist-credentials: false
+      - name: Merge
+        # Also after a failed site: the other sites' new rows still need merging.
+        if: ${{ !cancelled() }}
+        env:
+          GOOGLE_CREDS_JSON: ${{ secrets.GOOGLE_CREDS_JSON }}
+          JOBS_SPREADSHEET_ID: ${{ secrets.JOBS_SPREADSHEET_ID }}
+          PYTHONUNBUFFERED: "1"
+        run: python -m pip install --no-deps ./merger && python -m merger run
