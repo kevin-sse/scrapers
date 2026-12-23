@@ -58,7 +58,7 @@ async function fetchToken({ key, email }, scope) {
   return data.access_token;
 }
 
-/** tabs(id) and get(id, ranges); with `write`, also addTab and append. */
+/** tabs(id) and get(id, ranges); with `write`, also addTab, append and update. */
 export async function connect(account, { write = false } = {}) {
   const token = await fetchToken(account, write ? WRITE_SCOPE : READ_SCOPE);
   async function call(path, body) {
@@ -99,6 +99,11 @@ export async function connect(account, { write = false } = {}) {
           },
         ],
       });
+    },
+    /** Writes single cells, given as [range, value]. */
+    async update(id, cells) {
+      const data = cells.map(([range, value]) => ({ range, values: [[value]] }));
+      await call(`${encodeURIComponent(id)}/values:batchUpdate`, { valueInputOption: 'RAW', data });
     },
     async append(id, tab, rows) {
       const range = encodeURIComponent(`'${tab}'!A1`);

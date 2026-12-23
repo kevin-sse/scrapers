@@ -79,6 +79,12 @@ function siteCard(site, run) {
   card.dataset.state = run.state;
   const heading = line(make('strong', SITES[site].LABEL), ` · ${RUN_LABELS[run.state]}`);
   card.append(heading, line(run.message));
+  if (run.schedule?.active && !['reading', 'check'].includes(run.state)) {
+    const at = Math.max(run.schedule.nextRunAt, Date.now());
+    card.append(line(`Next run ${time(at)}, while Chrome is open.`));
+  } else if (run.schedule && !run.schedule.active) {
+    card.append(line('Automatic runs are off in the Scrapers tab.'));
+  }
   const buttons = [...BUTTONS[run.state]];
   const unsaved = run.jobs?.filter(j => j.decision?.state === 'new').length;
   if (unsaved && ['done', 'problem'].includes(run.state)) {
@@ -187,6 +193,7 @@ async function connectSheets() {
     await saveSettings({ account, jobsSheetId });
     el('key').value = '';
     say('Connected. The key is saved for signing only; its text is not kept.');
+    chrome.runtime.sendMessage({ action: 'tick' });
   } catch (e) {
     say(e.message);
   }

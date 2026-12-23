@@ -16,13 +16,19 @@ it new, already saved or filtered out. Analyzing never saves
 anything.
 
 After a run, **Save** adds the new jobs to today's tab of the scrapers sheet;
-the next Scrape run merges them into Jobs. Nothing is saved without that click.
+the next Scrape run merges them into Jobs.
+
+**By itself:** when the site's row in the `Scrapers` tab has `scraper` =
+`extension` and `enabled` = TRUE, it runs at `next_run_at` while Chrome is open,
+saves new jobs without a click, and writes its status to the row. A waiting
+check shows as `needs_check`. Edit `next_run_at` to run sooner (noticed within
+10 minutes); set `enabled` to FALSE to stop.
 
 **Settings:** paste the service account key (JSON or base64) and the Jobs sheet
 link. The key's text isn't kept: Chrome stores it as a key that can sign but
 not be exported. It still sits unencrypted in the Chrome profile folder, so
 treat that folder like `.env`. It asks Google for
-read-only access, except while saving.
+read-only access, except while saving jobs or status.
 
 **Shared rules:** `urls.js`, `location.js`, `criteria.js`, `rows.js` and `rocketship.js`
 copy rules from `src/scrapers/`. After changing a rule in Python, run

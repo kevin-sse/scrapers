@@ -1,6 +1,7 @@
 import { classify, collectFacts } from './analyze.js';
 import { collectPage, decideAll, readSheets, runInPage, saveNew, summarize } from './reader.js';
 import { endRun, getRun, setRun } from './runs.js';
+import { isDue, noteRow, reportCheck, reportEnd } from './schedule.js';
 import { SITES } from './sites.js';
 
 // Each poll calls a Chrome API, which also keeps Chrome from stopping this worker mid-run.
@@ -10,6 +11,8 @@ const CHECK_GRACE_MS = 15_000; // some checks clear by themselves
 const UNKNOWN_GRACE_MS = 6_000;
 const PAGE_WAIT_MS = 5_000; // between pages: this, up to twice this
 const PAGES_KEPT_MS = 30 * 60_000;
+
+const ALARM = 'due';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -81,6 +84,8 @@ async function readPages(site, runId, reading, resumedTab = null) {
         ? `Bot check on page ${page}. Open the page, pass it, then click Resume.`
         : 'Still a bot check. Pass it in the page, then click Resume.';
       await setRun(site, { state: 'check', message, sawCheck: 'you' });
+      await updateBadge();
+      await reportCheck(site);
       return;
     }
     if (seen.kind === 'problem') problem = `Page ${page}: ${seen.message}`;
@@ -111,15 +116,38 @@ async function readPages(site, runId, reading, resumedTab = null) {
   await finish(site, runId, { tabId, pages: page, jobs, problem }, reading);
 }
 
-/** Checks the jobs against the sheets; pages read before a problem still count. */
-async function finish(site, runId, { tabId, pages, jobs, problem }, reading) {
-  if (!jobs.length) return endRun(site, 'problem', problem);
+async function fail(site, message, extra = {}) {
+  await endRun(site, 'problem', message, extra);
+  await reportEnd(site, message.startsWith('criteria') ? 'bad_criteria' : 'error', message);
+}
+
+/** Checks the jobs against the sheets and, on automatic sites, saves the new ones. */
+async function finish(site, runId, { tabId, pages, jobs, problem: pageProblem }, reading) {
+  let problem = pageProblem;
+  if (!jobs.length) return fail(site, problem);
   await setRun(site, { message: 'Checking the jobs against your sheets…' });
-  const decided = await decideAll(jobs, reading);
+  let decided = await decideAll(jobs, reading);
   if ((await getRun(site)).runId !== runId) return;
   const summary = `${pages} ${pages === 1 ? 'page' : 'pages'}, ${summarize(decided)}`;
-  const message = problem ? `${problem} Before that: ${summary}` : summary;
+  let message = problem ? `${problem} Before that: ${summary}` : summary;
+  const count = state => decided.filter(j => j.decision.state === state).length;
+  const matched = decided.length - count('filtered');
+  const cells = { last_counts: `fetched ${decided.length} · matched ${matched} · new ${count('new')}` };
+  if ((await getRun(site)).schedule?.active && count('new')) {
+    await setRun(site, { message: 'Saving the new jobs…' });
+    try {
+      const saved = await saveNew(site, decided);
+      decided = saved.jobs;
+      cells.last_tab = saved.tab;
+      message += ` Saved ${saved.added} to the ${saved.tab} tab.`;
+    } catch (e) {
+      problem = `Not saved: ${e.message}`;
+      message = `${problem} You can click Save. ${summary}`;
+    }
+    if ((await getRun(site)).runId !== runId) return;
+  }
   await endRun(site, problem ? 'problem' : 'done', message, { jobs: decided });
+  await reportEnd(site, problem ? 'error' : 'ok', problem, cells);
   const tab = await chrome.tabs.get(tabId).catch(() => null);
   // Left open if you are looking at it.
   if (tab && !tab.active) await chrome.tabs.remove(tabId);
@@ -133,9 +161,10 @@ const actions = {
     if (['reading', 'check'].includes((await getRun(site)).state)) return;
     const runId = crypto.randomUUID();
     const begin = { state: 'reading', message: 'Reading your sheets…', runId, sawCheck: 'none' };
-    await setRun(site, { ...begin, tabId: null, page: 1, jobs: [] });
+    await setRun(site, { ...begin, tabId: null, page: 1, jobs: [], startedAt: Date.now() });
     const reading = await readSheets(site);
     if ((await getRun(site)).runId !== runId) return;
+    await noteRow(site, reading.row);
     const { url = SITES[site].START_URL, max_pages: maxPages = SITES[site].MAX_PAGES } =
       reading.rules.source;
     await setRun(site, { url, maxPages });
@@ -187,7 +216,7 @@ const actions = {
   },
 
   async stop(site) {
-    await endRun(site, 'problem', 'Stopped.', { runId: null });
+    await fail(site, 'Stopped.', { runId: null });
   },
 };
 
@@ -208,9 +237,41 @@ chrome.runtime.onMessage.addListener(({ action, site }) => {
   if (!Object.hasOwn(actions, action) || !Object.hasOwn(SITES, site)) return;
   recovered
     .then(() => actions[action](site))
-    .catch(e => endRun(site, 'problem', e.message))
+    .catch(e => fail(site, e.message))
     .finally(updateBadge);
 });
+
+let ticking = false;
+
+/** Starts the sites that are due, one after another. */
+async function tick() {
+  if (ticking) return;
+  ticking = true;
+  try {
+    await recovered;
+    // Without a window there is nowhere to open the page.
+    if (!(await chrome.windows.getAll({ windowTypes: ['normal'] })).length) return;
+    for (const site of Object.keys(SITES)) {
+      const due = await isDue(site).catch(e => {
+        console.warn(`schedule of ${site} not read, trying again in a minute: ${e.message}`);
+        return false;
+      });
+      if (due) await actions.start(site).catch(e => fail(site, e.message));
+    }
+  } finally {
+    ticking = false;
+    await updateBadge();
+  }
+}
+
+chrome.alarms.onAlarm.addListener(({ name }) => {
+  if (name === ALARM) tick();
+});
+// Sent by the panel once the Google key works, so the first run doesn't wait for the alarm.
+chrome.runtime.onMessage.addListener(({ action }) => {
+  if (action === 'tick') tick();
+});
+chrome.alarms.get(ALARM).then(alarm => alarm ?? chrome.alarms.create(ALARM, { periodInMinutes: 1 }));
 
 // Having a listener makes Chrome start this worker, and so restore the badge, when it opens.
 chrome.runtime.onStartup.addListener(() => {});

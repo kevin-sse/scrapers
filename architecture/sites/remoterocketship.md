@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | **blocked** since at least 2026-12-15: every request gets HTTP 403 (a Cloudflare challenge), from GitHub and from a home connection. Row turned off 2026-12-21. Before: **live**; in this repo since 2026-12-07 (before: `job_scraper`, a browser, now turned off). How often = `interval_hours` of its `Scrapers` row (3) |
-| Code | [`src/scrapers/sources/remoterocketship.py`](../../src/scrapers/sources/remoterocketship.py) |
-| Method | plain HTTP; each list page embeds its jobs as JSON (`__NEXT_DATA__` → `props.pageProps.initialJobOpenings`) |
+| Status | **live through the browser extension** ([`extension/`](../../extension/)) since 2026-12-23, while the owner's Chrome is open. Plain requests are blocked since at least 2026-12-15: HTTP 403 (a Cloudflare challenge), from GitHub and from a home connection. How often = `interval_hours` of its `Scrapers` row (3) |
+| Code | [`extension/rocketship.js`](../../extension/rocketship.js); [`src/scrapers/sources/remoterocketship.py`](../../src/scrapers/sources/remoterocketship.py) is the reference it is tested against, not run |
+| Method | pages opened in Chrome; each list page embeds its jobs as JSON (`__NEXT_DATA__` → `props.pageProps.initialJobOpenings`) |
 | `job_id` | `rr-` + the site's job id (same ids `job_scraper` wrote, so the merger matches them) |
 | Company list needed | no |
 
@@ -49,3 +49,5 @@ Unused but useful later: `locationCountries`, `techStack`, `salaryEstimate`,
 - 2026-12-07: moved into `scrapers` over plain HTTP; the `remoterocketship`
   row's `sheet` now points at the scrapers sheet (its old `Rocketship` sheet
   keeps the history, fully merged first); `job_scraper`'s workflow turned off.
+- 2026-12-21: row turned off; plain requests get a Cloudflare challenge.
+- 2026-12-23: read by the browser extension, every 3 h (merger repo, D44).

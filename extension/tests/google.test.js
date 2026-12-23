@@ -56,7 +56,9 @@ test('signs in read-only and reads a site and its saved ids', async t => {
   });
   const sheets = await connect(await importKey(creds));
   const site = await readSite(sheets, 'JOBS', 'remoterocketship');
-  assert.deepEqual(site, { defaultCriteria: '{"a":1}', criteria: '', sheet: 'OWN' });
+  const interval = 6 * 3_600_000; // the default
+  const schedule = { active: false, intervalMs: interval, nextRunAt: interval };
+  assert.deepEqual(site, { defaultCriteria: '{"a":1}', criteria: '', sheet: 'OWN', ...schedule });
   assert.deepEqual([...(await readSavedIds(sheets, 'OWN'))], ['rr-1', 'rr-2', 'rr-3']);
   await assert.rejects(readSite(sheets, 'JOBS', 'nope'), /no "nope" row/);
 });

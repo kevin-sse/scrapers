@@ -16,19 +16,19 @@ export const PAGES = {
   jobs: [200, read('../../tests/fixtures/remoterocketship.html')],
   blocked: [403, read('pages/blocked.html')],
 };
-const values = maxPages => ({
+const values = (maxPages, row) => ({
   Scrapers: [
-    ['site', 'criteria', 'sheet'],
+    ['site', 'criteria', 'sheet', ...Object.keys(row)],
     ['_default', '{"title_include":["software engineer","full stack"],"title_exclude":["ops"],"max_age_days":36500}'],
-    ['remoterocketship', JSON.stringify({ source: { max_pages: maxPages } }), 'https://docs.google.com/spreadsheets/d/OWN/edit'],
+    ['remoterocketship', JSON.stringify({ source: { max_pages: maxPages } }), 'https://docs.google.com/spreadsheets/d/OWN/edit', ...Object.values(row)],
   ],
   '2026-12-07': [['job_id'], ['rr-21021472']],
 });
 export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /** A server that answers page n with `serve(n)`, and a way to launch Chrome against it. */
-export async function startBrowserTest(serve, maxPages) {
-  const sheet = values(maxPages);
+export async function startBrowserTest(serve, maxPages, row = {}) {
+  const sheet = values(maxPages, row);
   const dir = mkdtempSync(join(tmpdir(), 'extension-'));
   const loads = []; // page numbers asked for, in order
   let signIns = 0;
@@ -51,6 +51,11 @@ export async function startBrowserTest(serve, maxPages) {
       const [{ addSheet }, { updateCells }] = body.requests;
       const names = updateCells.rows[0].values.map(v => v.userEnteredValue.stringValue);
       sheet[addSheet.properties.title] = [names];
+    } else if (body.data) {
+      for (const { range: cell, values: [[value]] } of body.data) {
+        const [, letter, number] = /^'Scrapers'!([A-Z])(\d+)$/.exec(cell);
+        sheet.Scrapers[number - 1][letter.charCodeAt(0) - 65] = value;
+      }
     } else {
       sheet[/'([^']+)'!A1:append$/.exec(decodeURIComponent(url.pathname))[1]].push(...body.values);
     }

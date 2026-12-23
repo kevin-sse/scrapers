@@ -13,7 +13,7 @@ export async function runInPage(tabId, func) {
   return frame.result;
 }
 
-/** {rules, savedIds, sheets, sheet}: the ids are a promise, so the page can load meanwhile. */
+/** {rules, savedIds, sheets, sheet, row}: the ids are a promise, so the page can load meanwhile. */
 export async function readSheets(site, access = {}) {
   const settings = await loadSettings();
   if (!settings) throw new Error('Add your Google key in Settings first.');
@@ -22,7 +22,7 @@ export async function readSheets(site, access = {}) {
   const rules = resolve(row.defaultCriteria, row.criteria, SITES[site].OPTION_KEYS);
   const savedIds = readSavedIds(sheets, row.sheet);
   savedIds.catch(() => {}); // reported by whoever awaits it
-  return { rules, savedIds, sheets, sheet: row.sheet };
+  return { rules, savedIds, sheets, sheet: row.sheet, row };
 }
 
 /** What to do with a job: {state: new | saved | filtered, label, flags}. */
