@@ -3,6 +3,12 @@ import { classify } from './location.js';
 import { clean, isCompanyForm } from './urls.js';
 
 export const SITE = 'remoterocketship';
+export const LABEL = 'Remote Rocketship';
+// The owner's own search: US, four engineering titles, mid and senior, companies up to 200 people.
+export const START_URL =
+  'https://www.remoterocketship.com/remote-jobs/?page=1&sort=DateAdded&locations=United+States' +
+  '&jobTitle=Full-stack+Engineer%2CBackend+Engineer%2CFrontend+Engineer%2CSoftware+Engineer' +
+  '&seniority=mid%2Csenior&companySize=1%2C10-51%2C200-11%2C50';
 export const OPTION_KEYS = ['url', 'max_pages'];
 const BASE = 'https://www.remoterocketship.com';
 const MODES = new Set(['remote', 'hybrid', 'onsite']);

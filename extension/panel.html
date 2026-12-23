@@ -12,6 +12,11 @@
       #result[data-kind='jobs'] { border-color: #2e9e4f; }
       #result[data-kind='check'] { border-color: #d93636; }
       #result[data-kind='blocked'], #result[data-kind='unknown'], #result[data-kind='error'] { border-color: #e08a00; }
+      .card { border-left: 6px solid gray; padding: 4px 12px; margin: 0 0 16px; }
+      .card[data-state='reading'] { border-color: #2f6fde; }
+      .card[data-state='check'] { border-color: #d93636; }
+      .card[data-state='problem'] { border-color: #e08a00; }
+      .card button { margin-top: 6px; }
       #kind { font-weight: 600; }
       ol { padding-left: 24px; }
       li { margin-bottom: 12px; overflow-wrap: anywhere; }
@@ -25,6 +30,7 @@
   </head>
   <body>
     <h1>Job Scrapers</h1>
+    <div id="sites"></div>
     <button id="analyze">Analyze this page</button>
     <div id="result" hidden aria-live="polite">
       <div id="kind"></div>

@@ -1,37 +1,50 @@
 import { classify, collectFacts } from './analyze.js';
-import { readSavedIds, readSite, sheetId } from './control.js';
-import { judge, resolve } from './criteria.js';
+import { readSite, sheetId } from './control.js';
 import { connect, importKey } from './google.js';
-import { OPTION_KEYS, SITE, centralDate, collectJobs, parseJob } from './rocketship.js';
+import { collectPage, decideAll, runInPage, summarize } from './reader.js';
+import { getRun } from './runs.js';
 import { clearSettings, loadSettings, saveSettings } from './settings.js';
+import { SITES } from './sites.js';
 import { isCompanyForm } from './urls.js';
 
-const LABELS = {
+const PAGE_LABELS = {
   jobs: 'Jobs page',
   check: 'Bot check',
   blocked: 'Blocked',
   unknown: 'Unknown page',
   error: 'Could not read the page',
 };
+const RUN_LABELS = {
+  idle: 'Not run yet',
+  reading: 'Reading',
+  check: 'Needs you',
+  problem: 'Problem',
+  done: 'Done',
+};
+const BUTTONS = {
+  idle: [['start', 'Run now']],
+  reading: [['stop', 'Stop']],
+  check: [['open', 'Open page'], ['resume', 'Resume'], ['stop', 'Stop']],
+  problem: [['start', 'Try again']],
+  done: [['start', 'Run now']],
+};
+const CHECK_LABELS = { none: 'no bot check', auto: 'check cleared by itself', you: 'you passed a check' };
+const HISTORY_SHOWN = 10;
 const el = id => document.getElementById(id);
 let analyzedTab = null;
 
-function show(kind, message, report = '') {
-  el('result').hidden = false;
-  el('result').dataset.kind = kind;
-  el('kind').textContent = LABELS[kind];
-  el('message').textContent = message;
-  el('more').hidden = !report;
-  el('report').textContent = report;
-  el('jobs').replaceChildren();
+function make(tag, text, className = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
 }
 
 function link(url, label = url) {
-  const a = document.createElement('a');
+  const a = make('a', label);
   a.href = url;
   a.target = '_blank';
   a.rel = 'noreferrer';
-  a.textContent = label;
   return a;
 }
 
@@ -41,77 +54,77 @@ function line(...parts) {
   return div;
 }
 
-/** What to do with a job: {state: new | saved | filtered, label}. */
-function decide(job, rules, savedIds, today) {
-  const { reason, flags } = judge(rules, job, today);
-  if (reason) return { state: 'filtered', label: `Filtered out: ${reason}` };
-  if (savedIds.has(job.job_id)) return { state: 'saved', label: 'Already saved' };
-  return { state: 'new', label: flags.length ? `New (${flags.join(', ')})` : 'New' };
-}
-
-/** Rules and saved ids from the sheets, or null before setup. */
-async function readSheets() {
-  const settings = await loadSettings();
-  if (!settings) return null;
-  const sheets = await connect(settings.account);
-  const site = await readSite(sheets, settings.jobsSheetId, SITE);
-  const rules = resolve(site.defaultCriteria, site.criteria, OPTION_KEYS);
-  return { rules, savedIds: await readSavedIds(sheets, site.sheet) };
-}
-
-async function showJobs(tabId) {
-  const jobs = (await runInPage(tabId, collectJobs)).map(parseJob).filter(Boolean);
-  const own = jobs.filter(j => isCompanyForm(j.job_url)).length;
-  const summary = `${jobs.length} jobs, ${own} with a company link.`;
-  el('jobs').replaceChildren(...jobs.map(job => jobItem(job)));
-  el('message').textContent = `${summary} Reading your sheets…`;
-  try {
-    const sheets = await readSheets();
-    if (!sheets) {
-      el('message').textContent = `${summary} Add your Google key in Settings to see which are new.`;
-      return;
-    }
-    const today = centralDate(new Date());
-    const decisions = jobs.map(job => decide(job, sheets.rules, sheets.savedIds, today));
-    const count = state => decisions.filter(d => d.state === state).length;
-    el('jobs').replaceChildren(...jobs.map((job, i) => jobItem(job, decisions[i])));
-    el('message').textContent =
-      `${summary} ${count('new')} new, ${count('saved')} already saved, ${count('filtered')} filtered out.`;
-  } catch (e) {
-    el('message').textContent = `${summary} Not checked against your sheets: ${e.message}`;
-  }
-}
-
-function jobItem(job, decision) {
+function jobItem(job) {
   const li = document.createElement('li');
-  const title = document.createElement('strong');
-  title.textContent = job.title;
-  const facts = [job.location, job.posted_at, job.salary].filter(Boolean).join(' · ');
-  const own = isCompanyForm(job.job_url);
-  if (decision) {
-    const tag = document.createElement('span');
-    tag.className = 'tag';
-    tag.dataset.state = decision.state;
-    tag.textContent = decision.label;
+  if (job.decision) {
+    const tag = make('span', job.decision.label, 'tag');
+    tag.dataset.state = job.decision.state;
     li.append(line(tag));
   }
+  const facts = [job.location, job.posted_at, job.salary].filter(Boolean).join(' · ');
+  const own = isCompanyForm(job.job_url);
   li.append(
-    line(title),
+    line(make('strong', job.title)),
     line(link(job.company_url, job.company), ` · ${facts}`),
     line(own ? 'Company link: ' : 'No company link, only: ', link(job.job_url)),
   );
   return li;
 }
 
-async function runInPage(tabId, func) {
-  const [frame] = await chrome.scripting.executeScript({ target: { tabId }, func });
-  return frame.result;
+const time = iso =>
+  new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+function siteCard(site, run) {
+  const card = make('section', '', 'card');
+  card.dataset.state = run.state;
+  const heading = line(make('strong', SITES[site].LABEL), ` · ${RUN_LABELS[run.state]}`);
+  card.append(heading, line(run.message));
+  for (const [action, label] of BUTTONS[run.state]) {
+    const button = make('button', label);
+    button.dataset.action = action;
+    button.addEventListener('click', () => chrome.runtime.sendMessage({ action, site }));
+    card.append(button);
+  }
+  if (run.history.length) {
+    const past = make('details', '');
+    past.append(make('summary', `Last run ${time(run.history[0].at)}`));
+    for (const h of run.history.slice(0, HISTORY_SHOWN)) {
+      past.append(line(`${time(h.at)}: ${RUN_LABELS[h.result]}, ${CHECK_LABELS[h.check]}`));
+    }
+    card.append(past);
+  }
+  if (run.jobs?.length) {
+    const jobs = make('details', '');
+    jobs.append(make('summary', `Jobs from this run (${run.jobs.length})`));
+    const list = document.createElement('ol');
+    list.append(...run.jobs.map(jobItem));
+    jobs.append(list);
+    card.append(jobs);
+  }
+  return card;
+}
+
+async function showSites() {
+  const names = Object.keys(SITES);
+  const runs = await Promise.all(names.map(getRun));
+  el('sites').replaceChildren(...names.map((site, i) => siteCard(site, runs[i])));
+}
+
+function show(kind, message, report = '') {
+  el('result').hidden = false;
+  el('result').dataset.kind = kind;
+  el('kind').textContent = PAGE_LABELS[kind];
+  el('message').textContent = message;
+  el('more').hidden = !report;
+  el('report').textContent = report;
+  el('jobs').replaceChildren();
 }
 
 async function analyze() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   // Chrome hides the URL of any site the extension has no access to.
-  if (!tab?.url) {
+  const site = tab?.url && Object.keys(SITES).find(s => tab.url.startsWith(new URL(SITES[s].START_URL).origin));
+  if (!site) {
     show('error', 'Open a Remote Rocketship page first; other sites are not set up yet.');
     return;
   }
@@ -122,20 +135,33 @@ async function analyze() {
     // Page text can hold account details, so only its length goes in the report.
     const { text, ...rest } = facts;
     show(kind, message, JSON.stringify({ kind, ...rest, textLength: text.length }, null, 2));
-    if (facts.nextDataJobs > 0) await showJobs(tab.id);
+    if (facts.nextDataJobs > 0) await showPageJobs(site, tab.id);
   } catch (e) {
     show('error', e.message);
+  }
+}
+
+async function showPageJobs(site, tabId) {
+  const jobs = await collectPage(site, tabId);
+  el('jobs').replaceChildren(...jobs.map(jobItem));
+  el('message').textContent = `${summarize(jobs)} Reading your sheets…`;
+  try {
+    const decided = await decideAll(site, jobs);
+    el('jobs').replaceChildren(...decided.map(jobItem));
+    el('message').textContent = summarize(decided);
+  } catch (e) {
+    el('message').textContent = `${summarize(jobs)} Not checked against your sheets: ${e.message}`;
   }
 }
 
 async function save() {
   try {
     const html = await runInPage(analyzedTab, () => document.documentElement.outerHTML);
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    link.download = `page-${el('result').dataset.kind}.html`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const file = document.createElement('a');
+    file.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    file.download = `page-${el('result').dataset.kind}.html`;
+    file.click();
+    URL.revokeObjectURL(file.href);
   } catch (e) {
     show('error', e.message);
   }
@@ -152,7 +178,7 @@ async function connectSheets() {
       say('Fill in both fields.');
       return;
     }
-    await readSite(await connect(account), jobsSheetId, SITE);
+    await readSite(await connect(account), jobsSheetId, Object.keys(SITES)[0]);
     await saveSettings({ account, jobsSheetId });
     el('key').value = '';
     say('Connected. The key is saved for signing only; its text is not kept.');
@@ -175,6 +201,10 @@ async function showSettings() {
 }
 
 showSettings();
+showSites();
+// Any message starts the worker, which then corrects the badge and interrupted runs.
+chrome.runtime.sendMessage({ action: 'wake' });
+chrome.storage.local.onChanged.addListener(showSites);
 el('connect').addEventListener('click', connectSheets);
 el('forget').addEventListener('click', forget);
 el('analyze').addEventListener('click', analyze);

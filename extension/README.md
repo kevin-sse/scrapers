@@ -3,7 +3,12 @@
 Reads job sites whose bot check you pass by hand (merger repo, D44). It never
 solves or clicks a check.
 
-**Now:** the side panel's "Analyze this page" says whether a Remote Rocketship
+**Now:** "Run now" opens Remote Rocketship's page 1 in a background tab. If a
+bot check appears and doesn't clear within 15 seconds, the badge turns red and
+the page is left alone until you pass the check and click **Resume**. The site's
+card keeps a history of which runs needed you.
+
+The side panel's "Analyze this page" says whether a Remote Rocketship
 page is a jobs page, a bot check, a block or something else, and what job data
 it holds. On a jobs page it lists each job with its company link and marks
 it new, already saved or filtered out. It only reads the sheets; it saves
