@@ -48,9 +48,16 @@ class OwnSheet:
 
     def ensure_date_tab(self, title: str) -> Header:
         if title not in self._tabs:
-            self.client.add_tab(self.sheet_id, title, CONTRACT_HEADER)
-            self.refresh_tabs()
-            return Header(CONTRACT_HEADER)
+            try:
+                self.client.add_tab(self.sheet_id, title, CONTRACT_HEADER)
+            except SheetsError:
+                # The browser extension writes here too and may have just added the tab.
+                self.refresh_tabs()
+                if title not in self._tabs:
+                    raise
+            else:
+                self.refresh_tabs()
+                return Header(CONTRACT_HEADER)
         header = self._headers([title])[title]
         missing = header.missing(CONTRACT_HEADER)
         for name in missing:

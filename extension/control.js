@@ -34,9 +34,9 @@ export async function readSite(sheets, jobsSheetId, site) {
   };
 }
 
-/** Every job_id in the scraper sheet's date tabs. */
-export async function readSavedIds(sheets, id) {
-  const tabs = (await sheets.tabs(id)).filter(t => DATE_TAB.test(t));
+/** Every job_id in the scraper sheet's date tabs, or in the given ones. */
+export async function readSavedIds(sheets, id, only = null) {
+  const tabs = only ?? (await sheets.tabs(id)).filter(t => DATE_TAB.test(t));
   const headers = await sheets.get(id, tabs.map(t => `'${t}'!1:1`));
   const ranges = tabs.flatMap((t, i) => {
     const col = headerOf(headers[i][0]).indexOf('job_id');
@@ -44,4 +44,25 @@ export async function readSavedIds(sheets, id) {
   });
   const columns = await sheets.get(id, ranges);
   return new Set(columns.flat().map(r => (r[0] ?? '').trim()).filter(Boolean));
+}
+
+/** Adds rows (cells by header name) to a date tab, creating the tab if needed. */
+export async function appendRows(sheets, id, tab, header, rows) {
+  if (!(await sheets.tabs(id)).includes(tab)) {
+    try {
+      await sheets.addTab(id, tab, header);
+    } catch (e) {
+      // The scrapers may have added it a moment ago.
+      if (!(await sheets.tabs(id)).includes(tab)) throw e;
+    }
+  }
+  const [grid] = await sheets.get(id, [`'${tab}'!1:1`]);
+  const columns = headerOf(grid[0]);
+  const missing = header.filter(name => !columns.includes(name));
+  if (missing.length) throw new Error(`The ${tab} tab has no column ${missing.join(', ')}.`);
+  // The leftmost column wins when a name appears twice, as in the scrapers.
+  const values = rows.map(cells =>
+    columns.map((name, i) => (columns.indexOf(name) === i ? (cells[name] ?? '') : '')),
+  );
+  await sheets.append(id, tab, values);
 }

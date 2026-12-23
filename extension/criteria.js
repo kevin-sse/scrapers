@@ -19,7 +19,7 @@ export function normCompany(name) {
   return words.join(' ');
 }
 
-function plainText(html) {
+export function plainText(html) {
   return html
     .replace(/<[^>]+>/g, ' ')
     .replace(/&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/gi, (all, dec, hex, name) => {

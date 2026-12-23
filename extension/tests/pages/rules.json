@@ -1,5 +1,15 @@
 {
  "default": "{\"title_include\": [\"software engineer\", \"full stack\", \"c#\", \"re:\\\\bsr\\\\.? dev\\\\b\"], \"title_exclude\": [\"staff\", \"manager\", \"intern\"], \"companies_exclude\": [\"Acme Inc.\"], \"flags\": {\"clearance\": [\"security clearance\", \"clearance\", \"ts sci\"], \"government\": [\"federal government\", \"re:us citizens? only\"]}}",
+ "stamps": [
+  [
+   "2026-12-08T05:04:03+00:00",
+   "2026-12-07T23:04:03-06:00"
+  ],
+  [
+   "2026-07-01T05:00:00+00:00",
+   "2026-07-01T00:00:00-05:00"
+  ]
+ ],
  "titles": [
   [
    "Senior Software Engineer",

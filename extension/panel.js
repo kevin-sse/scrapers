@@ -79,7 +79,12 @@ function siteCard(site, run) {
   card.dataset.state = run.state;
   const heading = line(make('strong', SITES[site].LABEL), ` · ${RUN_LABELS[run.state]}`);
   card.append(heading, line(run.message));
-  for (const [action, label] of BUTTONS[run.state]) {
+  const buttons = [...BUTTONS[run.state]];
+  const unsaved = run.jobs?.filter(j => j.decision?.state === 'new').length;
+  if (unsaved && ['done', 'problem'].includes(run.state)) {
+    buttons.unshift(['save', `Save ${unsaved} new jobs`]);
+  }
+  for (const [action, label] of buttons) {
     const button = make('button', label);
     button.dataset.action = action;
     button.addEventListener('click', () => chrome.runtime.sendMessage({ action, site }));

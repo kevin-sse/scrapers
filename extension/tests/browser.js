@@ -17,13 +17,12 @@ export const PAGES = {
   blocked: [403, read('pages/blocked.html')],
 };
 const values = maxPages => ({
-  "'Scrapers'": [
+  Scrapers: [
     ['site', 'criteria', 'sheet'],
     ['_default', '{"title_include":["software engineer","full stack"],"title_exclude":["ops"],"max_age_days":36500}'],
     ['remoterocketship', JSON.stringify({ source: { max_pages: maxPages } }), 'https://docs.google.com/spreadsheets/d/OWN/edit'],
   ],
-  "'2026-12-07'!1:1": [['job_id']],
-  "'2026-12-07'!A2:A": [['rr-21021472']],
+  '2026-12-07': [['job_id'], ['rr-21021472']],
 });
 export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -33,6 +32,29 @@ export async function startBrowserTest(serve, maxPages) {
   const dir = mkdtempSync(join(tmpdir(), 'extension-'));
   const loads = []; // page numbers asked for, in order
   let signIns = 0;
+  const scopes = [];
+  const scopeOf = body => {
+    const claims = new URLSearchParams(body).get('assertion').split('.')[1];
+    return JSON.parse(Buffer.from(claims, 'base64url')).scope.split('/').at(-1);
+  };
+  // Understands only the ranges the extension asks for: a tab, its first row, one column.
+  const range = text => {
+    const [, tab, row, column] = /^'([^']+)'(?:!(?:(1):1|([A-Z])2:\3))?$/.exec(text);
+    if (row) return sheet[tab].slice(0, 1);
+    const at = column?.charCodeAt(0) - 65;
+    // Sheets drops the leading ' that marks a cell as text.
+    return column ? sheet[tab].slice(1).map(r => [r[at].replace(/^'/, '')]) : sheet[tab];
+  };
+  const write = async (url, req) => {
+    const body = JSON.parse(Buffer.concat(await req.toArray()));
+    if (body.requests) {
+      const [{ addSheet }, { updateCells }] = body.requests;
+      const names = updateCells.rows[0].values.map(v => v.userEnteredValue.stringValue);
+      sheet[addSheet.properties.title] = [names];
+    } else {
+      sheet[/'([^']+)'!A1:append$/.exec(decodeURIComponent(url.pathname))[1]].push(...body.values);
+    }
+  };
 
   const certificate = ['-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')];
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=test', ...certificate], { stdio: 'ignore' });
@@ -42,11 +64,15 @@ export async function startBrowserTest(serve, maxPages) {
     const json = data => res.setHeader('content-type', 'application/json').end(JSON.stringify(data));
     if (url.hostname === 'oauth2.googleapis.com') {
       signIns += 1;
+      req.on('data', d => scopes.push(scopeOf(String(d))));
       return json({ access_token: 'T' });
     }
     if (url.hostname === 'sheets.googleapis.com') {
-      if (!url.pathname.endsWith(':batchGet')) return json({ sheets: [{ properties: { title: '2026-12-07' } }] });
-      return json({ valueRanges: url.searchParams.getAll('ranges').map(r => ({ values: sheet[r] })) });
+      if (req.method === 'POST') return write(url, req).then(() => json({}));
+      if (url.pathname.endsWith(':batchGet')) {
+        return json({ valueRanges: url.searchParams.getAll('ranges').map(r => ({ values: range(r) })) });
+      }
+      return json({ sheets: Object.keys(sheet).map(title => ({ properties: { title } })) });
     }
     if (!url.pathname.startsWith('/remote-jobs')) return res.writeHead(404).end();
     const number = Number(url.searchParams.get('page'));
@@ -136,6 +162,8 @@ export async function startBrowserTest(serve, maxPages) {
   return {
     launch,
     loads,
+    sheet,
+    scopes,
     signIns: () => signIns,
     close() {
       server.closeAllConnections();

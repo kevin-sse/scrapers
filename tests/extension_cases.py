@@ -7,11 +7,13 @@ this code's results; the extension's tests must reach the same results.
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
+from scrapers.core.clock import stamp
 from scrapers.core.criteria import CriteriaError, norm_company, resolve
+from scrapers.core.job import row_cells
 from scrapers.core.location import (
     OTHER_PLACES,
     REMOTE,
@@ -37,6 +39,7 @@ FIELDS = [
     "jobDescriptionSummary",
 ]
 TODAY = date(2026, 12, 8)
+NOW = datetime(2026, 12, 8, 5, 4, 3, tzinfo=UTC)
 DEFAULT = {
     "title_include": ["software engineer", "full stack", "c#", r"re:\bsr\.? dev\b"],
     "title_exclude": ["staff", "manager", "intern"],
@@ -78,6 +81,8 @@ def items() -> list[dict[str, Any]]:
         {"location": "Worldwide"},
         {"roleTitle": "Staff Software Engineer"},
         {"roleTitle": "Data Scientist"},
+        {"roleTitle": 'Software Engineer "Core"', "jobDescriptionSummary": ""},
+        {"jobDescriptionSummary": "Two&nbsp;words"},
         {"jobDescriptionSummary": "<p>TS/SCI&nbsp;required</p>"},
         {"jobDescriptionSummary": "<li>No clearance needed</li><li>US citizen only</li>"},
     ]
@@ -109,9 +114,16 @@ def job_cases() -> dict[str, Any]:
                 "salary": job.salary,
                 "keep": ok,
                 "flags": flags,
+                "row": row_cells(job, NOW, flags),
             }
         )
-    return {"items": raw, "criteria": criteria, "today": TODAY.isoformat(), "expected": expected}
+    return {
+        "items": raw,
+        "criteria": criteria,
+        "today": TODAY.isoformat(),
+        "now": NOW.isoformat(),
+        "expected": expected,
+    }
 
 
 def rule_cases() -> dict[str, Any]:
@@ -178,6 +190,9 @@ def rule_cases() -> dict[str, Any]:
         out_places.append([text, p.work_mode, sorted(p.countries), p.worldwide])
     return {
         "default": default,
+        "stamps": [
+            [t.isoformat(), stamp(t)] for t in (NOW, datetime(2026, 7, 1, 5, 0, 0, tzinfo=UTC))
+        ],
         "titles": [[t, rules.title_ok(t)] for t in titles],
         "flags": [[t, rules.flags_for(t)] for t in texts],
         "places": out_places,

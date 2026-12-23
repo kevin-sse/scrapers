@@ -43,11 +43,22 @@ test('a bot check waits for you, survives a restart and resumes', { timeout: 120
   assert.equal(done.history[0].check, 'you');
   await chrome.until('badge cleared', async () => (await chrome.badge()) === '');
 
+  assert.equal(Object.keys(browser.sheet).length, 2, 'nothing is written before Save');
+  assert.ok(browser.scopes.every(s => s === 'spreadsheets.readonly'));
+  await chrome.until('Save button', () => chrome.evaluate("Boolean(document.querySelector('[data-action=save]'))"));
+  await chrome.evaluate("{ const b = document.querySelector('[data-action=save]'); b.click(); b.click(); }");
+  await chrome.until('saved', async () => /^Saved 1 new/.test((await chrome.run()).message));
+  const [, ...tabs] = Object.keys(browser.sheet);
+  const rows = browser.sheet[tabs.at(-1)];
+  assert.match(tabs.at(-1), /^\d{4}-\d\d-\d\d$/);
+  assert.deepEqual(rows.slice(1).map(r => r[0]), ["'rr-21021477"], 'one row, though clicked twice');
+
   const before = browser.signIns();
   await chrome.click('start');
   await chrome.until('second run', async () => (await chrome.run()).history.length === 2);
   assert.equal(browser.signIns() - before, 1, 'a run reads the sheets once');
   assert.equal((await chrome.run()).history[0].check, 'none');
+  assert.deepEqual((await chrome.run()).jobs.map(j => j.decision.state), ['saved', 'saved', 'filtered']);
 
   page = 'blocked';
   await chrome.click('start');

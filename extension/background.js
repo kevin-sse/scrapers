@@ -1,5 +1,5 @@
 import { classify, collectFacts } from './analyze.js';
-import { collectPage, decideAll, readSheets, runInPage, summarize } from './reader.js';
+import { collectPage, decideAll, readSheets, runInPage, saveNew, summarize } from './reader.js';
 import { endRun, getRun, setRun } from './runs.js';
 import { SITES } from './sites.js';
 
@@ -125,8 +125,11 @@ async function finish(site, runId, { tabId, pages, jobs, problem }, reading) {
   if (tab && !tab.active) await chrome.tabs.remove(tabId);
 }
 
+const saving = new Set();
+
 const actions = {
   async start(site) {
+    if (saving.has(site)) return;
     if (['reading', 'check'].includes((await getRun(site)).state)) return;
     const runId = crypto.randomUUID();
     const begin = { state: 'reading', message: 'Reading your sheets…', runId, sawCheck: 'none' };
@@ -164,6 +167,22 @@ const actions = {
     } else if (run.url) {
       const created = await chrome.tabs.create({ url: SITES[site].pageUrl(run.url, run.page) });
       await setRun(site, { tabId: created.id });
+    }
+  },
+
+  async save(site) {
+    const { state, jobs } = await getRun(site);
+    if (saving.has(site) || !['done', 'problem'].includes(state) || !jobs?.length) return;
+    saving.add(site);
+    try {
+      await setRun(site, { message: 'Saving…' });
+      const { jobs: decided, added, tab } = await saveNew(site, jobs);
+      const message = added ? `Saved ${added} new jobs to the ${tab} tab.` : 'Nothing new to save.';
+      await setRun(site, { jobs: decided, message });
+    } catch (e) {
+      await setRun(site, { message: `Not saved: ${e.message} You can click Save again.` });
+    } finally {
+      saving.delete(site);
     }
   },
 

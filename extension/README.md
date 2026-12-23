@@ -12,15 +12,19 @@ card keeps a history of which runs needed you.
 The side panel's "Analyze this page" says whether a Remote Rocketship
 page is a jobs page, a bot check, a block or something else, and what job data
 it holds. On a jobs page it lists each job with its company link and marks
-it new, already saved or filtered out. It only reads the sheets; it saves
-nothing yet.
+it new, already saved or filtered out. Analyzing never saves
+anything.
+
+After a run, **Save** adds the new jobs to today's tab of the scrapers sheet;
+the next Scrape run merges them into Jobs. Nothing is saved without that click.
 
 **Settings:** paste the service account key (JSON or base64) and the Jobs sheet
 link. The key's text isn't kept: Chrome stores it as a key that can sign but
 not be exported. It still sits unencrypted in the Chrome profile folder, so
-treat that folder like `.env`. Access is read-only.
+treat that folder like `.env`. It asks Google for
+read-only access, except while saving.
 
-**Shared rules:** `urls.js`, `location.js`, `criteria.js` and `rocketship.js`
+**Shared rules:** `urls.js`, `location.js`, `criteria.js`, `rows.js` and `rocketship.js`
 copy rules from `src/scrapers/`. After changing a rule in Python, run
 `python tests/extension_cases.py`, then `npm test` here, and update the
 JavaScript until it passes. CI fails if the first step is skipped.

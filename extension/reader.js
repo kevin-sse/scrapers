@@ -1,8 +1,9 @@
 // Reads a page's jobs and marks each one with the help of the sheets.
-import { readSavedIds, readSite } from './control.js';
+import { appendRows, readSavedIds, readSite } from './control.js';
 import { judge, resolve } from './criteria.js';
 import { connect } from './google.js';
 import { centralDate } from './rocketship.js';
+import { HEADER, rowCells } from './rows.js';
 import { loadSettings } from './settings.js';
 import { SITES } from './sites.js';
 import { isCompanyForm } from './urls.js';
@@ -12,24 +13,24 @@ export async function runInPage(tabId, func) {
   return frame.result;
 }
 
-/** {rules, savedIds}: the ids are a promise, so the page can load meanwhile. */
-export async function readSheets(site) {
+/** {rules, savedIds, sheets, sheet}: the ids are a promise, so the page can load meanwhile. */
+export async function readSheets(site, access = {}) {
   const settings = await loadSettings();
   if (!settings) throw new Error('Add your Google key in Settings first.');
-  const sheets = await connect(settings.account);
+  const sheets = await connect(settings.account, access);
   const row = await readSite(sheets, settings.jobsSheetId, site);
   const rules = resolve(row.defaultCriteria, row.criteria, SITES[site].OPTION_KEYS);
   const savedIds = readSavedIds(sheets, row.sheet);
   savedIds.catch(() => {}); // reported by whoever awaits it
-  return { rules, savedIds };
+  return { rules, savedIds, sheets, sheet: row.sheet };
 }
 
-/** What to do with a job: {state: new | saved | filtered, label}. */
+/** What to do with a job: {state: new | saved | filtered, label, flags}. */
 function decide(job, rules, savedIds, today) {
   const { reason, flags } = judge(rules, job, today);
-  if (reason) return { state: 'filtered', label: `Filtered out: ${reason}` };
-  if (savedIds.has(job.job_id)) return { state: 'saved', label: 'Already saved' };
-  return { state: 'new', label: flags.length ? `New (${flags.join(', ')})` : 'New' };
+  if (reason) return { state: 'filtered', label: `Filtered out: ${reason}`, flags };
+  if (savedIds.has(job.job_id)) return { state: 'saved', label: 'Already saved', flags };
+  return { state: 'new', label: flags.length ? `New (${flags.join(', ')})` : 'New', flags };
 }
 
 export async function collectPage(site, tabId) {
@@ -43,6 +44,28 @@ export async function decideAll(jobs, reading) {
   const savedIds = await pending;
   const today = centralDate(new Date());
   return jobs.map(job => ({ ...job, decision: decide(job, rules, savedIds, today) }));
+}
+
+/** Adds the new jobs to today's tab: {jobs, added, tab}, with the added ones marked saved. */
+export async function saveNew(site, jobs) {
+  // Decided again on fresh ids and criteria, so clicking twice or a day later adds no repeats.
+  const reading = await readSheets(site, { write: true });
+  const decided = await decideAll(jobs, reading);
+  const fresh = decided.filter(j => j.decision.state === 'new');
+  const now = new Date();
+  const tab = centralDate(now);
+  if (!fresh.length) return { jobs: decided, added: 0, tab };
+  const rows = await Promise.all(fresh.map(j => rowCells(site, j, j.decision.flags, now)));
+  await appendRows(reading.sheets, reading.sheet, tab, HEADER, rows);
+  const present = await readSavedIds(reading.sheets, reading.sheet, [tab]);
+  const lost = fresh.filter(j => !present.has(j.job_id)).length;
+  if (lost) throw new Error(`${lost} of ${fresh.length} jobs did not reach the ${tab} tab.`);
+  const saved = { state: 'saved', label: 'Saved now' };
+  return {
+    jobs: decided.map(j => (fresh.includes(j) ? { ...j, decision: { ...j.decision, ...saved } } : j)),
+    added: fresh.length,
+    tab,
+  };
 }
 
 export function summarize(jobs) {
