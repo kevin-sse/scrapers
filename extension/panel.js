@@ -539,6 +539,7 @@ async function connectSheets() {
     await saveSettings({ account, jobsSheetId });
     el('key').value = '';
     say('Connected. The key is saved for signing only; its text is not kept.');
+    await refresh();
     chrome.runtime.sendMessage({ action: 'tick' });
   } catch (e) {
     say(e.message);
