@@ -33,6 +33,18 @@ export const isSearch = url => !/^\/(publicjobs|company)\//.test(new URL(url).pa
 
 export const isNewestFirst = url => new URL(url).searchParams.get('sort') === 'DateAdded';
 
+/** One filter of a search address in plain words. */
+export function filterTexts(name, value) {
+  if (name === 'sort' && value === 'DateAdded') return ['Newest first'];
+  if (name === 'posted' && value === '1') return ['Last 24 hours'];
+  // Written as "1,10-51,200": the comma is inside a range and the dash between two.
+  if (name === 'companySize') return value.split('-').map(r => `${r.replace(',', '–')} people`);
+  if (['jobTitle', 'seniority', 'locations'].includes(name)) {
+    return value.split(',').filter(Boolean).map(v => v[0].toUpperCase() + v.slice(1));
+  }
+  return [`${name}: ${value}`];
+}
+
 /** Runs inside the page, so it can use nothing defined outside itself. */
 export function collectJobs() {
   const data = JSON.parse(document.getElementById('__NEXT_DATA__').textContent);

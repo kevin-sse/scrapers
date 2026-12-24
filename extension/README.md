@@ -18,13 +18,13 @@ anything.
 After a run, **Save** adds the new jobs to today's tab of the scrapers sheet;
 the next Scrape run merges them into Jobs.
 
-**Your search:** set the filters on the site, then click **Record this search**.
+**Your search:** set the filters on the site, then click **Record search from open tab**.
 From then on every run, by hand or by timer, opens that address from page 1. It
 wins over `url` in the criteria cell and is kept in this Chrome only. Cookies and
 sign-ins need no recording, because the pages open in the same Chrome. A site that
 keeps its filters only inside the open tab would need its own handling.
 
-**Run now** reads in a background tab. **Open page** does the same in a tab you
+**Run now** reads in a background tab. **Open and read** does the same in a tab you
 can see, and leaves it open.
 
 **By itself:** when the site's row in the `Scrapers` tab has `scraper` =

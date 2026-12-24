@@ -20,14 +20,20 @@ const RUN_LABELS = {
   reading: 'Reading',
   check: 'Needs you',
   problem: 'Problem',
+  stopped: 'Stopped',
   done: 'Done',
 };
+const BUTTON_HINTS = {
+  start: 'In a background tab',
+  open: 'Watch it in a new tab',
+  resume: 'After you pass the check',
+};
 const BUTTONS = {
-  idle: [['start', 'Run now'], ['open', 'Open page']],
+  idle: [['start', 'Run now'], ['open', 'Open and read']],
   reading: [['open', 'Show page'], ['stop', 'Stop']],
-  check: [['open', 'Open page'], ['resume', 'Resume'], ['stop', 'Stop']],
-  problem: [['start', 'Run now'], ['open', 'Open page']],
-  done: [['start', 'Run now'], ['open', 'Open page']],
+  check: [['open', 'Show page'], ['resume', 'Resume'], ['stop', 'Stop']],
+  problem: [['start', 'Run now'], ['open', 'Open and read']],
+  done: [['start', 'Run now'], ['open', 'Open and read']],
 };
 const CHECK_LABELS = { none: '', auto: 'A bot check cleared by itself.', you: 'You passed a bot check.' };
 const JOB_GROUPS = { new: 'New', saved: 'Already saved', filtered: 'Filtered out' };
@@ -86,8 +92,13 @@ function section(key, title, ...content) {
   return details;
 }
 
+/** A run you ended yourself is not a problem. */
+const lookOf = (result, message) =>
+  result === 'problem' && /^(Stopped|Turned off)\.$/.test(message) ? 'stopped' : result;
+
 function actionButton(site, action, label) {
   const button = make('button', label, ['start', 'save', 'resume'].includes(action) ? 'primary' : '');
+  if (BUTTON_HINTS[action] && label !== 'Show page') button.append(make('small', BUTTON_HINTS[action]));
   button.dataset.action = action;
   button.addEventListener('click', () => chrome.runtime.sendMessage({ action, site }));
   return button;
@@ -110,11 +121,29 @@ function siteSwitch(site, run) {
 
 function scheduleText(run) {
   if (run.switching) return 'Updating your sheet…';
-  if (!run.schedule) return '';
-  if (!run.schedule.active) return 'Off. Nothing runs by itself.';
-  if (['reading', 'check'].includes(run.state)) return '';
-  if (run.schedule.nextRunAt <= Date.now()) return 'Next run starts within a few minutes';
-  return `Next run about ${time(run.schedule.nextRunAt)}`;
+  if (!run.schedule) return 'Not read from your sheet yet';
+  if (!run.schedule.active) return 'Off. It runs only when you click.';
+  if (run.state === 'reading') return 'On. Running now.';
+  if (run.state === 'check') return 'On. Waiting for you.';
+  if (run.schedule.nextRunAt <= Date.now()) return 'On. Next run starts within a few minutes.';
+  return `On. Next run about ${time(run.schedule.nextRunAt)}.`;
+}
+
+function box(className, ...parts) {
+  const div = line(...parts);
+  div.className = className;
+  return div;
+}
+
+function cardWithHead(site, { LABEL, START_URL }, look, label) {
+  const card = make('section', '', 'card');
+  card.dataset.site = site;
+  card.dataset.state = look;
+  const logo = make('span', LABEL[0].toUpperCase(), 'logo');
+  logo.setAttribute('aria-hidden', 'true');
+  const names = line(make('h2', LABEL), make('div', new URL(START_URL).host, 'muted'));
+  card.append(box('head', logo, names, make('span', label, 'pill')));
+  return card;
 }
 
 const notices = new Map(); // what the last click on Record or Copy report did, by site
@@ -158,26 +187,41 @@ function noticeButton(site, action, label, work, success) {
 }
 
 const recordButton = site =>
-  noticeButton(site, 'record', 'Record this search', () => recordSearch(site), SITES[site] ? 'Recorded. Every run now opens this search.' : 'Recorded. Open page now opens this search.');
+  noticeButton(site, 'record', 'Record search from open tab', () => recordSearch(site), SITES[site] ? 'Recorded. Every run now opens this search.' : 'Recorded. Open site now opens this search.');
 
-function searchParts(site, search) {
-  const { START_URL } = SITES[site] ?? STUDIED[site];
-  const url = search?.url ?? START_URL;
-  const title = search ? `Search recorded ${time(search.recordedAt)}` : 'Search: nothing recorded yet';
-  const filters = [...new URL(url).searchParams].filter(([name]) => name !== 'page');
-  const rows = filters.map(([name, value]) => line(make('b', `${name}: `), value.replaceAll(',', ', ')));
-  const parts = [section(`${site}:search`, title, ...rows, line(link(url, 'Address')))];
+function chips(site, url) {
+  const list = make('ul', '', 'chips');
+  for (const [name, value] of new URL(url).searchParams) {
+    if (name === 'page') continue;
+    const texts = SITES[site]?.filterTexts(name, value) ?? [`${name}: ${value}`];
+    list.append(...texts.map(text => make('li', text)));
+  }
+  return list;
+}
+
+function noticeOf(site) {
   const notice = notices.get(site);
-  if (notice) parts.unshift(make('div', notice.text, notice.error ? 'error' : 'muted'));
-  return parts;
+  return notice ? [make('div', notice.text, notice.error ? 'notice error' : 'notice')] : [];
+}
+
+function searchBox(site, search) {
+  const url = search?.url ?? SITES[site].START_URL;
+  return box(
+    'panel',
+    make('h3', 'Your search'),
+    make('div', search ? `Recorded ${time(search.recordedAt)}` : 'Built-in search. Nothing recorded yet.', 'muted'),
+    chips(site, url),
+    make('p', 'To change it: set filters on the site, then click Record.', 'muted'),
+    recordButton(site),
+    ...noticeOf(site),
+  );
 }
 
 function studiedCard(site, search) {
-  const card = make('section', '', 'card');
   const { LABEL, START_URL } = STUDIED[site];
-  card.append(line(make('strong', LABEL), make('span', 'No reader yet', 'pill')));
-  card.append(make('p', 'Jobs here can\'t be read yet. Open your search, record it, then copy the report.'));
-  const open = make('button', 'Open page', 'primary');
+  const card = cardWithHead(site, STUDIED[site], 'setup', 'Not ready');
+  card.append(make('div', 'This site can\'t be read yet. These steps give the details needed to add it.', 'status'));
+  const open = make('button', 'Open site', 'primary');
   open.dataset.action = 'open';
   open.addEventListener('click', () => chrome.tabs.create({ url: search?.url ?? START_URL }));
   const report = noticeButton(site, 'report', 'Copy report', async () => {
@@ -186,24 +230,27 @@ function studiedCard(site, search) {
     if (!el('report').textContent) throw new Error(el('message').textContent);
     await navigator.clipboard.writeText(el('report').textContent);
   }, 'Report copied.');
-  const row = line(open, recordButton(site), report);
-  row.className = 'buttons';
-  card.append(row, ...searchParts(site, search));
-  card.dataset.site = site;
+  const steps = make('ol', '', 'steps');
+  const recorded = search ? `Recorded ${time(search.recordedAt)}` : 'Remembers your filters';
+  for (const [text, button] of [
+    ['Open the site and set your filters', open],
+    [recorded, recordButton(site)],
+    ['Copy the page details and paste them in the chat', report],
+  ]) {
+    const step = make('li', '');
+    step.append(make('div', text), button);
+    steps.append(step);
+  }
+  card.append(steps, ...noticeOf(site));
   return card;
 }
 
 function siteCard(site, run, search) {
-  const card = make('section', '', 'card');
-  card.dataset.site = site;
-  card.dataset.state = run.state;
-  const names = line(make('strong', SITES[site].LABEL), make('span', RUN_LABELS[run.state], 'pill'));
-  const head = line(names, siteSwitch(site, run));
-  head.className = 'head';
-  card.append(head);
-  const schedule = scheduleText(run);
-  if (schedule) card.append(make('div', schedule, 'muted'));
-  if (run.switchError) card.append(make('div', run.switchError, 'error'));
+  const look = lookOf(run.state, run.message);
+  const card = cardWithHead(site, SITES[site], look, RUN_LABELS[look]);
+  const words = line(make('h3', 'Automatic runs'), make('div', scheduleText(run), 'muted'));
+  card.append(box('panel auto', words, siteSwitch(site, run)));
+  if (run.switchError) card.append(make('div', run.switchError, 'notice error'));
 
   const jobs = run.jobs ?? [];
   // Jobs this run saved still count as new to you.
@@ -211,7 +258,9 @@ function siteCard(site, run, search) {
   const group = state => jobs.filter(j => groupOf(j.decision) === state);
   const unsaved = jobs.filter(j => j.decision?.state === 'new').length;
   const decided = jobs.some(j => j.decision);
-  if (run.state !== 'done' || !decided) card.append(make('p', run.message));
+  if (run.state !== 'done' || !decided) {
+    card.append(make('div', run.message || 'Click Run now to read this site.', 'status'));
+  }
   if (decided) {
     const counts = make('div', '', 'counts');
     for (const [state, label] of Object.entries(JOB_GROUPS)) {
@@ -226,9 +275,8 @@ function siteCard(site, run, search) {
   if (unsaved && ['done', 'problem'].includes(run.state)) {
     buttons.unshift(['save', `Save ${unsaved} new jobs`]);
   }
-  const row = line(...buttons.map(([action, label]) => actionButton(site, action, label)), recordButton(site));
-  row.className = 'buttons';
-  card.append(row, ...searchParts(site, search));
+  const row = box('buttons', ...buttons.map(([action, label]) => actionButton(site, action, label)));
+  card.append(row, searchBox(site, search));
 
   for (const [state, label] of Object.entries(JOB_GROUPS)) {
     const list = document.createElement('ol');
@@ -239,7 +287,9 @@ function siteCard(site, run, search) {
   }
   if (run.history.length) {
     const past = run.history.slice(0, HISTORY_SHOWN).map(h => {
-      const entry = line(make('b', `${time(h.at)} · ${RUN_LABELS[h.result]}`));
+      const result = lookOf(h.result, h.message);
+      const entry = line(make('b', `${time(h.at)} · ${RUN_LABELS[result]}`));
+      entry.dataset.state = result;
       entry.append(line([CHECK_LABELS[h.check], h.message].filter(Boolean).join(' ')));
       entry.className = 'past';
       return entry;

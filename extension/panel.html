@@ -6,51 +6,79 @@
     <style>
       :root {
         color-scheme: light dark;
-        --line: light-dark(#dfe3e8, #3c4148);
-        --soft: light-dark(#f5f6f8, #2a2d32);
-        --muted: light-dark(#5d6670, #a3abb5);
-        --blue: light-dark(#2159c4, #8ab0ff);
-        --green: light-dark(#1f7a3b, #6fce8b);
-        --red: light-dark(#c02626, #ff8d8d);
-        --orange: light-dark(#a35b00, #f3b15c);
+        --page: light-dark(#e9edf4, #15181d);
+        --card: light-dark(#ffffff, #21252c);
+        --soft: light-dark(#f3f6fa, #2b3039);
+        --line: light-dark(#cfd7e2, #424a56);
+        --text: light-dark(#18202b, #eef1f5);
+        --muted: light-dark(#536072, #aab4c2);
+        --blue: light-dark(#1d4fd7, #9dbcff);
+        --green: light-dark(#14713a, #7bdc9b);
+        --red: light-dark(#b91c1c, #ff9c9c);
+        --orange: light-dark(#8f4a00, #ffc274);
+        --tone: var(--muted);
       }
-      body { font: 14px/1.45 system-ui, sans-serif; margin: 12px; }
-      h1 { font-size: 16px; margin: 0 0 12px; }
+      [data-state='reading'] { --tone: var(--blue); }
+      [data-state='check'] { --tone: var(--red); }
+      [data-state='problem'], [data-state='setup'] { --tone: var(--orange); }
+      [data-state='done'] { --tone: var(--green); }
+      [data-state='idle'], [data-state='stopped'] { --tone: var(--muted); }
+      body { font: 14px/1.45 system-ui, sans-serif; margin: 0; padding: 12px; background: var(--page); color: var(--text); }
+      h2 { font-size: 16px; line-height: 1.3; margin: 0; }
+      h3 { font-size: 14px; margin: 0; }
       a { color: var(--blue); }
-      button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); color: inherit; cursor: pointer; }
-      button.primary { background: #2159c4; border-color: #2159c4; color: #fff; }
+      button { font: inherit; font-weight: 600; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); cursor: pointer; }
+      button:hover { border-color: var(--blue); }
+      button small { display: block; font-size: 12px; font-weight: 400; }
+      button.primary { background: #1d4fd7; border-color: #1d4fd7; color: #fff; }
+      button.primary:hover { background: #173fac; }
       button:disabled { opacity: 0.5; cursor: default; }
-      button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-      summary { cursor: pointer; padding: 6px 0; }
-      details { border-top: 1px solid var(--line); }
-      ol { padding-left: 24px; margin: 4px 0 8px; }
-      li { margin-bottom: 12px; overflow-wrap: anywhere; }
+      button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+      summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
       pre { font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
       label { display: block; margin: 8px 0; }
-      textarea, input { font: inherit; box-sizing: border-box; width: 100%; }
-      .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 16px; }
-      .card[data-state='check'] { border-color: var(--red); }
-      .card p { margin: 8px 0; }
-      .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-      .pill { font-size: 12px; font-weight: 600; margin-left: 8px; color: var(--muted); }
-      [data-state='reading'] .pill { color: var(--blue); }
-      [data-state='check'] .pill { color: var(--red); }
-      [data-state='problem'] .pill { color: var(--orange); }
-      [data-state='done'] .pill { color: var(--green); }
-      .muted { color: var(--muted); }
-      .error { color: var(--red); }
-      .switch { flex: none; position: relative; width: 40px; height: 22px; padding: 0; border-radius: 11px; background: light-dark(#8b949e, #59616b); border: 0; }
-      .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
-      .switch[aria-checked='true'] { background: #1f8a43; }
-      .switch[aria-checked='true']::after { left: 21px; }
-      .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-      .counts div { background: var(--soft); border-radius: 8px; padding: 8px; }
-      .counts b { display: block; font-size: 18px; }
+      textarea, input { font: inherit; box-sizing: border-box; width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); color: var(--text); }
+      .muted { color: var(--muted); font-size: 13px; }
+      .card, body > details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; }
+      .card { padding: 14px; border-top: 4px solid var(--tone); }
+      .card > * + * { margin-top: 12px; }
+      .card > details { border-top: 1px solid var(--line); margin-top: 8px; }
+      .card > details + details { margin-top: 0; }
+      body > details { padding: 4px 14px; }
+      body > details[open] { padding-bottom: 14px; }
+      .card ol:not(.steps), #jobs { padding-left: 24px; margin: 4px 0 8px; }
+      .card ol:not(.steps) li, #jobs li { margin-bottom: 12px; overflow-wrap: anywhere; }
+      .head { display: flex; align-items: center; gap: 10px; }
+      .head > div { flex: 1; min-width: 0; }
+      .logo { flex: none; width: 36px; height: 36px; border-radius: 9px; background: #5b3fd1; color: #fff; font-size: 18px; font-weight: 700; display: grid; place-items: center; }
+      [data-site='startupjobs'] .logo { background: #0f766e; }
+      .pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, var(--card)); white-space: nowrap; }
+      .status { padding: 10px 12px; border-left: 4px solid var(--tone); border-radius: 6px; background: color-mix(in srgb, var(--tone) 10%, var(--card)); overflow-wrap: anywhere; }
+      .panel { background: var(--soft); border-radius: 8px; padding: 12px; }
+      .panel p { margin: 8px 0; }
+      .auto { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .switch { flex: none; position: relative; width: 46px; height: 26px; padding: 0; border-radius: 13px; background: light-dark(#6d7888, #6b7686); border: 0; }
+      .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+      .switch[aria-checked='true'] { background: #17803f; }
+      .switch[aria-checked='true']::after { left: 23px; }
+      .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .counts div { background: var(--soft); border-radius: 8px; padding: 8px 10px; }
+      .counts b { display: block; font-size: 22px; line-height: 1.2; color: var(--muted); }
+      .counts [data-state='new'] b, .tag[data-state='new'] { color: var(--green); }
+      .counts [data-state='saved'] b, .tag[data-state='saved'] { color: var(--blue); }
       .counts span { font-size: 12px; color: var(--muted); }
-      .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-      .past { margin: 0 0 8px; }
+      .buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0; padding: 0; }
+      .chips li { font-size: 12px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); overflow-wrap: anywhere; }
+      .steps { list-style: none; counter-reset: step; padding: 0; margin-bottom: 0; }
+      .steps li { counter-increment: step; position: relative; padding: 0 0 14px 36px; }
+      .steps li:last-child { padding-bottom: 0; }
+      .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--soft); border: 1px solid var(--line); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+      .steps button { margin-top: 6px; }
+      .notice { margin-top: 10px; font-weight: 600; color: var(--green); }
+      .error { color: var(--red); }
+      .past { margin: 0 0 8px; padding-left: 10px; border-left: 3px solid var(--tone); }
       .tag { font-size: 12px; font-weight: 600; color: var(--muted); }
-      .tag[data-state='new'] { color: var(--green); }
       #result { margin: 12px 0; }
       #result[data-kind='jobs'] #kind { color: var(--green); }
       #result[data-kind='check'] #kind { color: var(--red); }
@@ -58,10 +86,9 @@
     </style>
   </head>
   <body>
-    <h1>Job Scrapers</h1>
     <div id="sites"></div>
     <details id="tools">
-      <summary>Check a page</summary>
+      <summary>Check a page (for troubleshooting)</summary>
       <button id="analyze">Analyze this page</button>
       <div id="result" hidden aria-live="polite">
         <div id="kind"></div>
@@ -78,7 +105,7 @@
       </div>
     </details>
     <details id="settings">
-      <summary>Settings</summary>
+      <summary>Settings (Google key and sheet)</summary>
       <label>Google key (JSON or base64)
         <textarea id="key" rows="3" autocomplete="off" spellcheck="false"></textarea>
       </label>

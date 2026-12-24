@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Job Scrapers",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Reads job sites whose bot check you pass by hand.",
   "minimum_chrome_version": "123",
   "permissions": ["alarms", "scripting", "sidePanel", "storage"],
