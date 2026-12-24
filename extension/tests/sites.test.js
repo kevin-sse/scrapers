@@ -74,3 +74,21 @@ test('a new site gets its own row, turned off, when you first run it', { timeout
   assert.equal(browser.sheet.Scrapers.filter(r => r[0] === 'purposejobs').length, 1);
   assert.equal(sheetRow('remoterocketship').enabled, 'FALSE', 'other rows stay as they are');
 });
+
+test('Refresh shows an edit made in the sheet a moment ago', { timeout: 60_000 }, async () => {
+  const [header] = browser.sheet.Scrapers;
+  const cells = { site: 'jobgether', scraper: 'scrapers', enabled: 'FALSE', status: 'disabled' };
+  const added = header.map(name => cells[name] ?? '');
+  browser.sheet.Scrapers.push(added);
+  const pill = () => chrome.evaluate("[...document.querySelectorAll('.other')].find(o => o.textContent.startsWith('jobgether'))?.querySelector('.pill').textContent");
+  const refresh = () => chrome.evaluate("document.querySelector('#refresh').click()");
+  await refresh();
+  await chrome.until('off', async () => (await pill()) === 'off');
+
+  added[header.indexOf('enabled')] = 'TRUE';
+  await chrome.until('button is back', () => chrome.evaluate("!document.querySelector('#refresh').disabled"));
+  await refresh();
+  await chrome.until('on', async () => (await pill()) === 'on, waiting for its next run');
+  assert.match(await chrome.evaluate("document.querySelector('#synced').textContent"), /^Sheet read /);
+  assert.equal(await chrome.evaluate("document.querySelector('#sync-error').textContent"), '');
+});

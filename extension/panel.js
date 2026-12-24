@@ -426,8 +426,11 @@ function siteCard(site, run, search, defaults) {
 /** The sites the other scrapers read, so every site is visible in one place. */
 function otherCard(others) {
   const rows = others.map(o => {
-    const state = !o.enabled ? 'stopped' : o.status === 'ok' ? 'done' : 'problem';
-    const row = box('other', make('b', o.site), make('span', o.enabled ? o.status || 'not run yet' : 'off', 'pill'));
+    // Just switched on, the row says "disabled" until the site's next run.
+    const waiting = !o.status || o.status === 'disabled';
+    const state = !o.enabled ? 'stopped' : waiting ? 'idle' : o.status === 'ok' ? 'done' : 'problem';
+    const label = !o.enabled ? 'off' : waiting ? 'on, waiting for its next run' : o.status;
+    const row = box('other', make('b', o.site), make('span', label, 'pill'));
     row.append(make('div', [o.lastRunAt && time(o.lastRunAt), o.counts].filter(Boolean).join(' · '), 'muted'));
     row.dataset.state = state;
     return row;
@@ -442,7 +445,8 @@ async function showSites() {
   const runs = await Promise.all(names.map(getRun));
   const searches = await Promise.all([...names, ...studied].map(getSearch));
   views = (await chrome.storage.local.get('views')).views ?? {};
-  const { others = [], defaultCriteria } = await chrome.storage.local.get(['others', 'defaultCriteria']);
+  const { others = [], defaultCriteria, syncedAt } = await chrome.storage.local.get(['others', 'defaultCriteria', 'syncedAt']);
+  el('synced').textContent = syncedAt ? `Sheet read ${time(syncedAt)}` : 'Sheet not read yet';
   const cards = names.map((site, i) => siteCard(site, runs[i], searches[i], defaultCriteria));
   const toAdd = studied.map((site, i) => studiedCard(site, searches[names.length + i], defaultCriteria));
   const needsYou = card => NEEDS_YOU.includes(card.dataset.state);
@@ -554,12 +558,23 @@ async function showSettings() {
   if (settings) el('key').placeholder = 'Saved. Paste a new key to replace it.';
 }
 
+/** Reads the Scrapers tab again; cards redraw by themselves when it has changed. */
+async function refresh() {
+  el('refresh').disabled = true;
+  el('refresh').textContent = 'Refreshing…';
+  const { error } = await chrome.runtime.sendMessage({ action: 'refresh' }).catch(e => ({ error: e.message }));
+  el('sync-error').textContent = error ? `Sheet not read: ${error}` : '';
+  el('refresh').disabled = false;
+  el('refresh').textContent = 'Refresh';
+}
+
 showSettings();
 showSites();
-chrome.runtime.sendMessage({ action: 'refresh' });
+refresh();
 // Any message starts the worker, which then corrects the badge and interrupted runs.
 chrome.runtime.sendMessage({ action: 'wake' });
 chrome.storage.local.onChanged.addListener(showSites);
+el('refresh').addEventListener('click', refresh);
 el('connect').addEventListener('click', connectSheets);
 el('forget').addEventListener('click', forget);
 el('analyze').addEventListener('click', analyze);

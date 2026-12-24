@@ -97,9 +97,9 @@ export async function registerSite(site) {
 /** Reads every row again, so the panel shows edits made in the sheet. */
 export async function refreshAll() {
   const settings = await loadSettings();
-  if (!settings) return;
+  if (!settings) throw new Error('Add your Google key in Settings first.');
   const grid = await readGrid(await connect(settings.account), settings.jobsSheetId);
-  await chrome.storage.local.set({ others: otherSites(grid), defaultCriteria: defaultCriteria(grid) });
+  await chrome.storage.local.set({ others: otherSites(grid), defaultCriteria: defaultCriteria(grid), syncedAt: Date.now() });
   for (const site of Object.keys(SITES)) {
     const { pending } = await getRun(site);
     if (!hasSite(grid, site)) {

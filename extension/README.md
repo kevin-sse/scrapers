@@ -35,7 +35,7 @@ can see, and leaves it open.
 `extension` and `enabled` = TRUE, it runs at `next_run_at` while Chrome is open,
 and writes its status to the row. A waiting
 check shows as `needs_check`. Edit `next_run_at` to run sooner (noticed within
-10 minutes); set `enabled` to FALSE to stop. The switch in the panel
+10 minutes); set `enabled` to FALSE to stop. **Refresh** in the panel reads it at once. The switch in the panel
 does the same and updates the sheet.
 
 **Check every:** the menu in each card offers 1, 6 or 24 hours or 7 days. It

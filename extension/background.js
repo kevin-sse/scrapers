@@ -332,9 +332,11 @@ chrome.alarms.onAlarm.addListener(({ name }) => {
   if (name === ALARM) tick();
 });
 // Sent by the panel once the Google key works, so the first run doesn't wait for the alarm.
-chrome.runtime.onMessage.addListener(({ action }) => {
+chrome.runtime.onMessage.addListener(({ action }, _sender, reply) => {
   if (action === 'tick') tick();
-  if (action === 'refresh') refreshAll().catch(e => console.warn(`rows not read: ${e.message}`));
+  if (action !== 'refresh') return false;
+  refreshAll().then(() => reply({}), e => reply({ error: e.message }));
+  return true; // the reply comes later
 });
 chrome.alarms.get(ALARM).then(alarm => alarm ?? chrome.alarms.create(ALARM, { periodInMinutes: 1 }));
 

@@ -41,7 +41,10 @@
       .muted { color: var(--muted); font-size: 13px; }
       .card, body > details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; }
       [hidden] { display: none !important; }
-      #overview { margin: 0 2px 8px; }
+      #top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 2px 10px; }
+      #refresh { padding: 6px 12px; }
+      #sync-error { margin: 0 2px 10px; }
+      #sync-error:empty { display: none; }
       .card { border-left: 4px solid var(--tone); }
       .body { padding: 2px 14px 14px; }
       .body > * + * { margin-top: 12px; }
@@ -100,7 +103,11 @@
     </style>
   </head>
   <body>
-    <div id="overview" class="muted"></div>
+    <div id="top">
+      <div class="muted"><div id="overview"></div><div id="synced"></div></div>
+      <button id="refresh" title="Read the Scrapers tab again">Refresh</button>
+    </div>
+    <p id="sync-error" class="error" aria-live="polite"></p>
     <div id="sites"></div>
     <details id="tools">
       <summary>Check a page (for troubleshooting)</summary>
