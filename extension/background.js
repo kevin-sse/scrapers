@@ -40,6 +40,7 @@ async function watch(site, runId, tabId, page, checkGraceMs) {
   const deadline = Date.now() + LOAD_LIMIT_MS;
   let checkSince = null;
   let unknownSince = null;
+  let otherPage = null;
   while (Date.now() < deadline) {
     if ((await getRun(site)).runId !== runId) return null;
     const tab = await chrome.tabs.get(tabId).catch(() => null);
@@ -47,7 +48,9 @@ async function watch(site, runId, tabId, page, checkGraceMs) {
     // Fails while the page is changing; the next poll tries again.
     const facts = tab.status === 'complete' && (await runInPage(tabId, collectFacts).catch(() => null));
     // Just after moving on, the tab still shows the previous page.
-    if (facts && (page === 1 || SITES[site].pageNumber(facts.url) === page)) {
+    const shown = facts && page > 1 ? SITES[site].pageNumber(facts.url) : page;
+    otherPage = facts && shown !== page ? shown : null;
+    if (facts && shown === page) {
       const { kind, message } = classify(facts);
       if (facts.nextDataJobs > 0 && kind === 'jobs') return { kind, message };
       if (facts.nextDataJobs === 0 && (page > 1 || !facts.jobCards)) return { kind: 'empty', message };
@@ -64,7 +67,10 @@ async function watch(site, runId, tabId, page, checkGraceMs) {
     }
     await sleep(POLL_MS);
   }
-  return { kind: 'problem', message: 'The page did not load within a minute.' };
+  const message = otherPage
+    ? `The site showed page ${otherPage} instead.`
+    : 'The page did not load within a minute.';
+  return { kind: 'problem', message };
 }
 
 /** Reads from the run's current page to the last one, or until a check needs you. */
@@ -153,7 +159,7 @@ async function finish(site, runId, { tabId, pages, jobs, problem: pageProblem },
       message += ` Saved ${saved.added} to the ${saved.tab} tab.`;
     } catch (e) {
       problem = `Not saved: ${e.message}`;
-      message = `${problem} Click Try saving again. ${summary}`;
+      message = `${problem} Click Try saving again. ${message}`;
     }
     if ((await getRun(site)).runId !== runId) return;
   }

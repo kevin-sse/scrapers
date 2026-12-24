@@ -65,4 +65,4 @@ test('a recorded search is what every later run opens', { timeout: 120_000 }, as
 
 test('startup.jobs has a card with its own recorded search', () =>
   chrome.until('card', () => chrome.evaluate(
-    "document.querySelectorAll('[data-site=startupjobs] button').length === 3")));
+    "document.querySelectorAll('[data-site=startupjobs] .body button').length === 3")));

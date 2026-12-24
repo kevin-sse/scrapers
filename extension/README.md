@@ -24,6 +24,10 @@ wins over `url` in the criteria cell and is kept in this Chrome only. Cookies an
 sign-ins need no recording, because the pages open in the same Chrome. A site that
 keeps its filters only inside the open tab would need its own handling.
 
+**Cards** stay closed while a site is fine and open when it needs you (a bot
+check, a problem, or a site still being added); those come first. Click a card's
+head to open or close it.
+
 **Run now** reads in a background tab. **Open and read** does the same in a tab you
 can see, and leaves it open.
 

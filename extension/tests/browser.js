@@ -144,7 +144,7 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
       // The panel redraws a moment after the run changes, so the button may not be there yet.
       click: action =>
         until(`button ${action}`, () =>
-          evaluate(`(b => Boolean(b) && (b.click(), true))(document.querySelector('[data-action="${action}"]:not(:disabled)'))`)),
+          evaluate(`(b => Boolean(b) && (b.click(), true))(document.querySelector('[data-site=remoterocketship] [data-action="${action}"]:not(:disabled)'))`)),
       async setUp() {
         const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
         const creds = JSON.stringify({ type: 'service_account', client_email: 'robot@example.com', private_key: pem });

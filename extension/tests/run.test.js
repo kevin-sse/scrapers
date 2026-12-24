@@ -17,6 +17,10 @@ test('a bot check waits for you, survives a restart and resumes', { timeout: 120
   await chrome.click('start');
   await chrome.untilState('check');
   await chrome.until('red badge', async () => (await chrome.badge()) === '1');
+  const expanded = value =>
+    chrome.until(`card open: ${value}`, () =>
+      chrome.evaluate(`document.querySelector('[data-site=remoterocketship] [aria-expanded]').getAttribute('aria-expanded') === '${value}'`));
+  await expanded(true);
   await sleep(3000);
   assert.equal(browser.loads.length, 1, 'the page is left alone while it waits');
 
@@ -41,6 +45,9 @@ test('a bot check waits for you, survives a restart and resumes', { timeout: 120
   await chrome.untilState('problem');
   const failed = await chrome.run();
   assert.match(failed.message, /^Not saved/);
+  await expanded(true);
+  await chrome.click('fold');
+  await expanded(false);
   assert.deepEqual(failed.jobs.map(j => j.decision.state), ['new', 'saved', 'filtered']);
   assert.equal(failed.history[0].check, 'you');
   await chrome.until('badge cleared', async () => (await chrome.badge()) === '');
@@ -50,6 +57,7 @@ test('a bot check waits for you, survives a restart and resumes', { timeout: 120
   await chrome.click('save');
   await chrome.untilState('done');
   assert.match((await chrome.run()).message, /^Saved 1 new/);
+  await expanded(false);
   assert.equal(browser.loads.length, visits, 'saving again does not open the site');
   assert.equal(await chrome.evaluate("document.querySelectorAll('[data-action=save]').length"), 0);
   const [, ...tabs] = Object.keys(browser.sheet);
@@ -68,4 +76,5 @@ test('a bot check waits for you, survives a restart and resumes', { timeout: 120
   await chrome.click('start');
   await chrome.untilState('problem');
   assert.match((await chrome.run()).history[0].message, /refused/);
+  await expanded(true); // a new problem opens a card you had closed
 });

@@ -80,7 +80,7 @@ function jobItem(job) {
 }
 
 const time = iso =>
-  new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 const opened = new Set(); // sections you opened, kept while the card is drawn again
 
@@ -135,15 +135,39 @@ function box(className, ...parts) {
   return div;
 }
 
-function cardWithHead(site, { LABEL, START_URL }, look, label) {
+const NEEDS_YOU = ['check', 'problem', 'setup'];
+let views = {}; // {key, open} by site: cards you opened or closed yourself
+
+/** Open when the site needs you, unless you closed it since; other sites stay as you left them. */
+function isOpen(site, look, finishedAt) {
+  const needsYou = NEEDS_YOU.includes(look);
+  const key = needsYou ? `${look}:${finishedAt ?? ''}` : 'fine';
+  const view = views[site];
+  return { key, open: view?.key === key ? view.open : needsYou };
+}
+
+/** A card whose head opens and closes the rest: {card, body}. */
+function foldingCard(site, { LABEL }, look, label, summary, finishedAt) {
   const card = make('section', '', 'card');
   card.dataset.site = site;
   card.dataset.state = look;
   const logo = make('span', LABEL[0].toUpperCase(), 'logo');
   logo.setAttribute('aria-hidden', 'true');
-  const names = line(make('h2', LABEL), make('div', new URL(START_URL).host, 'muted'));
-  card.append(box('head', logo, names, make('span', label, 'pill')));
-  return card;
+  const names = make('span', '', 'names');
+  names.append(make('b', LABEL), make('span', summary, 'muted'));
+  const { key, open } = isOpen(site, look, finishedAt);
+  const head = make('button', '', 'head');
+  head.dataset.action = 'fold';
+  head.setAttribute('aria-expanded', String(open));
+  head.append(logo, names, make('span', label, 'pill'));
+  head.addEventListener('click', () =>
+    chrome.storage.local.set({ views: { ...views, [site]: { key, open: !open } } }));
+  const title = make('h2', '');
+  title.append(head);
+  const body = make('div', '', 'body');
+  body.hidden = !open;
+  card.append(title, body);
+  return { card, body };
 }
 
 const notices = new Map(); // what the last click on Record or Copy report did, by site
@@ -206,21 +230,19 @@ function noticeOf(site) {
 
 function searchBox(site, search) {
   const url = search?.url ?? SITES[site].START_URL;
-  return box(
-    'panel',
-    make('h3', 'Your search'),
-    make('div', search ? `Recorded ${time(search.recordedAt)}` : 'Built-in search. Nothing recorded yet.', 'muted'),
+  return section(
+    `${site}:search`,
+    search ? `Your search (recorded ${time(search.recordedAt)})` : 'Your search (built-in)',
     chips(site, url),
     make('p', 'To change it: set filters on the site, then click Record.', 'muted'),
     recordButton(site),
-    ...noticeOf(site),
   );
 }
 
 function studiedCard(site, search) {
   const { LABEL, START_URL } = STUDIED[site];
-  const card = cardWithHead(site, STUDIED[site], 'setup', 'Not ready');
-  card.append(make('div', 'This site can\'t be read yet. These steps give the details needed to add it.', 'status'));
+  const { card, body } = foldingCard(site, STUDIED[site], 'setup', 'Not ready', 'Needs a page report from you');
+  body.append(make('div', 'This site can\'t be read yet. These steps give the details needed to add it.', 'status'));
   const open = make('button', 'Open site', 'primary');
   open.dataset.action = 'open';
   open.addEventListener('click', () => chrome.tabs.create({ url: search?.url ?? START_URL }));
@@ -241,25 +263,46 @@ function studiedCard(site, search) {
     step.append(make('div', text), button);
     steps.append(step);
   }
-  card.append(steps, ...noticeOf(site));
+  body.append(steps, ...noticeOf(site));
   return card;
+}
+
+// Jobs this run saved still count as new to you.
+const groupOf = decision => (decision?.savedNow ? 'new' : decision?.state);
+
+/** The line under the site's name, which is all a closed card shows. */
+function summaryText(run, look) {
+  if (look === 'reading') return run.message;
+  if (look === 'check') return 'Pass the bot check, then click Resume';
+  const jobs = (run.jobs ?? []).filter(j => j.decision);
+  const found = jobs.length ? `${jobs.filter(j => groupOf(j.decision) === 'new').length} new` : '';
+  const { active, nextRunAt } = run.schedule ?? {};
+  const next = active ? `next run about ${time(nextRunAt)}` : 'automatic runs off';
+  return [found, next].filter(Boolean).join(' · ');
 }
 
 function siteCard(site, run, search) {
   const look = lookOf(run.state, run.message);
-  const card = cardWithHead(site, SITES[site], look, RUN_LABELS[look]);
+  const summary = summaryText(run, look);
+  const { card, body } = foldingCard(site, SITES[site], look, RUN_LABELS[look], summary, run.finishedAt);
   const words = line(make('h3', 'Automatic runs'), make('div', scheduleText(run), 'muted'));
-  card.append(box('panel auto', words, siteSwitch(site, run)));
-  if (run.switchError) card.append(make('div', run.switchError, 'notice error'));
+  body.append(box('panel auto', words, siteSwitch(site, run)));
+  if (run.switchError) body.append(make('div', run.switchError, 'notice error'));
 
   const jobs = run.jobs ?? [];
-  // Jobs this run saved still count as new to you.
-  const groupOf = d => (d?.savedNow ? 'new' : d?.state);
   const group = state => jobs.filter(j => groupOf(j.decision) === state);
   const unsaved = jobs.filter(j => j.decision?.state === 'new').length;
   const decided = jobs.some(j => j.decision);
   if (run.state !== 'done' || !decided) {
-    card.append(make('div', run.message || 'Click Run now to read this site.', 'status'));
+    const status = make('div', run.message || 'Click Run now to read this site.', 'status');
+    if (look === 'problem') {
+      // Saving afterwards replaces the message, but the reason is still in the history.
+      const reason = run.history[0]?.message ?? run.message;
+      status.replaceChildren(make('b', 'What happened: '), reason);
+      if (reason !== run.message) status.append(line(run.message));
+      status.append(make('div', 'Click Run now to try again. Past runs are in History below.', 'muted'));
+    }
+    body.append(status);
   }
   if (decided) {
     const counts = make('div', '', 'counts');
@@ -268,7 +311,7 @@ function siteCard(site, run, search) {
       count.dataset.state = state;
       counts.append(count);
     }
-    card.append(counts);
+    body.append(counts);
   }
 
   const buttons = [...BUTTONS[run.state]];
@@ -277,13 +320,13 @@ function siteCard(site, run, search) {
     buttons.unshift(['save', `Try saving again (${unsaved})`]);
   }
   const row = box('buttons', ...buttons.map(([action, label]) => actionButton(site, action, label)));
-  card.append(row, searchBox(site, search));
+  body.append(row, ...noticeOf(site), searchBox(site, search));
 
   for (const [state, label] of Object.entries(JOB_GROUPS)) {
     const list = document.createElement('ol');
     list.append(...group(state).map(jobItem));
     if (list.childElementCount) {
-      card.append(section(`${site}:${state}`, `${label} (${list.childElementCount})`, list));
+      body.append(section(`${site}:${state}`, `${label} (${list.childElementCount})`, list));
     }
   }
   if (run.history.length) {
@@ -295,7 +338,7 @@ function siteCard(site, run, search) {
       entry.className = 'past';
       return entry;
     });
-    card.append(section(`${site}:history`, 'History', ...past));
+    body.append(section(`${site}:history`, 'History', ...past));
   }
   return card;
 }
@@ -305,10 +348,19 @@ async function showSites() {
   const studied = Object.keys(STUDIED);
   const runs = await Promise.all(names.map(getRun));
   const searches = await Promise.all([...names, ...studied].map(getSearch));
-  el('sites').replaceChildren(
+  views = (await chrome.storage.local.get('views')).views ?? {};
+  const cards = [
     ...names.map((site, i) => siteCard(site, runs[i], searches[i])),
     ...studied.map((site, i) => studiedCard(site, searches[names.length + i])),
-  );
+  ];
+  const needsYou = card => NEEDS_YOU.includes(card.dataset.state);
+  const waiting = cards.filter(needsYou);
+  el('overview').textContent = `${cards.length} sites · ${waiting.length ? `${waiting.length} need attention` : 'all fine'}`;
+  // The browser drops the focus when a card is drawn again.
+  const { action } = document.activeElement?.dataset ?? {};
+  const site = document.activeElement?.closest('[data-site]')?.dataset.site;
+  el('sites').replaceChildren(...waiting, ...cards.filter(c => !needsYou(c)));
+  if (action && site) document.querySelector(`[data-site="${site}"] [data-action="${action}"]`)?.focus();
 }
 
 function show(kind, message, report = '') {
