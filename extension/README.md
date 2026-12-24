@@ -18,6 +18,15 @@ anything.
 After a run, **Save** adds the new jobs to today's tab of the scrapers sheet;
 the next Scrape run merges them into Jobs.
 
+**Your search:** set the filters on the site, then click **Record this search**.
+From then on every run, by hand or by timer, opens that address from page 1. It
+wins over `url` in the criteria cell and is kept in this Chrome only. Cookies and
+sign-ins need no recording, because the pages open in the same Chrome. A site that
+keeps its filters only inside the open tab would need its own handling.
+
+**Run now** reads in a background tab. **Open page** does the same in a tab you
+can see, and leaves it open.
+
 **By itself:** when the site's row in the `Scrapers` tab has `scraper` =
 `extension` and `enabled` = TRUE, it runs at `next_run_at` while Chrome is open,
 saves new jobs without a click, and writes its status to the row. A waiting
@@ -26,7 +35,8 @@ check shows as `needs_check`. Edit `next_run_at` to run sooner (noticed within
 does the same and updates the sheet.
 
 Waits vary: the next run comes `interval_hours` ± 20% later, and pages are 5-15
-seconds apart. A run stops early once half a page was already read last time.
+seconds apart. A run stops early once half a page was already read last time,
+if the search is sorted newest first.
 
 **Settings:** paste the service account key (JSON or base64) and the Jobs sheet
 link. The key's text isn't kept: Chrome stores it as a key that can sign but
@@ -34,9 +44,10 @@ not be exported. It still sits unencrypted in the Chrome profile folder, so
 treat that folder like `.env`. It asks Google for
 read-only access, except while saving jobs or status.
 
-**A new site:** add its address to `STUDIED` in `sites.js` and to
-`host_permissions`. "Check a page" then reports how its pages are built, which is
-what a reader needs. Nothing is read or saved there yet.
+**A new site:** add it to `STUDIED` in `sites.js` and to `host_permissions`. It
+gets a card that can record and open a search, and **Copy report** says how its
+pages are built, which is what a reader needs. No jobs are read or saved there
+yet.
 
 **Shared rules:** `urls.js`, `location.js`, `criteria.js`, `rows.js` and `rocketship.js`
 copy rules from `src/scrapers/`. After changing a rule in Python, run

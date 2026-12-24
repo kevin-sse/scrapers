@@ -31,6 +31,7 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
   const sheet = values(maxPages, row);
   const dir = mkdtempSync(join(tmpdir(), 'extension-'));
   const loads = []; // page numbers asked for, in order
+  const addresses = []; // and their query strings
   let signIns = 0;
   const scopes = [];
   const scopeOf = body => {
@@ -82,6 +83,7 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
     if (!url.pathname.startsWith('/remote-jobs')) return res.writeHead(404).end();
     const number = Number(url.searchParams.get('page'));
     loads.push(number);
+    addresses.push(url.search);
     const [status, html] = serve(number);
     return res.writeHead(status, { 'content-type': 'text/html; charset=utf-8' }).end(html);
   });
@@ -168,6 +170,7 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
   return {
     launch,
     loads,
+    addresses,
     sheet,
     scopes,
     signIns: () => signIns,

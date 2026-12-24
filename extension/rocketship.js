@@ -4,11 +4,11 @@ import { clean, isCompanyForm } from './urls.js';
 
 export const SITE = 'remoterocketship';
 export const LABEL = 'Remote Rocketship';
-// The owner's own search: US, four engineering titles, mid and senior, companies up to 200 people.
+// Used until a search is recorded: US engineering jobs, mid and senior, added in the last 24 hours.
 export const START_URL =
   'https://www.remoterocketship.com/remote-jobs/?page=1&sort=DateAdded&locations=United+States' +
   '&jobTitle=Full-stack+Engineer%2CBackend+Engineer%2CFrontend+Engineer%2CSoftware+Engineer' +
-  '&seniority=mid%2Csenior&companySize=1%2C10-51%2C200-11%2C50';
+  '&seniority=mid%2Csenior&companySize=1%2C10-51%2C200-11%2C50&posted=1';
 export const MAX_PAGES = 3; // when the criteria cell has no max_pages
 export const OPTION_KEYS = ['url', 'max_pages'];
 const BASE = 'https://www.remoterocketship.com';
@@ -27,6 +27,11 @@ export function pageUrl(url, page) {
 }
 
 export const pageNumber = url => Number(new URL(url).searchParams.get('page') ?? 1);
+
+/** False for one job's or one company's page, which also list jobs. */
+export const isSearch = url => !/^\/(publicjobs|company)\//.test(new URL(url).pathname);
+
+export const isNewestFirst = url => new URL(url).searchParams.get('sort') === 'DateAdded';
 
 /** Runs inside the page, so it can use nothing defined outside itself. */
 export function collectJobs() {

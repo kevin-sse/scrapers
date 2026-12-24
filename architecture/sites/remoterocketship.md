@@ -14,10 +14,14 @@ The list page, newest first, with the filters in the URL (option `url`),
 pages 1 to `max_pages` (default 3, 20 jobs each):
 
 ```
-https://www.remoterocketship.com/?page=1&sort=DateAdded&locations=United+States
+https://www.remoterocketship.com/remote-jobs/?page=1&sort=DateAdded&locations=United+States
   &jobTitle=Full-stack+Engineer,Backend+Engineer,Frontend+Engineer,Software+Engineer
-  &seniority=mid,senior&companySize=1,10-51,200-11,50-201,500
+  &seniority=mid,senior&companySize=1,10-51,200-11,50&posted=1
 ```
+
+`posted=1` is the site's "last 24 hours" filter: if Chrome stays closed for more
+than a day, older jobs are missed. A search recorded in the extension replaces
+this address.
 
 ## What the site gives
 
@@ -50,4 +54,5 @@ Unused but useful later: `locationCountries`, `techStack`, `salaryEstimate`,
   row's `sheet` now points at the scrapers sheet (its old `Rocketship` sheet
   keeps the history, fully merged first); `job_scraper`'s workflow turned off.
 - 2026-12-21: row turned off; plain requests get a Cloudflare challenge.
+- 2026-12-23: the site moved its search to `/remote-jobs/` and added `posted`.
 - 2026-12-23: read by the browser extension, every 3 h (merger repo, D44).

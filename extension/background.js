@@ -2,6 +2,7 @@ import { classify, collectFacts } from './analyze.js';
 import { collectPage, decideAll, readSheets, runInPage, saveNew, summarize } from './reader.js';
 import { endRun, getRun, setRun } from './runs.js';
 import { isDue, noteRow, refresh, reportCheck, reportEnd, setEnabled } from './schedule.js';
+import { getSearch } from './searches.js';
 import { SITES } from './sites.js';
 
 // Each poll calls a Chrome API, which also keeps Chrome from stopping this worker mid-run.
@@ -49,7 +50,7 @@ async function watch(site, runId, tabId, page, checkGraceMs) {
     if (facts && (page === 1 || SITES[site].pageNumber(facts.url) === page)) {
       const { kind, message } = classify(facts);
       if (facts.nextDataJobs > 0 && kind === 'jobs') return { kind, message };
-      if (page > 1 && facts.nextDataJobs === 0) return { kind: 'empty', message };
+      if (facts.nextDataJobs === 0 && (page > 1 || !facts.jobCards)) return { kind: 'empty', message };
       if (kind === 'jobs' || kind === 'blocked') return { kind: 'problem', message };
       if (kind === 'check') {
         checkSince ??= Date.now();
@@ -68,9 +69,10 @@ async function watch(site, runId, tabId, page, checkGraceMs) {
 
 /** Reads from the run's current page to the last one, or until a check needs you. */
 async function readPages(site, runId, reading, resumedTab = null) {
-  let { page, maxPages, url, jobs, schedule, seen, criteriaKey } = await getRun(site);
-  // After a change in the criteria, jobs dropped before may now fit, so read everything again.
-  const usable = schedule?.active && seen?.criteriaKey === criteriaKey;
+  let { page, maxPages, url, jobs, schedule, seen, criteriaKey, visible } = await getRun(site);
+  // After a change in the criteria or the search, jobs dropped before may now fit, so read everything again.
+  const usable =
+    schedule?.active && seen?.criteriaKey === criteriaKey && SITES[site].isNewestFirst(url);
   const lastRun = new Set(usable ? seen.ids : []);
   let tabId = resumedTab?.id;
   let checkGraceMs = resumedTab ? 0 : CHECK_GRACE_MS;
@@ -78,7 +80,7 @@ async function readPages(site, runId, reading, resumedTab = null) {
   for (;;) {
     await setRun(site, { page, message: `Reading page ${page} of ${maxPages}…` });
     if (!tabId) {
-      tabId = (await chrome.tabs.create({ url: SITES[site].pageUrl(url, page), active: false })).id;
+      tabId = (await chrome.tabs.create({ url: SITES[site].pageUrl(url, page), active: Boolean(visible) })).id;
       await setRun(site, { tabId });
     }
     const view = await watch(site, runId, tabId, page, checkGraceMs);
@@ -131,11 +133,13 @@ async function fail(site, message, extra = {}) {
 /** Checks the jobs against the sheets and, on automatic sites, saves the new ones. */
 async function finish(site, runId, { tabId, pages, jobs, problem: pageProblem }, reading) {
   let problem = pageProblem;
-  if (!jobs.length) return fail(site, problem);
+  if (!jobs.length && problem) return fail(site, problem);
   await setRun(site, { message: 'Checking the jobs against your sheets…' });
   let decided = await decideAll(jobs, reading);
   if ((await getRun(site)).runId !== runId) return;
-  const summary = `${pages} ${pages === 1 ? 'page' : 'pages'}, ${summarize(decided)}`;
+  const summary = decided.length
+    ? `${pages} ${pages === 1 ? 'page' : 'pages'}, ${summarize(decided)}`
+    : 'The site has no jobs for this search right now.';
   let message = problem ? `${problem} Before that: ${summary}` : summary;
   const count = state => decided.filter(j => j.decision.state === state).length;
   const matched = decided.length - count('filtered');
@@ -170,18 +174,20 @@ async function finish(site, runId, { tabId, pages, jobs, problem: pageProblem },
 const saving = new Set();
 
 const actions = {
-  async start(site) {
+  /** `visible` opens the page in front of you instead of in the background. */
+  async start(site, { visible = false } = {}) {
     if (saving.has(site)) return;
     if (['reading', 'check'].includes((await getRun(site)).state)) return;
     const runId = crypto.randomUUID();
     const begin = { state: 'reading', message: 'Reading your sheets…', runId, sawCheck: 'none' };
-    await setRun(site, { ...begin, tabId: null, page: 1, jobs: [], startedAt: Date.now() });
+    await setRun(site, { ...begin, visible, tabId: null, page: 1, jobs: [], startedAt: Date.now() });
     const reading = await readSheets(site);
     if ((await getRun(site)).runId !== runId) return;
     await noteRow(site, reading.row);
-    const { url = SITES[site].START_URL, max_pages: maxPages = SITES[site].MAX_PAGES } =
-      reading.rules.source;
-    const criteriaKey = `${reading.row.defaultCriteria}\n${reading.row.criteria}`;
+    const { source } = reading.rules;
+    const url = (await getSearch(site))?.url ?? source.url ?? SITES[site].START_URL;
+    const maxPages = source.max_pages ?? SITES[site].MAX_PAGES;
+    const criteriaKey = [reading.row.defaultCriteria, reading.row.criteria, url].join('\n');
     await setRun(site, { url, maxPages, criteriaKey });
     await readPages(site, runId, reading);
   },
@@ -202,13 +208,15 @@ const actions = {
     await readPages(site, runId, reading, stale ? null : tab);
   },
 
+  /** Shows the page of the run in progress, or starts a run on a page you can see. */
   async open(site) {
     const run = await getRun(site);
+    if (!['reading', 'check'].includes(run.state)) return actions.start(site, { visible: true });
     const tab = await siteTab(run);
     if (tab) {
       await chrome.tabs.update(tab.id, { active: true });
       await chrome.windows.update(tab.windowId, { focused: true });
-    } else if (run.url) {
+    } else if (run.state === 'check') {
       const created = await chrome.tabs.create({ url: SITES[site].pageUrl(run.url, run.page) });
       await setRun(site, { tabId: created.id });
     }

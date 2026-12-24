@@ -3,6 +3,7 @@ import { readSite, sheetId } from './control.js';
 import { connect, importKey } from './google.js';
 import { collectPage, decideAll, readSheets, runInPage, summarize } from './reader.js';
 import { getRun } from './runs.js';
+import { getSearch, saveSearch } from './searches.js';
 import { clearSettings, loadSettings, saveSettings } from './settings.js';
 import { SITES, STUDIED } from './sites.js';
 import { isCompanyForm } from './urls.js';
@@ -22,11 +23,11 @@ const RUN_LABELS = {
   done: 'Done',
 };
 const BUTTONS = {
-  idle: [['start', 'Run now']],
-  reading: [['stop', 'Stop']],
+  idle: [['start', 'Run now'], ['open', 'Open page']],
+  reading: [['open', 'Show page'], ['stop', 'Stop']],
   check: [['open', 'Open page'], ['resume', 'Resume'], ['stop', 'Stop']],
-  problem: [['start', 'Run now']],
-  done: [['start', 'Run now']],
+  problem: [['start', 'Run now'], ['open', 'Open page']],
+  done: [['start', 'Run now'], ['open', 'Open page']],
 };
 const CHECK_LABELS = { none: '', auto: 'A bot check cleared by itself.', you: 'You passed a bot check.' };
 const JOB_GROUPS = { new: 'New', saved: 'Already saved', filtered: 'Filtered out' };
@@ -116,8 +117,85 @@ function scheduleText(run) {
   return `Next run about ${time(run.schedule.nextRunAt)}`;
 }
 
-function siteCard(site, run) {
+const notices = new Map(); // what the last click on Record or Copy report did, by site
+
+async function activeTab() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab;
+}
+
+// Chrome hides the address of any site the extension has no access to.
+const isOn = (tab, { START_URL }) => Boolean(tab?.url) && new URL(tab.url).origin === new URL(START_URL).origin;
+
+/** Keeps the address of the page in front of you; throws when it isn't a search. */
+async function recordSearch(site) {
+  const module = SITES[site] ?? STUDIED[site];
+  const tab = await activeTab();
+  if (!isOn(tab, module)) throw new Error(`Open your ${module.LABEL} search in this window first.`);
+  const facts = await runInPage(tab.id, collectFacts);
+  const { kind } = classify(facts);
+  if (kind === 'check' || kind === 'blocked') throw new Error('This page is a bot check or a block, not a search.');
+  if (!SITES[site]) return saveSearch(site, facts.url);
+  if (!module.isSearch(facts.url) || (kind !== 'jobs' && facts.nextDataJobs !== 0)) {
+    throw new Error('This page is not a job search. Open the list of jobs first.');
+  }
+  return saveSearch(site, module.pageUrl(facts.url, 1));
+}
+
+function noticeButton(site, action, label, work, success) {
+  const button = make('button', label);
+  button.dataset.action = action;
+  button.addEventListener('click', async () => {
+    try {
+      await work();
+      notices.set(site, { text: success });
+    } catch (e) {
+      notices.set(site, { text: `Nothing changed: ${e.message}`, error: true });
+    }
+    showSites();
+  });
+  return button;
+}
+
+const recordButton = site =>
+  noticeButton(site, 'record', 'Record this search', () => recordSearch(site), SITES[site] ? 'Recorded. Every run now opens this search.' : 'Recorded. Open page now opens this search.');
+
+function searchParts(site, search) {
+  const { START_URL } = SITES[site] ?? STUDIED[site];
+  const url = search?.url ?? START_URL;
+  const title = search ? `Search recorded ${time(search.recordedAt)}` : 'Search: nothing recorded yet';
+  const filters = [...new URL(url).searchParams].filter(([name]) => name !== 'page');
+  const rows = filters.map(([name, value]) => line(make('b', `${name}: `), value.replaceAll(',', ', ')));
+  const parts = [section(`${site}:search`, title, ...rows, line(link(url, 'Address')))];
+  const notice = notices.get(site);
+  if (notice) parts.unshift(make('div', notice.text, notice.error ? 'error' : 'muted'));
+  return parts;
+}
+
+function studiedCard(site, search) {
   const card = make('section', '', 'card');
+  const { LABEL, START_URL } = STUDIED[site];
+  card.append(line(make('strong', LABEL), make('span', 'No reader yet', 'pill')));
+  card.append(make('p', 'Jobs here can\'t be read yet. Open your search, record it, then copy the report.'));
+  const open = make('button', 'Open page', 'primary');
+  open.dataset.action = 'open';
+  open.addEventListener('click', () => chrome.tabs.create({ url: search?.url ?? START_URL }));
+  const report = noticeButton(site, 'report', 'Copy report', async () => {
+    if (!isOn(await activeTab(), STUDIED[site])) throw new Error(`Open a ${LABEL} page in this window first.`);
+    await analyze();
+    if (!el('report').textContent) throw new Error(el('message').textContent);
+    await navigator.clipboard.writeText(el('report').textContent);
+  }, 'Report copied.');
+  const row = line(open, recordButton(site), report);
+  row.className = 'buttons';
+  card.append(row, ...searchParts(site, search));
+  card.dataset.site = site;
+  return card;
+}
+
+function siteCard(site, run, search) {
+  const card = make('section', '', 'card');
+  card.dataset.site = site;
   card.dataset.state = run.state;
   const names = line(make('strong', SITES[site].LABEL), make('span', RUN_LABELS[run.state], 'pill'));
   const head = line(names, siteSwitch(site, run));
@@ -148,9 +226,9 @@ function siteCard(site, run) {
   if (unsaved && ['done', 'problem'].includes(run.state)) {
     buttons.unshift(['save', `Save ${unsaved} new jobs`]);
   }
-  const row = line(...buttons.map(([action, label]) => actionButton(site, action, label)));
+  const row = line(...buttons.map(([action, label]) => actionButton(site, action, label)), recordButton(site));
   row.className = 'buttons';
-  card.append(row);
+  card.append(row, ...searchParts(site, search));
 
   for (const [state, label] of Object.entries(JOB_GROUPS)) {
     const list = document.createElement('ol');
@@ -173,8 +251,13 @@ function siteCard(site, run) {
 
 async function showSites() {
   const names = Object.keys(SITES);
+  const studied = Object.keys(STUDIED);
   const runs = await Promise.all(names.map(getRun));
-  el('sites').replaceChildren(...names.map((site, i) => siteCard(site, runs[i])));
+  const searches = await Promise.all([...names, ...studied].map(getSearch));
+  el('sites').replaceChildren(
+    ...names.map((site, i) => siteCard(site, runs[i], searches[i])),
+    ...studied.map((site, i) => studiedCard(site, searches[names.length + i])),
+  );
 }
 
 function show(kind, message, report = '') {
@@ -188,10 +271,9 @@ function show(kind, message, report = '') {
 }
 
 async function analyze() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  // Chrome hides the URL of any site the extension has no access to.
-  const site = tab?.url && Object.keys(SITES).find(s => tab.url.startsWith(new URL(SITES[s].START_URL).origin));
-  const studied = tab?.url && STUDIED.includes(new URL(tab.url).origin);
+  const tab = await activeTab();
+  const site = Object.keys(SITES).find(s => isOn(tab, SITES[s]));
+  const studied = Object.values(STUDIED).some(s => isOn(tab, s));
   if (!site && !studied) {
     show('error', 'Open a Remote Rocketship or startup.jobs page first.');
     return;
