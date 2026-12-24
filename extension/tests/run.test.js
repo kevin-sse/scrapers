@@ -35,7 +35,6 @@ test('a bot check waits for you, survives a restart and resumes', { timeout: 120
   await chrome.until('page open', async () => (await chrome.siteTabs()).length === 1);
   page = 'jobs';
   await chrome.reloadSite(); // stands in for you passing the check
-  await sleep(500);
   await chrome.click('resume');
   await chrome.untilState('done');
   const done = await chrome.run();

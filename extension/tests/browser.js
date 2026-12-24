@@ -139,7 +139,10 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
       siteTabs,
       run,
       badge: () => evaluate('chrome.action.getBadgeText({})'),
-      click: action => evaluate(`document.querySelector('[data-action="${action}"]').click()`),
+      // The panel redraws a moment after the run changes, so the button may not be there yet.
+      click: action =>
+        until(`button ${action}`, () =>
+          evaluate(`(b => Boolean(b) && (b.click(), true))(document.querySelector('[data-action="${action}"]:not(:disabled)'))`)),
       async setUp() {
         const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
         const creds = JSON.stringify({ type: 'service_account', client_email: 'robot@example.com', private_key: pem });
@@ -159,7 +162,12 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
       },
       async reloadSite() {
         const [tab] = await siteTabs();
-        await send('Page.reload', {}, await attach(tab.targetId));
+        const session = await attach(tab.targetId);
+        const value = async expression =>
+          (await send('Runtime.evaluate', { expression, returnByValue: true }, session)).result.value;
+        await value('window.old = true');
+        await send('Page.reload', {}, session);
+        await until('page reloaded', () => value("!window.old && document.readyState === 'complete'"));
       },
       async close() {
         await send('Browser.close').catch(() => {});

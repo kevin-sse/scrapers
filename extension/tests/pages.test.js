@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 
-import { PAGES, sleep, startBrowserTest } from './browser.js';
+import { PAGES, startBrowserTest } from './browser.js';
 
 const [, html] = PAGES.jobs;
 const EMPTY = [200, html.replace(/("initialJobOpenings": )\[.*\](?=\}\})/s, '$1[]')];
@@ -25,7 +25,6 @@ test('reads page after page, resumes on the page with the check, stops at the en
 
   second = jobsOn(2);
   await chrome.reloadSite(); // stands in for you passing the check
-  await sleep(500);
   await chrome.click('resume');
   await chrome.untilState('done');
   const done = await chrome.run();
