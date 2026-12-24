@@ -106,13 +106,16 @@ def test_ats_links_reads_each_link_form() -> None:
         "https://job-boards.greenhouse.io/beta/jobs/1 "
         '<a href="https:&#x2F;&#x2F;jobs.lever.co&#x2F;gamma&#x2F;9"> '
         "https://jobs.ashbyhq.com/Delta%20Co/abc https://jobs.eu.lever.co/euonly "
-        "https://boards.greenhouse.io/embed"
+        "https://boards.greenhouse.io/embed https://acme-co.applytojob.com/apply/x1/Dev "
+        "https://recruiting.paylocity.com/recruiting/jobs/All/76bcc424-026d-4675-ae29-6b7421f8fb19/Co"
     )
     assert list(ats_links(text)) == [
         ("greenhouse", "acme"),
         ("greenhouse", "beta"),
         ("lever", "gamma"),
         ("ashby", "Delta Co"),
+        ("jazzhr", "acme-co"),
+        ("paylocity", "76bcc424-026d-4675-ae29-6b7421f8fb19"),
     ]
 
 
@@ -251,3 +254,22 @@ def test_discovery_pages_offer_the_boards_they_link_to() -> None:
     counts = discover(FakeSheets(), JOBS, reg, http, SOURCES, resolve(DEFAULT, ""), {}, NOW)
     assert "pages 2" in counts
     assert http.requests[3] == ("https://www.theimpactengine.com/jobs", None)
+
+
+def test_discovery_opens_paylocity_jobs_to_learn_the_board_unless_its_row_is_off() -> None:
+    guid = "76bcc424-026d-4675-ae29-6b7421f8fb19"
+    job = "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4725032"
+    for enabled in ("TRUE", "FALSE"):
+        fake = sheets([])
+        fake.put_tab(JOBS, "2026-12-04", [["job_id", "apply_links"], ["1", job]])
+        rows = [row("discovery", every="168"), row("paylocity", enabled=enabled, every="24")]
+        fake.put_tab(JOBS, "Scrapers", fake.grid(JOBS, "Scrapers") + rows)
+        board = fixture_text("paylocity.html")
+        replies: list[Any] = [{"hits": []}, [], "", ""]
+        if enabled == "TRUE":
+            replies = [f"PrivacyPolicy/List?key={guid}", *replies, board, board]
+        http = StubHttp(replies)
+        assert run(fake, JOBS, OWN, http, TZ, now=NOW) == 0
+        found = ("paylocity", guid) in companies.load(fake, OWN).companies
+        assert found == (enabled == "TRUE")
+        assert (job in [r[0] for r in http.requests]) == found

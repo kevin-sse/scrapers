@@ -46,6 +46,8 @@ is needed.
 | `freshremoteroles` | live 2026-12-24, every 12 h | documented public JSON API, no key; engineering jobs, all pages | `frr` | no | none (all pages read) | [freshremoteroles.md](sites/freshremoteroles.md) |
 | `remotely` | live 2026-12-24, every 6 h | documented public JSON API, no key; newest 1,000 jobs of every kind; row sets `accept_unknown_country: false` | `rly` | no | 10 pages (~17 h) | [remotely.md](sites/remotely.md) |
 | `whoshiringdevs` | live 2026-12-24, every 6 h | RSS; mode and place read from the one-line description; row sets `accept_unknown_country: false` | `whd` | no | 50 items (~20 h) | [whoshiringdevs.md](sites/whoshiringdevs.md) |
+| `jazzhr` | live 2026-12-24, every 24 h | HTML list per company, then the JobPosting data on job pages whose title matches | `jz` | yes | none (whole board) | [jazzhr.md](sites/jazzhr.md) |
+| `paylocity` | built 2026-12-24, **row off: terms not read yet** | page data (`window.pageData`) per company | `pcy` | yes | none (whole board) | [paylocity.md](sites/paylocity.md) |
 | `smartrecruiters` | deferred | JSON API per company, paged | `sr` | yes | none | [smartrecruiters.md](sites/smartrecruiters.md) |
 
 Sites run by other services (LinkedIn and Indeed through TheirStack in

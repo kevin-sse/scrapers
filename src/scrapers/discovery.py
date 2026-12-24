@@ -1,4 +1,4 @@
-"""Finds new Greenhouse, Lever and Ashby boards (architecture/company-discovery.md).
+"""Finds new company boards on the hiring systems we read (architecture/company-discovery.md).
 
 Runs as the `discovery` row of the Scrapers tab. Candidates come from three places,
 best first: ATS links already in the Jobs sheet, HN "Who is hiring?" threads, and
@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import unquote
 
-from scrapers.companies import ATS, NO_ATS, Company, Registry
+from scrapers.companies import ATS, GUESSED, NO_ATS, Company, Registry
 from scrapers.core.clock import stamp
 from scrapers.core.criteria import Rules
 from scrapers.core.job import Job
@@ -27,6 +27,7 @@ from scrapers.http import Http, HttpError
 from scrapers.sources import hn
 from scrapers.sources.base import FetchResult, Source
 from scrapers.sources.greenhouse import BoardsFailed
+from scrapers.sources.paylocity import board_of
 
 log = logging.getLogger(__name__)
 
@@ -64,10 +65,22 @@ _LINK = re.compile(
     r"(?:boards|job-boards)\.greenhouse\.io/(?:embed/job_board\?for=)?(?P<gh>[A-Za-z0-9_-]+)"
     r"|jobs\.lever\.co/(?P<lv>[A-Za-z0-9_.-]+)"
     r"|jobs\.ashbyhq\.com/(?P<ab>[A-Za-z0-9_.%-]+)"
+    r"|(?P<jz>[A-Za-z0-9-]+)\.applytojob\.com"
+    r"|recruiting\.paylocity\.com/[Rr]ecruiting/[Jj]obs/All/(?P<py>[0-9a-fA-F-]{36})"
     r")"
 )
-_GROUP_ATS = {"gh": "greenhouse", "lv": "lever", "ab": "ashby"}
-_NOT_BOARDS = frozenset({"embed", "v1", "api", "jobs"})
+_PAYLOCITY_JOB = re.compile(
+    r"https?://recruiting\.paylocity\.com/recruiting/jobs/details/\d+", re.I
+)
+MAX_PAYLOCITY_PAGES = 40  # job pages opened per run to learn their company's board
+_GROUP_ATS = {
+    "gh": "greenhouse",
+    "lv": "lever",
+    "ab": "ashby",
+    "jz": "jazzhr",
+    "py": "paylocity",
+}
+_NOT_BOARDS = frozenset({"embed", "v1", "api", "jobs", "www", "app"})
 
 
 @dataclass(frozen=True)
@@ -79,7 +92,7 @@ class Candidate:
 
 
 def ats_links(text: str) -> Iterator[tuple[str, str]]:
-    """(ats, board) for every Greenhouse, Lever or Ashby board link in `text`."""
+    """(ats, board) for every company board link in `text`."""
     for m in _LINK.finditer(html.unescape(text)):
         for group, ats in _GROUP_ATS.items():
             slug = m.group(group)
@@ -89,9 +102,13 @@ def ats_links(text: str) -> Iterator[tuple[str, str]]:
                     yield ats, slug
 
 
-def from_jobs_sheet(client: SheetsClient, sheet_id: str, days: int) -> list[Candidate]:
+def from_jobs_sheet(
+    client: SheetsClient, sheet_id: str, days: int, http: Http | None = None
+) -> list[Candidate]:
+    """Boards linked in the Jobs sheet; `http` also opens Paylocity jobs, whose links don't say."""
     tabs = sorted(t.title for t in client.tabs(sheet_id) if DATE_TAB.match(t.title))[-days:]
     out: list[Candidate] = []
+    paylocity: dict[str, str] = {}
     for grid in client.get(sheet_id, [a1(t) for t in tabs]) if tabs else []:
         if not grid:
             continue
@@ -99,8 +116,19 @@ def from_jobs_sheet(client: SheetsClient, sheet_id: str, days: int) -> list[Cand
         cols = [header.find(n) for n in ("job_url", "apply_links")]
         company = header.find("company")
         for row in grid[1:]:
-            for ats, slug in ats_links(" ".join(cell(row, c) for c in cols)):
+            links = " ".join(cell(row, c) for c in cols)
+            for ats, slug in ats_links(links):
                 out.append(Candidate(ats, (slug,), cell(row, company), "jobs"))
+            for m in _PAYLOCITY_JOB.finditer(links):
+                paylocity.setdefault(m.group(0), cell(row, company))
+    if http:
+        for url, name in list(paylocity.items())[-MAX_PAYLOCITY_PAGES:]:  # newest tabs last
+            try:
+                board = board_of(http.get_text(url))
+            except HttpError:
+                continue
+            if board:
+                out.append(Candidate("paylocity", (board,), name, "jobs"))
     return out
 
 
@@ -141,7 +169,7 @@ def from_tsj(http: Http, pages: int, rules: Rules) -> list[Candidate]:
 
 
 def from_pages(http: Http, urls: Iterable[str]) -> list[Candidate]:
-    """Greenhouse, Lever and Ashby boards linked from each page."""
+    """Company boards linked from each page."""
     out: list[Candidate] = []
     for url in urls:
         for ats, slug in ats_links(http.get_text(url)):
@@ -215,7 +243,12 @@ def discover(
     if not isinstance(pages, list | tuple) or not all(isinstance(p, str) for p in pages):
         raise ValueError("discovery pages must be a list of URLs")
     finders: list[tuple[str, Callable[[], list[Candidate]]]] = [
-        ("jobs", lambda: from_jobs_sheet(client, jobs_sheet_id, opt["jobs_days"])),
+        (
+            "jobs",
+            lambda: from_jobs_sheet(
+                client, jobs_sheet_id, opt["jobs_days"], http if "paylocity" in sources else None
+            ),
+        ),
         ("hn", lambda: from_hn(http, opt["hn_months"])),
         ("yc", lambda: from_yc(http, opt["yc_max_team"], opt["yc_min_launch_year"])),
         ("tsj", lambda: from_tsj(http, opt["tsj_pages"], rules)),
@@ -226,7 +259,7 @@ def discover(
     notes: list[str] = []
     for name, find in finders:
         try:
-            got = [c for c in find() if not _known(reg, c, now)]
+            got = [c for c in find() if (not c.ats or c.ats in sources) and not _known(reg, c, now)]
         except (HttpError, ValueError) as e:  # one source down never stops the others
             notes.append(f"{name} failed: {e}"[:120])
             continue
@@ -268,7 +301,7 @@ def _check(
     tally: Tally,
 ) -> int:
     """Read the candidate's board; returns the calls spent."""
-    tries = [(c.ats, s) for s in c.slugs] if c.ats else [(a, s) for s in c.slugs for a in ATS]
+    tries = [(c.ats, s) for s in c.slugs] if c.ats else [(a, s) for s in c.slugs for a in GUESSED]
     calls = 0
     for ats, slug in tries:
         calls += 1
@@ -294,5 +327,5 @@ def _check(
     if c.ats:
         reg.reject(c.ats, c.slugs[0], c.source, "no such board", now)
     else:
-        reg.reject(NO_ATS, c.slugs[0], c.source, "no board on " + "/".join(ATS), now)
+        reg.reject(NO_ATS, c.slugs[0], c.source, "no board on " + "/".join(GUESSED), now)
     return calls

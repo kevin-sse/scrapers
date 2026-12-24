@@ -35,10 +35,12 @@ from scrapers.sources.greenhouse import BoardsFailed, Greenhouse
 from scrapers.sources.greylock import Greylock
 from scrapers.sources.himalayas import Himalayas
 from scrapers.sources.hn import HackerNews
+from scrapers.sources.jazzhr import JazzHR
 from scrapers.sources.jobgether import Jobgether
 from scrapers.sources.jobicy import Jobicy
 from scrapers.sources.jobright import Jobright
 from scrapers.sources.lever import Lever
+from scrapers.sources.paylocity import Paylocity
 from scrapers.sources.remotefirstjobs import RemoteFirstJobs
 from scrapers.sources.remotely import Remotely
 from scrapers.sources.remoteok import RemoteOK
@@ -86,6 +88,8 @@ SOURCES: dict[str, Source] = {
         FreshRemoteRoles(),
         Remotely(),
         WhosHiringDevs(),
+        JazzHR(),
+        Paylocity(),
     )
 }
 ERROR_LIMIT = 300
@@ -151,6 +155,8 @@ def run(
     own = OwnSheet(client, own_sheet_id)
     # Status lives in each site's own row of the Scrapers tab.
     previous = {r.site: r.values for r in rows}
+    # Discovery leaves a hiring system alone while its row is switched off.
+    off = {r.site for r in control.for_scraper(SCRAPER) if not r.enabled} & set(ATS)
     seen = own.load_seen()
     outcomes: list[SiteOutcome] = []
     loaded: list[Registry] = []
@@ -172,7 +178,7 @@ def run(
                 jobs_sheet_id,
                 registry,
                 http,
-                sources,
+                {k: s for k, s in sources.items() if k not in off},
                 row,
                 control.default_criteria,
                 prev,

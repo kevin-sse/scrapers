@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 from helpers import StubHttp, fixture, fixture_text
 
+from scrapers.http import HttpError
 from scrapers.sources.base import field_changes
 from scrapers.sources.freshremoteroles import URL, FreshRemoteRoles
+from scrapers.sources.jazzhr import JazzHR
+from scrapers.sources.paylocity import Paylocity, board_of
 from scrapers.sources.remotely import Remotely
 from scrapers.sources.whoshiringdevs import WhosHiringDevs, split_place
 
@@ -88,3 +93,63 @@ def test_whoshiringdevs_reads_mode_and_place_from_the_description() -> None:
 )
 def test_whoshiringdevs_place_forms(facts: str, expected: tuple[str | None, str]) -> None:
     assert split_place("Engineer at Acme" + facts, "Engineer at Acme") == expected
+
+
+def test_jazzhr_opens_only_jobs_whose_title_matches() -> None:
+    source = JazzHR()
+    http = StubHttp([fixture_text("jazzhr.html"), fixture_text("jazzhr_job.html")])
+    result = source.fetch(http, {"boards": {"brightvision": ""}, "queries": ["back-end software"]})
+    assert len(http.requests) == 1  # no title has the phrase
+    assert [j.work_mode for j in result.jobs] == ["remote", "remote", "onsite"]
+
+    http = StubHttp([fixture_text("jazzhr.html"), fixture_text("jazzhr_job.html")])
+    result = source.fetch(http, {"boards": {"brightvision": ""}, "queries": ["software engineer"]})
+    assert field_changes(source, result) == ([], [])
+    job = result.jobs[0]
+    assert job.job_id == "jz-37n5tqjllo" and job.company == "Bright Vision Technologies"
+    assert job.posted_at == date(2026, 12, 4)
+    assert job.places[0].countries == {"US"} and job.work_mode == "remote"
+    assert job.salary == "115,000–175,000 USD year" and job.description_html
+
+
+def test_jazzhr_never_passes_off_an_undated_job_as_new() -> None:
+    options = {"boards": {"b": ""}, "queries": ["software engineer"]}
+    http = StubHttp([fixture_text("jazzhr.html"), HttpError("https://x", 410)])
+    result = JazzHR().fetch(http, options)
+    assert all("Software" not in j.title for j in result.jobs)
+    assert "job pages not read 1" in result.notes
+    capped = JazzHR().fetch(StubHttp([fixture_text("jazzhr.html")]), {**options, "max_pages": 0})
+    assert "job pages not read 1" in capped.notes
+
+
+def test_jazzhr_unknown_and_odd_boards_do_not_stop_the_others() -> None:
+    unknown = '<link rel="canonical" href="https://www.jazzhr.com/job-seekers"/>'
+    http = StubHttp([unknown, "<html>custom site</html>", fixture_text("jazzhr.html")])
+    result = JazzHR().fetch(http, {"boards": ["none", "odd", "ok"]})
+    assert {b: p.status for b, p in result.boards.items()} == {
+        "none": "gone",
+        "odd": "error",
+        "ok": "ok",
+    }
+
+
+def test_paylocity_reads_a_board_and_knows_an_unknown_one() -> None:
+    source = Paylocity()
+    http = StubHttp([fixture_text("paylocity.html"), "<h1>Job Not Found</h1>"])
+    result = source.fetch(http, {"boards": ["76bcc424", "none"]})
+    assert field_changes(source, result) == ([], [])
+    assert result.boards["none"].status == "gone"
+    jobs = {j.job_id: j for j in result.jobs}
+    web = jobs["pcy-4725032"]
+    assert web.work_mode == "remote" and web.location == "Remote (Aurora, CO)"
+    assert web.places[0].countries == {"US"} and web.posted_at == date(2026, 12, 10)
+    assert web.company == "Library Systems & Services LLC"
+    assert jobs["pcy-4647956"].work_mode == "onsite"
+
+
+def test_paylocity_board_comes_from_the_company_link_not_the_brand_link() -> None:
+    brand, main = "22b675be-f765-4d77-82ee-f6d8bc74ecab", "76bcc424-026d-4675-ae29-6b7421f8fb19"
+    links = f"/Recruiting/Jobs/All/{brand} /Recruiting/PrivacyPolicy/List?key={main}"
+    assert board_of(links) == main
+    assert board_of(f'<a href="/recruiting/jobs/All/{brand}/Acme">') == brand
+    assert board_of("<h1>Job Not Found</h1>") is None

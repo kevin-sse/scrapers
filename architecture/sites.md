@@ -135,6 +135,7 @@ file, also the rejected ones, so it isn't listed again.
 | The same, not seen in our jobs | oraclecloud.com, dayforcehcm.com, hrmdirect.com, csod.com, eightfold.ai, ukg.net, myworkdaysite.com, avature.net, saashr.com, brassring.com, careers-page.com, appone.com |
 | Ad and tracking links, not places to read jobs | appcast.io, arwrk.net, recruitics.com, jobsyn.org, contacthr.com, betterteam.com, jobsync.io, jobster.com, jometer.com, talentdetection.com, thejobnetwork.com, aplitrak.com, equest.com |
 
-The hiring-software row is the real gap: we read company boards on Greenhouse,
-Lever and Ashby only. Next in our own jobs come applytojob.com, rippling.com
-and paylocity.com.
+The hiring-software row was the real gap. On 2026-12-24 we added applytojob.com
+([jazzhr.md](sites/jazzhr.md)) and built paylocity.com, which stays off until its
+terms are read ([paylocity.md](sites/paylocity.md)). rippling.com answers plain
+requests with a bot check (403), so it isn't read.

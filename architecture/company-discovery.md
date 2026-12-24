@@ -8,7 +8,8 @@ Jobs-sheet ATS links, HN, YC, That Startup Job. Common Crawl and search are stil
 Big companies are out: after one rejection they block re-applying for months.
 
 How `scrapers` builds and keeps the list of companies it polls on
-Greenhouse, Lever and Ashby, aiming at **every company that hires remote US
+Greenhouse, Lever and Ashby (since 2026-12-24 also JazzHR and Paylocity, whose
+boards come only from links, never from guessed names), aiming at **every company that hires remote US
 software engineers** on those systems.
 
 ## 1. How the APIs work (from their docs, plus tests)

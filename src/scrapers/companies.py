@@ -1,4 +1,4 @@
-"""The companies polled on Greenhouse, Lever and Ashby (architecture/company-discovery.md).
+"""The companies polled on the hiring systems in `ATS` (architecture/company-discovery.md).
 
 Three tabs in this scraper's own sheet, split by who writes them:
 
@@ -32,8 +32,9 @@ STATE_HEADER = [
     "fails",
 ]
 REJECTED_HEADER = ["ats", "slug", "source", "checked_at", "reason"]
-ATS = ("greenhouse", "lever", "ashby")
-NO_ATS = "none"  # a rejection for a company with no board on any of the three
+GUESSED = ("greenhouse", "lever", "ashby")  # systems whose board names can be guessed
+ATS = (*GUESSED, "jazzhr", "paylocity")
+NO_ATS = "none"  # a rejection for a company with no board on any guessed system
 
 # How often a board is polled, by what its last poll found (company-discovery.md §4.1).
 HOT, WARM, COLD, DEAD = "hot", "warm", "cold", "dead"
