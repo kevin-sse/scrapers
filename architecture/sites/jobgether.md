@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **blocked**: the API answers HTTP 403 to every request since at least 2026-12-15, from GitHub and from a home connection. Row turned off 2026-12-21. Before: **live** since 2026-12-10, every 6 h, 2 pages per title phrase (`source.max_pages`) |
-| Method | documented public JSON API, no key: `POST https://jobgether.com/api/v1/jobs` |
+| Status | **live** every 6 h, 2 pages per title phrase (`source.max_pages`). Live since 2026-12-10; refused us (HTTP 403) from about 2026-12-15 to 2026-12-24 |
+| Method | documented public JSON API, no key: `POST https://jobgether.com/astroapi/ai/jobs.json` |
 | `job_id` | `jg-` + the API's `id` |
 | Company list needed | no |
 
@@ -30,6 +30,15 @@ measured: the website answered our probe with 403 (below).
 JSON. The US location slug is `united-states` (the 400 for an unknown slug
 only points at the docs). First live dry run: 379 fetched, 104 passed
 `_default`. The adapter uses `Http.post_json`, so no URL has a query string.
+
+**Checked 2026-12-24:** `/api/v1/jobs` answers programs with a bot check. The
+docs list `/astroapi/ai/jobs.json` as "the same handler, neither path
+deprecated", `robots.txt` allows it by name, and it answers 200, so we use it.
+
+**Terms:** the [terms of use](https://jobgether.com/terms-of-use) (2026-09-07)
+forbid extracting content "by automated means (bots, scrapers, crawlers)". So we
+read only the API they publish for programs, never the site's pages, and the
+Chrome extension has no reader for it.
 
 ## How it would be fetched
 
@@ -63,7 +72,7 @@ POST https://jobgether.com/api/v1/jobs
 | Risk | Handling |
 |---|---|
 | Edge blocks our user agent (403 seen on the website) | One check before building; if it fails, don't build |
-| Old `/astroapi/` path already retired; API may move again | Missing fields → `changed` status and a failed workflow (email) |
+| The API may move or be blocked again | Missing fields → `changed` status and a failed workflow (email) |
 | Heavy overlap with Greenhouse/Lever/Ashby | Merger dedupes by company + title; keep Jobgether rows only as extra coverage |
 | No company apply link | `job_url` = Jobgether page; merger fills the company link from other sites |
 | Edge rate limit | 2–3 calls per run, shared HTTP backoff on 429 |

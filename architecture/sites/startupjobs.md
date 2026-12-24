@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **built, not switched on** (2026-12-24): see "Seven-day rule" |
+| Status | **live** since 2026-12-24, every 12 h (`sources/startupjobs.py`) |
 | Method | public MCP server, no key: `POST https://api.startup.jobs/mcp`, tool `search_jobs` |
 | `job_id` | `suj-` + the job's `id` |
 | Company list needed | no |
@@ -22,8 +22,11 @@ The [API terms](https://startup.jobs/terms/api) (effective 2026-12-14) allow
 "personal automations" and "job-search tools that link back". They also say:
 
 - Content fetched through the API "will be refreshed or deleted within seven
-  days". Our sheets keep rows and the merger never deletes one (D22), so the
-  site stays off until the owner decides how to follow this.
+  days". We do it after 6 (D45 in the merger repo):
+  - **Our own sheet:** `OwnSheet.expire` empties the rows and keeps only `job_id`,
+    `scraped_at` and `job_site`, so the job isn't added again.
+  - **Jobs sheet:** the merger deletes the row, or clears it if someone started on
+    it (`merger/architecture/merger.md`, "Jobs with a time limit").
 - The title links to the job's page on startup.jobs, never to the employer's form.
 - Name startup.jobs as the source; keep others from copying the data in bulk.
 

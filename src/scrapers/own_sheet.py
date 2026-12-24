@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 
 from scrapers.core.job import CONTRACT_HEADER
 from scrapers.core.sheets import SheetsClient, SheetsError, TabInfo
-from scrapers.core.table import DATE_TAB, Header, a1
+from scrapers.core.table import DATE_TAB, Header, a1, cell, norm_header
 
 log = logging.getLogger(__name__)
 
@@ -45,6 +45,30 @@ class OwnSheet:
         for ids in self.ids_in(self.date_tabs()).values():
             seen |= ids
         return seen
+
+    def expire(self, site: str, first: str, last: str) -> int:
+        """Empty a site's rows in the date tabs `first` to `last`; returns rows emptied.
+
+        `job_id` stays, so the job is not taken for a new one and added again.
+        """
+        tabs = [t for t in self.date_tabs() if first <= t <= last]
+        if not tabs:
+            return 0
+        kept = {"job_id", "scraped_at", "job_site"}
+        ranges: list[str] = []
+        rows = 0
+        for tab, grid in zip(
+            tabs, self.client.get(self.sheet_id, [a1(t) for t in tabs]), strict=True
+        ):
+            header = Header(grid[0] if grid else [])
+            drop = [i for i, name in enumerate(header.cells) if norm_header(name) not in kept]
+            for n, row in enumerate(grid[1:], start=2):
+                full = [i for i in drop if cell(row, i).strip()]
+                if full and cell(row, header.find("job_site")).strip() == site:
+                    rows += 1
+                    ranges += [a1(tab, n, i) for i in full]
+        self.client.clear(self.sheet_id, ranges)
+        return rows
 
     def ensure_date_tab(self, title: str) -> Header:
         if title not in self._tabs:

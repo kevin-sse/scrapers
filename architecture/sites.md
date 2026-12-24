@@ -32,7 +32,8 @@ closed. The numbers are new matching jobs a day on 2026-12-23.
 
 Added on 2026-12-24, matching jobs seen that day in brackets:
 freshremoteroles.com (26 in 7 days, 9 new to us), tryremotely.com (5 in 17
-hours, 1 new), whoshiringdevs.com (3 in 20 hours, all new).
+hours, 1 new), whoshiringdevs.com (3 in 20 hours, all new), startup.jobs (55 in
+7 days, about 11 new), jobgether.com (back after its API refused us; 90).
 
 Used only to find companies: thatstartupjob.com, theimpactengine.com.
 
@@ -48,9 +49,7 @@ Added to the extension, waiting for a page report:
 
 | Site | Why |
 |---|---|
-| startup.jobs | reader built on its public MCP server; off until the seven-day rule is decided ([startupjobs.md](sites/startupjobs.md)) |
-| jobgether.com | gave 18.8 matching jobs a day until its API began refusing us (403) in December |
-| echojobs.io | software jobs only; bot check. New to our list |
+| echojobs.io | software jobs only. Its bot check refused the owner's own Chrome ("Failed to verify your browser", 2026-12-24), so a reader is not possible for now |
 
 Their terms could not be read from here (the pages refuse automated requests).
 Read them in the browser before turning a site on.

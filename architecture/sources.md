@@ -32,7 +32,7 @@ is needed.
 | `builtin` | **live** 2026-12-07, every 12 h | HTML job cards | `bi` | no | 3 pages | [builtin.md](sites/builtin.md) |
 | `adzuna` | built 2026-12-07, **waiting for its free key**; then every 12 h | JSON search API with a key (GitHub secrets) | `adz` | no | 2 pages per search phrase | [adzuna.md](sites/adzuna.md) |
 | `hn` | live 2026-12-10, every 12 h | Algolia HN Search API, no key; this and last month's "Who is hiring?" threads | `hn` | no | whole threads | [hn.md](sites/hn.md) |
-| `jobgether` | live 2026-12-10, every 6 h | documented public JSON API, POST, no key; `united-states` + full remote, newest first | `jg` | no | 2 pages of 25 per title phrase | [jobgether.md](sites/jobgether.md) |
+| `jobgether` | live 2026-12-10, refused us 2026-12-15 to 24, live again, every 6 h | documented public JSON API, POST, no key; `united-states` + full remote, newest first | `jg` | no | 2 pages of 25 per title phrase | [jobgether.md](sites/jobgether.md) |
 | `jobright` | live 2026-12-10, every hour | page data (`__NEXT_DATA__`) on `/remote-jobs`: 20 newest US-remote software jobs | `jr` | no | one page | [jobright.md](sites/jobright.md) |
 | `simplify` | live 2026-12-10, every 3 h | page data (`__NEXT_DATA__`) on one curated US-remote software list: 30 most recently updated jobs | `sim` | no | one page | [simplify.md](sites/simplify.md) |
 | `venturefizz` | built 2026-12-10, **row off: blocked** | WordPress REST API `/wp-json/wp/v2/job_listing`, remote type + software/IT categories | `vf` | no | one page of 100 | [venturefizz.md](sites/venturefizz.md) |
@@ -46,7 +46,7 @@ is needed.
 | `freshremoteroles` | live 2026-12-24, every 12 h | documented public JSON API, no key; engineering jobs, all pages | `frr` | no | none (all pages read) | [freshremoteroles.md](sites/freshremoteroles.md) |
 | `remotely` | live 2026-12-24, every 6 h | documented public JSON API, no key; newest 1,000 jobs of every kind; row sets `accept_unknown_country: false` | `rly` | no | 10 pages (~17 h) | [remotely.md](sites/remotely.md) |
 | `whoshiringdevs` | live 2026-12-24, every 6 h | RSS; mode and place read from the one-line description; row sets `accept_unknown_country: false` | `whd` | no | 50 items (~20 h) | [whoshiringdevs.md](sites/whoshiringdevs.md) |
-| `startupjobs` | built 2026-12-24, **not switched on**: its terms ask for jobs to be refreshed or deleted within 7 days | public MCP server, no key; one search per wanted title | `suj` | no | 7 days asked for; newest jobs arrive about a day late | [startupjobs.md](sites/startupjobs.md) |
+| `startupjobs` | live 2026-12-24, every 12 h; its jobs are removed again after 6 days | public MCP server, no key; one search per wanted title | `suj` | no | 7 days asked for; newest jobs arrive about a day late | [startupjobs.md](sites/startupjobs.md) |
 | `jazzhr` | live 2026-12-24, every 24 h | HTML list per company, then the JobPosting data on job pages whose title matches | `jz` | yes | none (whole board) | [jazzhr.md](sites/jazzhr.md) |
 | `paylocity` | built 2026-12-24, **row off: terms not read yet** | page data (`window.pageData`) per company | `pcy` | yes | none (whole board) | [paylocity.md](sites/paylocity.md) |
 | `smartrecruiters` | deferred | JSON API per company, paged | `sr` | yes | none | [smartrecruiters.md](sites/smartrecruiters.md) |

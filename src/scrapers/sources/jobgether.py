@@ -1,7 +1,7 @@
 """Jobgether's documented public jobs API (architecture/sites/jobgether.md).
 
-No key. POST with a JSON body, as the docs offer; query-string URLs on the
-website answer 403.
+No key. POST with a JSON body, as the docs offer. `/api/v1/jobs` is the same
+API but answers programs with a bot check; the docs list this address beside it.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from scrapers.core.location import Place, classify
 from scrapers.http import Http
 from scrapers.sources.base import FetchResult, text, utc_date
 
-URL = "https://jobgether.com/api/v1/jobs"
+URL = "https://jobgether.com/astroapi/ai/jobs.json"
 DEFAULT_MAX_PAGES = 3
 MAX_PAGES = 10  # the API's own limit
 PAGE_SIZE = 25  # the API's maximum
@@ -30,7 +30,7 @@ class Jobgether:
     used_fields = frozenset(
         {"id", "title", "company", "url", "location", "remote", "salaryRange", "postedAt"}
     )
-    known_fields = frozenset({"contractType", "experience", "jobFunctions"})
+    known_fields = frozenset({"contractType", "experience", "jobFunctions", "matchedOn"})
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         max_pages = min(int(options.get("max_pages", DEFAULT_MAX_PAGES)), MAX_PAGES)

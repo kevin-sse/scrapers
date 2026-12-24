@@ -52,7 +52,7 @@ test('a new site gets its own row, turned off, when you first run it', { timeout
   assert.equal(sheetRow('purposejobs'), undefined, 'opening the panel adds nothing');
 
   const saves = site => chrome.evaluate(`document.querySelector('[data-site=${site}] .body').textContent`);
-  for (const site of ['purposejobs', 'startupjobs']) {
+  for (const site of ['purposejobs', 'echojobs']) {
     assert.match(await saves(site), /Jobs to save: 2 titles, remote, last 36500 days/, `${site} shows the default criteria`);
   }
 

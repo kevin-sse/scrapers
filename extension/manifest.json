@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Job Scrapers",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Reads job sites whose bot check you pass by hand.",
   "minimum_chrome_version": "123",
   "permissions": [
@@ -12,8 +12,6 @@
   ],
   "host_permissions": [
     "https://www.remoterocketship.com/*",
-    "https://startup.jobs/*",
-    "https://jobgether.com/*",
     "https://echojobs.io/*",
     "https://jobs.accel.com/*",
     "https://jobs.generalcatalyst.com/*",

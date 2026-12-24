@@ -56,6 +56,7 @@ class FakeSheets:
         self.before_append: Callable[[str, str], None] | None = None
         self.before_update: Callable[[str, list[str]], None] | None = None
         self.after_update: Callable[[str, list[str]], None] | None = None
+        self.before_delete: Callable[[str, int], None] | None = None
 
     # -- test helpers ---------------------------------------------------------
     def book(self, spreadsheet_id: str) -> dict[str, FakeTab]:
@@ -179,6 +180,13 @@ class FakeSheets:
                     end = (col2 + 1) if col2 is not None else len(row)
                     for ci in range(col1 or 0, min(end, len(row))):
                         row[ci] = ""
+
+    def delete_row(self, spreadsheet_id: str, sheet_id: int, row: int) -> None:
+        self.calls.append("delete_row")
+        if self.before_delete:
+            self.before_delete(spreadsheet_id, row)
+        tab = next(t for t in self.book(spreadsheet_id).values() if t.sheet_id == sheet_id)
+        del tab.grid[row - 1]
 
     def add_tab(
         self, spreadsheet_id: str, title: str, header: Sequence[str], hidden: bool = False

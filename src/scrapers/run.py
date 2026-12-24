@@ -95,6 +95,9 @@ SOURCES: dict[str, Source] = {
     )
 }
 ERROR_LIMIT = 300
+# Days a site lets us keep its jobs (startup.jobs: refresh or delete within seven).
+KEEP_DAYS = {"startupjobs": 6}
+EXPIRE_LOOKBACK_DAYS = 30
 MAX_BOARDS = 200  # boards polled per ATS site per run; the rest wait their turn
 
 
@@ -223,6 +226,19 @@ def run(
                 {site: status_values(outcome, now, today_tab, row.interval_hours, row.values)},
             )
 
+    expired = True
+    if not dry_run:
+        # Also for a site that is off or not due: the limit runs from the day we fetched.
+        for site, days in KEEP_DAYS.items():
+            day = now.astimezone(tab_tz).date()
+            first, last = day - timedelta(days=EXPIRE_LOOKBACK_DAYS), day - timedelta(days=days)
+            try:
+                if n := own.expire(site, first.isoformat(), last.isoformat()):
+                    log.info("site=%s emptied %d rows older than %d days", site, n, days)
+            except Exception as e:
+                expired = False
+                log.error("old rows of %s not emptied: %s", site, short(e))
+
     failed = [o for o in outcomes if o.status in ("error", "bad_criteria", "changed")]
     if loaded and not dry_run:
         try:
@@ -230,7 +246,7 @@ def run(
         except Exception as e:
             log.error("company list not saved: %s", short(e))
             return 1
-    return 1 if failed else 0
+    return 1 if failed or not expired else 0
 
 
 def _run_discovery(

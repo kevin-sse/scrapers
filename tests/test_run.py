@@ -363,3 +363,16 @@ def test_short_feed_window_is_reported() -> None:
     assert "jobs may be missed" in s["last_counts"]
     assert s["window_h"] == "2"
     assert s["suggested_interval_h"] == ""  # only 12 h measured so far
+
+
+def test_old_rows_of_a_limited_site_are_emptied_even_when_it_is_off() -> None:
+    fake = sheets([row("startupjobs", enabled="FALSE")])
+    cells = {"job_id": "suj-1", "job_site": "startupjobs", "title": "Engineer"}
+    old = [cells.get(h, "") for h in CONTRACT_HEADER]
+    fake.put_tab(OWN, "2026-11-28", [CONTRACT_HEADER, old])
+    fake.put_tab(OWN, "2026-11-29", [CONTRACT_HEADER, old])
+    source = FakeSource("startupjobs", [])
+    run(fake, JOBS, OWN, StubHttp([]), TZ, now=NOW, sources={"startupjobs": source})
+    title = CONTRACT_HEADER.index("title")
+    assert fake.grid(OWN, "2026-11-28")[1][title] == ""
+    assert fake.grid(OWN, "2026-11-29")[1][title] == "Engineer"

@@ -62,6 +62,8 @@ class SheetsClient(Protocol):
 
     def clear(self, spreadsheet_id: str, ranges: Sequence[str]) -> None: ...
 
+    def delete_row(self, spreadsheet_id: str, sheet_id: int, row: int) -> None: ...
+
     def add_tab(
         self, spreadsheet_id: str, title: str, header: Sequence[str], hidden: bool = False
     ) -> None: ...
@@ -205,6 +207,15 @@ class GoogleSheets:
             },
         )
         self.update(spreadsheet_id, [(a1(title, row=1), [list(header)])], "RAW")
+
+    def delete_row(self, spreadsheet_id: str, sheet_id: int, row: int) -> None:
+        """Remove one row (1-based); the rows below move up."""
+        where = {"sheetId": sheet_id, "dimension": "ROWS", "startIndex": row - 1, "endIndex": row}
+        self._call(
+            "POST",
+            f"{API}/{spreadsheet_id}:batchUpdate",
+            json={"requests": [{"deleteDimension": {"range": where}}]},
+        )
 
     def insert_header_column(
         self, spreadsheet_id: str, sheet_id: int, index: int, name: str, hidden: bool = False
