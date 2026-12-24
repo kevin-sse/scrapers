@@ -3,7 +3,8 @@ const HISTORY_LIMIT = 50;
 
 /**
  * {state, message, runId, tabId, url, page, maxPages, readAt, jobs, sawCheck, finishedAt, history}
- * and, for automatic runs, startedAt, schedule, testRuns and pending (schedule.js).
+ * and, for automatic runs, startedAt, schedule and pending (schedule.js), seen and criteriaKey
+ * (background.js), switching and switchError.
  * state: idle | reading | check | problem | done
  */
 export async function getRun(site) {

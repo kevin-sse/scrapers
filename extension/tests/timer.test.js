@@ -35,7 +35,8 @@ test('runs when due, saves, reports, and waits for the next time', { timeout: 12
   await chrome.until('status ok', async () => cells().status === 'ok');
   const first = cells();
   assert.equal(first.last_counts, 'fetched 3 · matched 2 · new 1');
-  assert.equal(Date.parse(first.next_run_at) - Date.parse(first.last_run_at), 3 * HOUR_MS);
+  const wait = (Date.parse(first.next_run_at) - Date.parse(first.last_run_at)) / HOUR_MS;
+  assert.ok(wait >= 2.39 && wait <= 3.61, `3 h, give or take 20%: ${wait}`);
   assert.deepEqual(browser.sheet[first.last_tab].slice(1).map(r => r[0]), ["'rr-21021477"]);
   assert.match((await chrome.run()).message, /Saved 1 to the/);
   assert.equal(first.criteria, '{"source":{"max_pages":1}}', 'your own cells stay as they are');
@@ -60,19 +61,4 @@ test('runs when due, saves, reports, and waits for the next time', { timeout: 12
   await chrome.until('stopped', async () => cells().last_error === 'Stopped.');
   assert.ok(Date.parse(cells().next_run_at) > Date.now(), 'Stop does not start it again at once');
   assert.equal(browser.sheet[first.last_tab].length, 2);
-
-  const minutesAhead = from => Math.round((Date.parse(cells().next_run_at) - from) / 60_000);
-  await chrome.until('Test button', () => chrome.evaluate("Boolean(document.querySelector('[data-action=test]'))"));
-  await chrome.click('test');
-  await chrome.until('5 minutes', async () => minutesAhead(Date.now()) === 5);
-  page = 'jobs';
-  setCell('next_run_at', first.last_run_at); // as if the 5 minutes are over
-  await anHourLater();
-  await tick();
-  await chrome.until('test run', async () => cells().status === 'ok');
-  assert.equal(minutesAhead(Date.parse(cells().last_run_at)), 5);
-  assert.equal((await chrome.run()).testRuns, 2);
-  await chrome.until('Reset button', () => chrome.evaluate("Boolean(document.querySelector('[data-action=reset]'))"));
-  await chrome.click('reset');
-  await chrome.until('3 hours', async () => minutesAhead(Date.parse(cells().last_run_at)) === 180);
 });

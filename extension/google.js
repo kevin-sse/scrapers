@@ -101,9 +101,9 @@ export async function connect(account, { write = false } = {}) {
       });
     },
     /** Writes single cells, given as [range, value]. */
-    async update(id, cells) {
+    async update(id, cells, option) {
       const data = cells.map(([range, value]) => ({ range, values: [[value]] }));
-      await call(`${encodeURIComponent(id)}/values:batchUpdate`, { valueInputOption: 'RAW', data });
+      await call(`${encodeURIComponent(id)}/values:batchUpdate`, { valueInputOption: option, data });
     },
     async append(id, tab, rows) {
       const range = encodeURIComponent(`'${tab}'!A1`);

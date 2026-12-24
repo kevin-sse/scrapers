@@ -77,16 +77,18 @@ export async function appendRows(sheets, id, tab, header, rows) {
   await sheets.append(id, tab, values);
 }
 
-/** Writes status cells of the site's own row; finds it again first, in case the tab was sorted. */
-export async function writeStatus(sheets, jobsSheetId, site, cells) {
+/** Writes cells of the site's own row, found again first in case the tab was sorted; false if not ours. */
+export async function writeStatus(sheets, jobsSheetId, site, cells, option = 'RAW') {
   const [grid] = await sheets.get(jobsSheetId, ["'Scrapers'"]);
   const header = headerOf(grid[0]);
   const at = grid.findIndex((r, i) => i > 0 && (r[header.indexOf('site')] ?? '').trim() === site);
   // Another scraper may own the row now; its status is not ours to write.
-  if (at < 0 || (grid[at][header.indexOf('scraper')] ?? '').trim() !== SCRAPER) return;
+  if (at < 0 || (grid[at][header.indexOf('scraper')] ?? '').trim() !== SCRAPER) return false;
   const known = Object.entries(cells).filter(([name]) => header.includes(name));
   await sheets.update(
     jobsSheetId,
     known.map(([name, value]) => [`'Scrapers'!${columnLetters(header.indexOf(name))}${at + 1}`, value]),
+    option,
   );
+  return true;
 }

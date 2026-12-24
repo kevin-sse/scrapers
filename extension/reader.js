@@ -60,7 +60,7 @@ export async function saveNew(site, jobs) {
   const present = await readSavedIds(reading.sheets, reading.sheet, [tab]);
   const lost = fresh.filter(j => !present.has(j.job_id)).length;
   if (lost) throw new Error(`${lost} of ${fresh.length} jobs did not reach the ${tab} tab.`);
-  const saved = { state: 'saved', label: 'Saved now' };
+  const saved = { state: 'saved', label: 'New, saved', savedNow: true };
   return {
     jobs: decided.map(j => (fresh.includes(j) ? { ...j, decision: { ...j.decision, ...saved } } : j)),
     added: fresh.length,

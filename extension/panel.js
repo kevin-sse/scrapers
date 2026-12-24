@@ -25,10 +25,11 @@ const BUTTONS = {
   idle: [['start', 'Run now']],
   reading: [['stop', 'Stop']],
   check: [['open', 'Open page'], ['resume', 'Resume'], ['stop', 'Stop']],
-  problem: [['start', 'Try again']],
+  problem: [['start', 'Run now']],
   done: [['start', 'Run now']],
 };
-const CHECK_LABELS = { none: 'no bot check', auto: 'check cleared by itself', you: 'you passed a check' };
+const CHECK_LABELS = { none: '', auto: 'A bot check cleared by itself.', you: 'You passed a bot check.' };
+const JOB_GROUPS = { new: 'New', saved: 'Already saved', filtered: 'Filtered out' };
 const HISTORY_SHOWN = 10;
 const el = id => document.getElementById(id);
 let analyzedTab = null;
@@ -74,47 +75,98 @@ function jobItem(job) {
 const time = iso =>
   new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
+const opened = new Set(); // sections you opened, kept while the card is drawn again
+
+function section(key, title, ...content) {
+  const details = make('details', '');
+  details.open = opened.has(key);
+  details.addEventListener('toggle', () => (details.open ? opened.add(key) : opened.delete(key)));
+  details.append(make('summary', title), ...content);
+  return details;
+}
+
+function actionButton(site, action, label) {
+  const button = make('button', label, ['start', 'save', 'resume'].includes(action) ? 'primary' : '');
+  button.dataset.action = action;
+  button.addEventListener('click', () => chrome.runtime.sendMessage({ action, site }));
+  return button;
+}
+
+function siteSwitch(site, run) {
+  const on = Boolean(run.schedule?.active);
+  const button = make('button', '', 'switch');
+  button.dataset.action = 'switch';
+  button.setAttribute('role', 'switch');
+  button.setAttribute('aria-checked', String(on));
+  button.setAttribute('aria-label', `Run ${SITES[site].LABEL} by itself`);
+  button.disabled = Boolean(run.switching) || !run.schedule;
+  button.addEventListener('click', () => {
+    button.disabled = true;
+    chrome.runtime.sendMessage({ action: 'switch', site, on: !on });
+  });
+  return button;
+}
+
+function scheduleText(run) {
+  if (run.switching) return 'Updating your sheet…';
+  if (!run.schedule) return '';
+  if (!run.schedule.active) return 'Off. Nothing runs by itself.';
+  if (['reading', 'check'].includes(run.state)) return '';
+  if (run.schedule.nextRunAt <= Date.now()) return 'Next run starts within a few minutes';
+  return `Next run about ${time(run.schedule.nextRunAt)}`;
+}
+
 function siteCard(site, run) {
   const card = make('section', '', 'card');
   card.dataset.state = run.state;
-  const heading = line(make('strong', SITES[site].LABEL), ` · ${RUN_LABELS[run.state]}`);
-  card.append(heading, line(run.message));
-  if (run.schedule?.active && !['reading', 'check'].includes(run.state)) {
-    const at = Math.max(run.schedule.nextRunAt, Date.now());
-    card.append(line(`Next run ${time(at)}, while Chrome is open.`));
-    if (run.testRuns) card.append(line(`Testing: ${run.testRuns} quick runs left.`));
-  } else if (run.schedule && !run.schedule.active) {
-    card.append(line('Automatic runs are off in the Scrapers tab.'));
+  const names = line(make('strong', SITES[site].LABEL), make('span', RUN_LABELS[run.state], 'pill'));
+  const head = line(names, siteSwitch(site, run));
+  head.className = 'head';
+  card.append(head);
+  const schedule = scheduleText(run);
+  if (schedule) card.append(make('div', schedule, 'muted'));
+  if (run.switchError) card.append(make('div', run.switchError, 'error'));
+
+  const jobs = run.jobs ?? [];
+  // Jobs this run saved still count as new to you.
+  const groupOf = d => (d?.savedNow ? 'new' : d?.state);
+  const group = state => jobs.filter(j => groupOf(j.decision) === state);
+  const unsaved = jobs.filter(j => j.decision?.state === 'new').length;
+  const decided = jobs.some(j => j.decision);
+  if (run.state !== 'done' || !decided) card.append(make('p', run.message));
+  if (decided) {
+    const counts = make('div', '', 'counts');
+    for (const [state, label] of Object.entries(JOB_GROUPS)) {
+      const count = line(make('b', String(group(state).length)), make('span', label));
+      count.dataset.state = state;
+      counts.append(count);
+    }
+    card.append(counts);
   }
+
   const buttons = [...BUTTONS[run.state]];
-  const unsaved = run.jobs?.filter(j => j.decision?.state === 'new').length;
   if (unsaved && ['done', 'problem'].includes(run.state)) {
     buttons.unshift(['save', `Save ${unsaved} new jobs`]);
   }
-  if (run.schedule?.active && ['done', 'problem'].includes(run.state)) {
-    buttons.push(run.testRuns ? ['reset', 'Reset timer'] : ['test', 'Test timer (5 min)']);
-  }
-  for (const [action, label] of buttons) {
-    const button = make('button', label);
-    button.dataset.action = action;
-    button.addEventListener('click', () => chrome.runtime.sendMessage({ action, site }));
-    card.append(button);
+  const row = line(...buttons.map(([action, label]) => actionButton(site, action, label)));
+  row.className = 'buttons';
+  card.append(row);
+
+  for (const [state, label] of Object.entries(JOB_GROUPS)) {
+    const list = document.createElement('ol');
+    list.append(...group(state).map(jobItem));
+    if (list.childElementCount) {
+      card.append(section(`${site}:${state}`, `${label} (${list.childElementCount})`, list));
+    }
   }
   if (run.history.length) {
-    const past = make('details', '');
-    past.append(make('summary', `Last run ${time(run.history[0].at)}`));
-    for (const h of run.history.slice(0, HISTORY_SHOWN)) {
-      past.append(line(`${time(h.at)}: ${RUN_LABELS[h.result]}, ${CHECK_LABELS[h.check]}. ${h.message ?? ''}`));
-    }
-    card.append(past);
-  }
-  if (run.jobs?.length) {
-    const jobs = make('details', '');
-    jobs.append(make('summary', `Jobs from this run (${run.jobs.length})`));
-    const list = document.createElement('ol');
-    list.append(...run.jobs.map(jobItem));
-    jobs.append(list);
-    card.append(jobs);
+    const past = run.history.slice(0, HISTORY_SHOWN).map(h => {
+      const entry = line(make('b', `${time(h.at)} · ${RUN_LABELS[h.result]}`));
+      entry.append(line([CHECK_LABELS[h.check], h.message].filter(Boolean).join(' ')));
+      entry.className = 'past';
+      return entry;
+    });
+    card.append(section(`${site}:history`, 'History', ...past));
   }
   return card;
 }
@@ -218,6 +270,7 @@ async function showSettings() {
 
 showSettings();
 showSites();
+for (const site of Object.keys(SITES)) chrome.runtime.sendMessage({ action: 'refresh', site });
 // Any message starts the worker, which then corrects the badge and interrupted runs.
 chrome.runtime.sendMessage({ action: 'wake' });
 chrome.storage.local.onChanged.addListener(showSites);

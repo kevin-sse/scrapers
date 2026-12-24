@@ -124,7 +124,7 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
     const siteTabs = async () =>
       (await send('Target.getTargets')).targetInfos.filter(t => t.type === 'page' && t.url.includes('remoterocketship'));
     const run = () => evaluate("chrome.storage.local.get().then(s => s['run:remoterocketship'])");
-    const until = async (what, check, limitMs = 25_000) => {
+    const until = async (what, check, limitMs = 35_000) => {
       for (const end = Date.now() + limitMs; Date.now() < end; await sleep(200)) {
         if (await check().catch(() => false)) return;
       }
@@ -141,7 +141,8 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
       async setUp() {
         const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
         const creds = JSON.stringify({ type: 'service_account', client_email: 'robot@example.com', private_key: pem });
-        await until('panel', () => evaluate("Boolean(document.querySelector('[data-action=start]'))"));
+        // Open means the saved settings are in, so they can't overwrite what is filled in here.
+      await until('panel', () => evaluate("document.getElementById('settings').open"));
         await evaluate(`document.getElementById('key').value = ${JSON.stringify(creds)};
           document.getElementById('jobs-sheet').value = 'JOBS';
           document.getElementById('connect').click()`);

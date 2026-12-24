@@ -4,47 +4,79 @@
     <meta charset="utf-8" />
     <title>Job Scrapers</title>
     <style>
-      :root { color-scheme: light dark; }
-      body { font: 14px/1.45 system-ui, sans-serif; margin: 16px; }
+      :root {
+        color-scheme: light dark;
+        --line: light-dark(#dfe3e8, #3c4148);
+        --soft: light-dark(#f5f6f8, #2a2d32);
+        --muted: light-dark(#5d6670, #a3abb5);
+        --blue: light-dark(#2159c4, #8ab0ff);
+        --green: light-dark(#1f7a3b, #6fce8b);
+        --red: light-dark(#c02626, #ff8d8d);
+        --orange: light-dark(#a35b00, #f3b15c);
+      }
+      body { font: 14px/1.45 system-ui, sans-serif; margin: 12px; }
       h1 { font-size: 16px; margin: 0 0 12px; }
-      button { font: inherit; padding: 6px 12px; margin: 0 6px 6px 0; cursor: pointer; }
-      #result { border-left: 6px solid gray; padding: 4px 12px; margin: 12px 0; }
-      #result[data-kind='jobs'] { border-color: #2e9e4f; }
-      #result[data-kind='check'] { border-color: #d93636; }
-      #result[data-kind='blocked'], #result[data-kind='unknown'], #result[data-kind='error'] { border-color: #e08a00; }
-      .card { border-left: 6px solid gray; padding: 4px 12px; margin: 0 0 16px; }
-      .card[data-state='reading'] { border-color: #2f6fde; }
-      .card[data-state='check'] { border-color: #d93636; }
-      .card[data-state='problem'] { border-color: #e08a00; }
-      .card button { margin-top: 6px; }
-      #kind { font-weight: 600; }
-      ol { padding-left: 24px; }
+      a { color: var(--blue); }
+      button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); color: inherit; cursor: pointer; }
+      button.primary { background: #2159c4; border-color: #2159c4; color: #fff; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+      summary { cursor: pointer; padding: 6px 0; }
+      details { border-top: 1px solid var(--line); }
+      ol { padding-left: 24px; margin: 4px 0 8px; }
       li { margin-bottom: 12px; overflow-wrap: anywhere; }
+      pre { font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
       label { display: block; margin: 8px 0; }
       textarea, input { font: inherit; box-sizing: border-box; width: 100%; }
-      .tag { font-size: 12px; font-weight: 600; }
-      .tag[data-state='new'] { color: #2e9e4f; }
-      .tag[data-state='saved'], .tag[data-state='filtered'] { color: gray; }
-      pre { font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+      .card[data-state='check'] { border-color: var(--red); }
+      .card p { margin: 8px 0; }
+      .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .pill { font-size: 12px; font-weight: 600; margin-left: 8px; color: var(--muted); }
+      [data-state='reading'] .pill { color: var(--blue); }
+      [data-state='check'] .pill { color: var(--red); }
+      [data-state='problem'] .pill { color: var(--orange); }
+      [data-state='done'] .pill { color: var(--green); }
+      .muted { color: var(--muted); }
+      .error { color: var(--red); }
+      .switch { flex: none; position: relative; width: 40px; height: 22px; padding: 0; border-radius: 11px; background: light-dark(#8b949e, #59616b); border: 0; }
+      .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+      .switch[aria-checked='true'] { background: #1f8a43; }
+      .switch[aria-checked='true']::after { left: 21px; }
+      .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+      .counts div { background: var(--soft); border-radius: 8px; padding: 8px; }
+      .counts b { display: block; font-size: 18px; }
+      .counts span { font-size: 12px; color: var(--muted); }
+      .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+      .past { margin: 0 0 8px; }
+      .tag { font-size: 12px; font-weight: 600; color: var(--muted); }
+      .tag[data-state='new'] { color: var(--green); }
+      #result { margin: 12px 0; }
+      #result[data-kind='jobs'] #kind { color: var(--green); }
+      #result[data-kind='check'] #kind { color: var(--red); }
+      #kind { font-weight: 600; }
     </style>
   </head>
   <body>
     <h1>Job Scrapers</h1>
     <div id="sites"></div>
-    <button id="analyze">Analyze this page</button>
-    <div id="result" hidden aria-live="polite">
-      <div id="kind"></div>
-      <div id="message"></div>
-    </div>
-    <div id="more" hidden>
-      <button id="copy">Copy report</button>
-      <button id="save">Save page</button>
-      <ol id="jobs"></ol>
-      <details>
-        <summary>Report</summary>
-        <pre id="report"></pre>
-      </details>
-    </div>
+    <details id="tools">
+      <summary>Check a page</summary>
+      <button id="analyze">Analyze this page</button>
+      <div id="result" hidden aria-live="polite">
+        <div id="kind"></div>
+        <div id="message"></div>
+      </div>
+      <div id="more" hidden>
+        <button id="copy">Copy report</button>
+        <button id="save">Save page</button>
+        <ol id="jobs"></ol>
+        <details>
+          <summary>Report</summary>
+          <pre id="report"></pre>
+        </details>
+      </div>
+    </details>
     <details id="settings">
       <summary>Settings</summary>
       <label>Google key (JSON or base64)

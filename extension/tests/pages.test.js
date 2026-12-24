@@ -19,7 +19,7 @@ test('reads page after page, resumes on the page with the check, stops at the en
   chrome = await browser.launch();
   await chrome.setUp();
   await chrome.click('start');
-  await chrome.until('check on page 2', async () => (await chrome.run()).state === 'check', 35_000);
+  await chrome.until('check on page 2', async () => (await chrome.run()).state === 'check', 45_000);
   assert.match((await chrome.run()).message, /page 2/);
   assert.equal((await chrome.run()).jobs.length, 3, 'page 1 is kept');
 

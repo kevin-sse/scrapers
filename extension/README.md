@@ -4,7 +4,7 @@ Reads job sites whose bot check you pass by hand (merger repo, D44). It never
 solves or clicks a check.
 
 **Now:** "Run now" reads Remote Rocketship page by page in a background tab, up
-to `max_pages`, with 5-10 seconds between pages. If a
+to `max_pages`, with a pause between pages. If a
 bot check appears and doesn't clear within 15 seconds, the badge turns red and
 the page is left alone until you pass the check and click **Resume**. The site's
 card keeps a history of which runs needed you.
@@ -22,8 +22,11 @@ the next Scrape run merges them into Jobs.
 `extension` and `enabled` = TRUE, it runs at `next_run_at` while Chrome is open,
 saves new jobs without a click, and writes its status to the row. A waiting
 check shows as `needs_check`. Edit `next_run_at` to run sooner (noticed within
-10 minutes); set `enabled` to FALSE to stop. **Test timer** makes the next 3 runs
-come 5 minutes apart, then returns to `interval_hours`; **Reset timer** ends it.
+10 minutes); set `enabled` to FALSE to stop. The switch in the panel
+does the same and updates the sheet.
+
+Waits vary: the next run comes `interval_hours` ± 20% later, and pages are 5-15
+seconds apart. A run stops early once half a page was already read last time.
 
 **Settings:** paste the service account key (JSON or base64) and the Jobs sheet
 link. The key's text isn't kept: Chrome stores it as a key that can sign but

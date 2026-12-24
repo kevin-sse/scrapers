@@ -1,7 +1,7 @@
 import { classify, collectFacts } from './analyze.js';
 import { collectPage, decideAll, readSheets, runInPage, saveNew, summarize } from './reader.js';
 import { endRun, getRun, setRun } from './runs.js';
-import { endTest, isDue, noteRow, reportCheck, reportEnd, startTest } from './schedule.js';
+import { isDue, noteRow, refresh, reportCheck, reportEnd, setEnabled } from './schedule.js';
 import { SITES } from './sites.js';
 
 // Each poll calls a Chrome API, which also keeps Chrome from stopping this worker mid-run.
@@ -9,7 +9,8 @@ const POLL_MS = 500;
 const LOAD_LIMIT_MS = 60_000;
 const CHECK_GRACE_MS = 15_000; // some checks clear by themselves
 const UNKNOWN_GRACE_MS = 6_000;
-const PAGE_WAIT_MS = 5_000; // between pages: this, up to twice this
+const PAGE_WAIT_MS = [5_000, 15_000]; // between pages: a random time in this range
+const SEEN_LIMIT = 500;
 const PAGES_KEPT_MS = 30 * 60_000;
 
 const ALARM = 'due';
@@ -67,7 +68,10 @@ async function watch(site, runId, tabId, page, checkGraceMs) {
 
 /** Reads from the run's current page to the last one, or until a check needs you. */
 async function readPages(site, runId, reading, resumedTab = null) {
-  let { page, maxPages, url, jobs } = await getRun(site);
+  let { page, maxPages, url, jobs, schedule, seen, criteriaKey } = await getRun(site);
+  // After a change in the criteria, jobs dropped before may now fit, so read everything again.
+  const usable = schedule?.active && seen?.criteriaKey === criteriaKey;
+  const lastRun = new Set(usable ? seen.ids : []);
   let tabId = resumedTab?.id;
   let checkGraceMs = resumedTab ? 0 : CHECK_GRACE_MS;
   let problem = '';
@@ -77,9 +81,9 @@ async function readPages(site, runId, reading, resumedTab = null) {
       tabId = (await chrome.tabs.create({ url: SITES[site].pageUrl(url, page), active: false })).id;
       await setRun(site, { tabId });
     }
-    const seen = await watch(site, runId, tabId, page, checkGraceMs);
-    if (!seen) return;
-    if (seen.kind === 'check') {
+    const view = await watch(site, runId, tabId, page, checkGraceMs);
+    if (!view) return;
+    if (view.kind === 'check') {
       const message = checkGraceMs
         ? `Bot check on page ${page}. Open the page, pass it, then click Resume.`
         : 'Still a bot check. Pass it in the page, then click Resume.';
@@ -88,8 +92,8 @@ async function readPages(site, runId, reading, resumedTab = null) {
       await reportCheck(site);
       return;
     }
-    if (seen.kind === 'problem') problem = `Page ${page}: ${seen.message}`;
-    if (seen.kind !== 'jobs') {
+    if (view.kind === 'problem') problem = `Page ${page}: ${view.message}`;
+    if (view.kind !== 'jobs') {
       page -= 1;
       break;
     }
@@ -100,8 +104,11 @@ async function readPages(site, runId, reading, resumedTab = null) {
     await setRun(site, { jobs, readAt: Date.now() });
     // A page with nothing new means the site is repeating its last page.
     if (page >= maxPages || !fresh.length) break;
+    // Newest first: once half a page is known, the pages after it are too.
+    if (fresh.filter(j => lastRun.has(j.job_id)).length * 2 >= fresh.length) break;
 
-    const waitMs = PAGE_WAIT_MS + Math.random() * PAGE_WAIT_MS;
+    const [shortest, longest] = PAGE_WAIT_MS;
+    const waitMs = shortest + Math.random() * (longest - shortest);
     const seconds = Math.round(waitMs / 1000);
     await setRun(site, { message: `Read page ${page} of ${maxPages}. Next page in ${seconds} s…` });
     await sleep(waitMs);
@@ -146,7 +153,14 @@ async function finish(site, runId, { tabId, pages, jobs, problem: pageProblem },
     }
     if ((await getRun(site)).runId !== runId) return;
   }
-  await endRun(site, problem ? 'problem' : 'done', message, { jobs: decided });
+  const extra = { jobs: decided };
+  const { schedule, seen, criteriaKey } = await getRun(site);
+  if (schedule?.active && !problem) {
+    const old = seen?.criteriaKey === criteriaKey ? seen.ids : [];
+    const ids = [...new Set([...decided.map(j => j.job_id), ...old])].slice(0, SEEN_LIMIT);
+    extra.seen = { criteriaKey, ids };
+  }
+  await endRun(site, problem ? 'problem' : 'done', message, extra);
   await reportEnd(site, problem ? 'error' : 'ok', problem, cells);
   const tab = await chrome.tabs.get(tabId).catch(() => null);
   // Left open if you are looking at it.
@@ -167,7 +181,8 @@ const actions = {
     await noteRow(site, reading.row);
     const { url = SITES[site].START_URL, max_pages: maxPages = SITES[site].MAX_PAGES } =
       reading.rules.source;
-    await setRun(site, { url, maxPages });
+    const criteriaKey = `${reading.row.defaultCriteria}\n${reading.row.criteria}`;
+    await setRun(site, { url, maxPages, criteriaKey });
     await readPages(site, runId, reading);
   },
 
@@ -215,8 +230,24 @@ const actions = {
     }
   },
 
-  test: startTest,
-  reset: endTest,
+  async switch(site, { on }) {
+    await setRun(site, { switching: true, switchError: '' });
+    try {
+      await setEnabled(site, on);
+      if (!on && ['reading', 'check'].includes((await getRun(site)).state)) {
+        await endRun(site, 'problem', 'Turned off.', { runId: null });
+      }
+    } catch (e) {
+      await setRun(site, { switchError: `Your sheet was not changed: ${e.message}` });
+    } finally {
+      await setRun(site, { switching: false });
+    }
+    if (on) tick();
+  },
+
+  async refresh(site) {
+    await refresh(site).catch(e => console.warn(`row of ${site} not read: ${e.message}`));
+  },
 
   async stop(site) {
     await fail(site, 'Stopped.', { runId: null });
@@ -226,6 +257,7 @@ const actions = {
 /** A run can't continue once this worker has stopped; a waiting check can. */
 async function recover() {
   for (const site of Object.keys(SITES)) {
+    if ((await getRun(site)).switching) await setRun(site, { switching: false });
     if ((await getRun(site)).state === 'reading') {
       await endRun(site, 'problem', 'Interrupted by a restart.', { runId: null });
     }
@@ -236,10 +268,10 @@ async function recover() {
 // On every worker start, since turning the extension off and on fires no startup event.
 const recovered = recover();
 
-chrome.runtime.onMessage.addListener(({ action, site }) => {
+chrome.runtime.onMessage.addListener(({ action, site, ...options }) => {
   if (!Object.hasOwn(actions, action) || !Object.hasOwn(SITES, site)) return;
   recovered
-    .then(() => actions[action](site))
+    .then(() => actions[action](site, options))
     .catch(e => fail(site, e.message))
     .finally(updateBadge);
 });

@@ -8,8 +8,7 @@ import { loadSettings } from './settings.js';
 const REFRESH_MS = 10 * 60_000; // how soon an edit in the Scrapers tab is noticed
 const RESTART_GAP_MS = 5 * 60_000; // so a run that keeps getting cut off can't hammer the site
 const ERROR_LIMIT = 300;
-const TEST_INTERVAL_MS = 5 * 60_000;
-const TEST_RUNS = 3; // then back to the normal interval, so a test can't be left on
+const SPREAD = 0.2; // each wait is the interval, give or take this share
 
 /** Keeps what the row says; `active` means the extension runs and saves the site by itself. */
 export function noteRow(site, { active, intervalMs, nextRunAt }) {
@@ -36,12 +35,12 @@ export const reportCheck = site => report(site, { status: 'needs_check', last_er
 
 /** Reports a finished run and sets the next one; `cells` adds last_tab and last_counts. */
 export async function reportEnd(site, status, error = '', cells = {}) {
-  const { schedule, testRuns = 0 } = await getRun(site);
+  const { schedule } = await getRun(site);
   if (!schedule?.active) return;
   const now = Date.now();
-  const testsLeft = Math.max(0, testRuns - 1);
-  const nextRunAt = now + (testsLeft ? TEST_INTERVAL_MS : schedule.intervalMs);
-  await setRun(site, { testRuns: testsLeft, schedule: { ...schedule, nextRunAt } });
+  const vary = 1 - SPREAD + Math.random() * 2 * SPREAD;
+  const nextRunAt = Math.round(now + schedule.intervalMs * vary);
+  await setRun(site, { schedule: { ...schedule, nextRunAt } });
   await report(site, {
     ...cells,
     status,
@@ -51,23 +50,28 @@ export async function reportEnd(site, status, error = '', cells = {}) {
   });
 }
 
-async function moveNextRun(site, testRuns, nextRunAt) {
-  const { schedule } = await getRun(site);
-  await setRun(site, { testRuns, schedule: { ...schedule, nextRunAt } });
-  await report(site, { next_run_at: stamp(new Date(nextRunAt)) });
+/** The switch in the panel: sets the row's `enabled` cell, then reads the row back. */
+export async function setEnabled(site, on) {
+  const settings = await loadSettings();
+  if (!settings) throw new Error('Add your Google key in Settings first.');
+  const cells = on ? { enabled: 'TRUE', status: '' } : { enabled: 'FALSE', status: 'disabled', last_error: '' };
+  const sheets = await connect(settings.account, { write: true });
+  const { pending } = await getRun(site);
+  if (pending) await writeStatus(sheets, settings.jobsSheetId, site, pending);
+  // USER_ENTERED, so TRUE and FALSE stay real checkbox values.
+  if (!(await writeStatus(sheets, settings.jobsSheetId, site, cells, 'USER_ENTERED'))) {
+    throw new Error('In the Scrapers tab, this row belongs to another scraper.');
+  }
+  await setRun(site, { pending: null });
+  await noteRow(site, await readSite(sheets, settings.jobsSheetId, site));
 }
 
-/** The next few runs come minutes apart, to try the timer. */
-export async function startTest(site) {
-  const { schedule } = await getRun(site);
-  if (schedule?.active) await moveNextRun(site, TEST_RUNS, Date.now() + TEST_INTERVAL_MS);
-}
-
-/** Back to the normal interval, counted from the last run. */
-export async function endTest(site) {
-  const { schedule, testRuns, finishedAt } = await getRun(site);
-  if (!schedule?.active || !testRuns) return;
-  await moveNextRun(site, 0, Date.parse(finishedAt) + schedule.intervalMs);
+/** Reads the row again, so the panel shows edits made in the sheet. */
+export async function refresh(site) {
+  const settings = await loadSettings();
+  if (!settings || (await getRun(site)).pending) return;
+  const sheets = await connect(settings.account);
+  await noteRow(site, await readSite(sheets, settings.jobsSheetId, site));
 }
 
 /** True when the site should start now. Throws when the sheet can't be read. */
