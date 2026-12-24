@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10: data reachable in page HTML, not built |
+| Status | reader built 2026-12-23 in the browser extension ([`extension/getro.js`](../../extension/getro.js)): the investors' boards now answer plain requests with 403. Tested on a saved Purpose Jobs page; the other boards are not tried live yet. `page=2` in the address is ignored, so a run gets the newest 20 jobs |
 | Method | plain HTTP; a filtered `/jobs` page embeds 20 jobs as JSON (`__NEXT_DATA__` → `props.pageProps.initialState.jobs.found`) |
 | `job_id` | `getro-` + the job's `id` (integer, shared across all Getro boards) |
 | Company list needed | no; board hosts are adapter options |

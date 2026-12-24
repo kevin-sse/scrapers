@@ -41,6 +41,11 @@ Unused but useful later: `locationCountries`, `techStack`, `salaryEstimate`,
 
 ## Quirks and changes
 
+- Its [terms](https://www.remoterocketship.com/terms) (section 5, updated
+  2026-09-22, read 2026-12-23) say: "Scraping the Platform, running automated
+  browser sessions, or performing request bursts that mimic scraping is
+  prohibited."
+
 - If the page stops carrying `__NEXT_DATA__`, the run fails with "page
   changed" and the site shows `error`; GitHub emails you.
 - If plain HTTP stops working, the fetch fails visibly. The old browser scraper is still in the

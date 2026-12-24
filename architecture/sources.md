@@ -1,5 +1,7 @@
 # Sites
 
+Which sites we chose and why: [sites.md](sites.md).
+
 Each job site this scraper reads has its own page in [`sites/`](sites/): its
 status, how it's fetched, what data it gives, its options, how often it's
 worth checking, its quirks, and what to edit when it changes. This page is
@@ -26,7 +28,7 @@ is needed.
 | `greenhouse` | **live** 2026-12-07, every 12 h | JSON API per board | `gh` | yes (`_companies`, company-discovery.md) | none (whole board) | [greenhouse.md](sites/greenhouse.md) |
 | `lever` | **live** 2026-12-07, every 12 h | JSON API per company | `lv` | yes | none (whole board) | [lever.md](sites/lever.md) |
 | `ashby` | **live** 2026-12-07, every 12 h | JSON API per board | `ab` | yes | none (whole board) | [ashby.md](sites/ashby.md) |
-| `remoterocketship` | **live**, here since 2026-12-07, every 1 h | page data (`__NEXT_DATA__`), plain HTTP | `rr` | no | 3 pages | [remoterocketship.md](sites/remoterocketship.md) |
+| `remoterocketship` | **live** through the [Chrome extension](../extension/) since 2026-12-23, every 3 h | page data (`__NEXT_DATA__`) | `rr` | no | `max_pages` | [remoterocketship.md](sites/remoterocketship.md) |
 | `builtin` | **live** 2026-12-07, every 12 h | HTML job cards | `bi` | no | 3 pages | [builtin.md](sites/builtin.md) |
 | `adzuna` | built 2026-12-07, **waiting for its free key**; then every 12 h | JSON search API with a key (GitHub secrets) | `adz` | no | 2 pages per search phrase | [adzuna.md](sites/adzuna.md) |
 | `hn` | live 2026-12-10, every 12 h | Algolia HN Search API, no key; this and last month's "Who is hiring?" threads | `hn` | no | whole threads | [hn.md](sites/hn.md) |

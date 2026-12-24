@@ -1,4 +1,4 @@
-"""Command line: `python -m scrapers run [--site X] [--dry-run]` or `check`."""
+"""Command line: `python -m scrapers run [--site X] [--dry-run]`, `check` or `find-sites`."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from scrapers.core import settings as settings_mod
 from scrapers.core.control import read_scrapers_tab
 from scrapers.core.criteria import CriteriaError, resolve
 from scrapers.core.sheets import GoogleSheets
+from scrapers.find_sites import find_sites
 from scrapers.http import Http
 from scrapers.run import SCRAPER, SOURCES, run
 
@@ -24,6 +25,8 @@ def main(argv: list[str] | None = None) -> int:
     run_p.add_argument("--force", action="store_true", help="run every site, due or not")
     run_p.add_argument("--dry-run", action="store_true", help="print new rows; write nothing")
     sub.add_parser("check", help="print each site's resolved criteria")
+    find_p = sub.add_parser("find-sites", help="list job sites we don't know yet; changes nothing")
+    find_p.add_argument("--days", type=int, default=30, help="how far back to look for launches")
     args = parser.parse_args(argv)
 
     logging.basicConfig(
@@ -40,6 +43,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "check":
         return check(client, cfg.jobs_sheet_id)
+    if args.command == "find-sites":
+        print(find_sites(client, cfg.jobs_sheet_id, args.days))
+        return 0
     http = Http()
     try:
         return run(
