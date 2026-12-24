@@ -73,7 +73,7 @@ function jobItem(job) {
   const own = isCompanyForm(job.job_url);
   li.append(
     line(make('strong', job.title)),
-    line(link(job.company_url, job.company), ` · ${facts}`),
+    line(job.company_url ? link(job.company_url, job.company) : job.company, ` · ${facts}`),
     line(own ? 'Company link: ' : 'No company link, only: ', link(job.job_url)),
   );
   return li;
@@ -122,6 +122,7 @@ function siteSwitch(site, run) {
 function scheduleText(run) {
   if (run.switching) return 'Updating your sheet…';
   if (!run.schedule) return 'Not read from your sheet yet';
+  if (run.schedule.missing) return 'Off. A row is added to your sheet when you first run it.';
   if (!run.schedule.active) return 'Off. It runs only when you click.';
   if (run.state === 'reading') return 'On. Running now.';
   if (run.state === 'check') return 'On. Waiting for you.';
@@ -135,7 +136,7 @@ function box(className, ...parts) {
   return div;
 }
 
-const NEEDS_YOU = ['check', 'problem', 'setup'];
+const NEEDS_YOU = ['check', 'problem'];
 let views = {}; // {key, open} by site: cards you opened or closed yourself
 
 /** Open when the site needs you, unless you closed it since; other sites stay as you left them. */
@@ -152,6 +153,7 @@ function foldingCard(site, { LABEL }, look, label, summary, finishedAt) {
   card.dataset.site = site;
   card.dataset.state = look;
   const logo = make('span', LABEL[0].toUpperCase(), 'logo');
+  logo.style.background = `hsl(${[...site].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 7)} 55% 32%)`;
   logo.setAttribute('aria-hidden', 'true');
   const names = make('span', '', 'names');
   names.append(make('b', LABEL), make('span', summary, 'muted'));
@@ -241,7 +243,7 @@ function searchBox(site, search) {
 
 function studiedCard(site, search) {
   const { LABEL, START_URL } = STUDIED[site];
-  const { card, body } = foldingCard(site, STUDIED[site], 'setup', 'Not ready', 'Needs a page report from you');
+  const { card, body } = foldingCard(site, STUDIED[site], 'setup', 'Not ready', 'Needs a page report');
   body.append(make('div', 'This site can\'t be read yet. These steps give the details needed to add it.', 'status'));
   const open = make('button', 'Open site', 'primary');
   open.dataset.action = 'open';
@@ -343,23 +345,41 @@ function siteCard(site, run, search) {
   return card;
 }
 
+/** The sites the other scrapers read, so every site is visible in one place. */
+function otherCard(others) {
+  const rows = others.map(o => {
+    const state = !o.enabled ? 'stopped' : o.status === 'ok' ? 'done' : 'problem';
+    const row = box('other', make('b', o.site), make('span', o.enabled ? o.status || 'not run yet' : 'off', 'pill'));
+    row.append(make('div', [o.lastRunAt && time(o.lastRunAt), o.counts].filter(Boolean).join(' · '), 'muted'));
+    row.dataset.state = state;
+    return row;
+  });
+  const on = others.filter(o => o.enabled).length;
+  return box('card others', section('others', `Running without this extension (${on} on, ${others.length - on} off)`, ...rows));
+}
+
 async function showSites() {
   const names = Object.keys(SITES);
   const studied = Object.keys(STUDIED);
   const runs = await Promise.all(names.map(getRun));
   const searches = await Promise.all([...names, ...studied].map(getSearch));
   views = (await chrome.storage.local.get('views')).views ?? {};
-  const cards = [
-    ...names.map((site, i) => siteCard(site, runs[i], searches[i])),
-    ...studied.map((site, i) => studiedCard(site, searches[names.length + i])),
-  ];
+  const { others = [] } = await chrome.storage.local.get('others');
+  const cards = names.map((site, i) => siteCard(site, runs[i], searches[i]));
+  const toAdd = studied.map((site, i) => studiedCard(site, searches[names.length + i]));
   const needsYou = card => NEEDS_YOU.includes(card.dataset.state);
   const waiting = cards.filter(needsYou);
   el('overview').textContent = `${cards.length} sites · ${waiting.length ? `${waiting.length} need attention` : 'all fine'}`;
   // The browser drops the focus when a card is drawn again.
   const { action } = document.activeElement?.dataset ?? {};
   const site = document.activeElement?.closest('[data-site]')?.dataset.site;
-  el('sites').replaceChildren(...waiting, ...cards.filter(c => !needsYou(c)));
+  el('sites').replaceChildren(
+    ...waiting,
+    ...cards.filter(c => !needsYou(c)),
+    make('h2', `Waiting for a page report (${toAdd.length})`, 'group'),
+    ...toAdd,
+    ...(others.length ? [otherCard(others)] : []),
+  );
   if (action && site) document.querySelector(`[data-site="${site}"] [data-action="${action}"]`)?.focus();
 }
 
@@ -378,7 +398,7 @@ async function analyze() {
   const site = Object.keys(SITES).find(s => isOn(tab, SITES[s]));
   const studied = Object.values(STUDIED).some(s => isOn(tab, s));
   if (!site && !studied) {
-    show('error', 'Open a Remote Rocketship or startup.jobs page first.');
+    show('error', 'Open a page of one of the sites listed here first.');
     return;
   }
   try {
@@ -458,7 +478,7 @@ async function showSettings() {
 
 showSettings();
 showSites();
-for (const site of Object.keys(SITES)) chrome.runtime.sendMessage({ action: 'refresh', site });
+chrome.runtime.sendMessage({ action: 'refresh' });
 // Any message starts the worker, which then corrects the badge and interrupted runs.
 chrome.runtime.sendMessage({ action: 'wake' });
 chrome.storage.local.onChanged.addListener(showSites);

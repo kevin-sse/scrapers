@@ -21,6 +21,12 @@ const setCell = (name, value) => {
   browser.sheet.Scrapers[2][browser.sheet.Scrapers[0].indexOf(name)] = value;
 };
 const tick = () => chrome.evaluate("chrome.runtime.sendMessage({ action: 'tick' }).catch(() => {})");
+/** Ticks until the check holds: a tick that comes while another is finishing is ignored. */
+const tickUntil = (what, check) =>
+  chrome.until(what, async () => {
+    await tick();
+    return check();
+  });
 /** As if the last run started, and the row was last read, an hour ago. */
 const anHourLater = () => chrome.evaluate(`chrome.storage.local.get().then(all => {
   const run = all['run:remoterocketship'];
@@ -41,16 +47,15 @@ test('runs when due, saves, reports, and waits for the next time', { timeout: 12
   assert.match((await chrome.run()).message, /Saved 1 to the/);
   assert.equal(first.criteria, '{"source":{"max_pages":1}}', 'your own cells stay as they are');
 
+  await chrome.until('status written', async () => (await chrome.run()).pending === null);
   await anHourLater();
-  await tick();
-  await chrome.until('row read again', async () => Date.now() - (await chrome.run()).schedule.readAt < 60_000);
+  await tickUntil('row read again', async () => Date.now() - (await chrome.run()).schedule.readAt < 60_000);
   assert.equal(browser.loads.length, 1, 'not due yet');
 
   page = 'check';
   setCell('next_run_at', first.last_run_at); // you ask for an earlier run
   await anHourLater();
-  await tick();
-  await chrome.until('needs_check', async () => cells().status === 'needs_check', 35_000);
+  await tickUntil('needs_check', async () => cells().status === 'needs_check');
   assert.equal(cells().last_run_at, first.last_run_at, 'a waiting check is not a run');
   assert.equal(await chrome.badge(), '1');
   await anHourLater();

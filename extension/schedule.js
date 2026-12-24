@@ -1,9 +1,10 @@
 // When a site runs next, and the status cells of its row in the Jobs sheet's Scrapers tab.
-import { readSite, writeStatus } from './control.js';
+import { addSite, hasSite, otherSites, readGrid, readSite, siteFrom, writeStatus } from './control.js';
 import { connect } from './google.js';
 import { stamp } from './rows.js';
 import { getRun, setRun } from './runs.js';
 import { loadSettings } from './settings.js';
+import { SITES } from './sites.js';
 
 const REFRESH_MS = 10 * 60_000; // how soon an edit in the Scrapers tab is noticed
 const RESTART_GAP_MS = 5 * 60_000; // so a run that keeps getting cut off can't hammer the site
@@ -54,6 +55,7 @@ export async function reportEnd(site, status, error = '', cells = {}) {
 export async function setEnabled(site, on) {
   const settings = await loadSettings();
   if (!settings) throw new Error('Add your Google key in Settings first.');
+  await registerSite(site);
   const cells = on ? { enabled: 'TRUE', status: '' } : { enabled: 'FALSE', status: 'disabled', last_error: '' };
   const sheets = await connect(settings.account, { write: true });
   const { pending } = await getRun(site);
@@ -66,12 +68,28 @@ export async function setEnabled(site, on) {
   await noteRow(site, await readSite(sheets, settings.jobsSheetId, site));
 }
 
-/** Reads the row again, so the panel shows edits made in the sheet. */
-export async function refresh(site) {
+/** Gives a site without a row in the Scrapers tab its own, turned off. */
+export async function registerSite(site) {
+  if (!(await getRun(site)).schedule?.missing) return;
   const settings = await loadSettings();
-  if (!settings || (await getRun(site)).pending) return;
-  const sheets = await connect(settings.account);
+  if (!settings) return;
+  const sheets = await connect(settings.account, { write: true });
+  await addSite(sheets, settings.jobsSheetId, site, SITES[site].INTERVAL_HOURS);
   await noteRow(site, await readSite(sheets, settings.jobsSheetId, site));
+}
+
+/** Reads every row again, so the panel shows edits made in the sheet. */
+export async function refreshAll() {
+  const settings = await loadSettings();
+  if (!settings) return;
+  const grid = await readGrid(await connect(settings.account), settings.jobsSheetId);
+  await chrome.storage.local.set({ others: otherSites(grid) });
+  for (const site of Object.keys(SITES)) {
+    const { pending } = await getRun(site);
+    if (!hasSite(grid, site)) {
+      await setRun(site, { schedule: { active: false, missing: true, readAt: Date.now() } });
+    } else if (!pending) await noteRow(site, siteFrom(grid, site));
+  }
 }
 
 /** True when the site should start now. Throws when the sheet can't be read. */
@@ -83,8 +101,8 @@ export async function isDue(site) {
   await flush(site);
   const due = () => run.schedule?.active && Date.now() >= run.schedule.nextRunAt;
   if (due() || Date.now() - (run.schedule?.readAt ?? 0) >= REFRESH_MS) {
-    const sheets = await connect(settings.account);
-    run = await noteRow(site, await readSite(sheets, settings.jobsSheetId, site));
+    await refreshAll();
+    run = await getRun(site);
   }
   return due() && Date.now() - (run.startedAt ?? 0) >= RESTART_GAP_MS;
 }

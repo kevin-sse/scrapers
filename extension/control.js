@@ -19,9 +19,48 @@ function columnLetters(index) {
   return letters;
 }
 
+export async function readGrid(sheets, jobsSheetId) {
+  return (await sheets.get(jobsSheetId, ["'Scrapers'"]))[0];
+}
+
+export const readSite = async (sheets, jobsSheetId, site) =>
+  siteFrom(await readGrid(sheets, jobsSheetId), site);
+
+export const hasSite = (grid, site) =>
+  grid.slice(1).some(r => (r[headerOf(grid[0]).indexOf('site')] ?? '').trim() === site);
+
+/** Rows run by the other scrapers, for display: {site, enabled, status, lastRunAt, counts}. */
+export function otherSites(grid) {
+  const header = headerOf(grid[0]);
+  const cell = (row, name) => (row[header.indexOf(name)] ?? '').trim();
+  return grid
+    .slice(1)
+    .filter(r => cell(r, 'site') && ![SCRAPER, '', 'merger'].includes(cell(r, 'scraper')) && cell(r, 'site') !== 'discovery')
+    .map(r => ({
+      site: cell(r, 'site'),
+      enabled: isOn(cell(r, 'enabled')),
+      status: cell(r, 'status'),
+      lastRunAt: cell(r, 'last_run_at'),
+      counts: cell(r, 'last_counts'),
+    }));
+}
+
+/** Adds a turned-off row for a new site; its jobs go to the same sheet as the other extension rows. */
+export async function addSite(sheets, jobsSheetId, site, intervalHours) {
+  const grid = await readGrid(sheets, jobsSheetId);
+  if (hasSite(grid, site)) return;
+  const header = headerOf(grid[0]);
+  const at = name => header.indexOf(name);
+  const own = grid.slice(1).find(r => (r[at('scraper')] ?? '').trim() === SCRAPER && sheetId(r[at('sheet')]));
+  if (!own) throw new Error('The Scrapers tab has no extension row to take the sheet link from.');
+  const cells = { site, scraper: SCRAPER, enabled: 'FALSE', interval_hours: String(intervalHours), sheet: own[at('sheet')], status: 'disabled' };
+  await sheets.append(jobsSheetId, 'Scrapers', [header.map((name, i) => (at(name) === i ? (cells[name] ?? '') : ''))]);
+}
+
+const isOn = value => ['true', 'yes', '1', 'on'].includes(value.trim().toLowerCase());
+
 /** {defaultCriteria, criteria, sheet, active, intervalMs, nextRunAt} for one site. */
-export async function readSite(sheets, jobsSheetId, site) {
-  const [grid] = await sheets.get(jobsSheetId, ["'Scrapers'"]);
+export function siteFrom(grid, site) {
   const header = headerOf(grid[0]);
   const cell = (row, name) => row[header.indexOf(name)] ?? '';
   const find = name => grid.slice(1).find(r => cell(r, 'site').trim() === name);
@@ -33,7 +72,7 @@ export async function readSite(sheets, jobsSheetId, site) {
   const hours = Number(cell(row, 'interval_hours'));
   const intervalMs = (hours > 0 ? hours : DEFAULT_INTERVAL_H) * HOUR_MS;
   const time = name => Date.parse(cell(row, name).trim()) || null;
-  const enabled = ['true', 'yes', '1', 'on'].includes(cell(row, 'enabled').trim().toLowerCase());
+  const enabled = isOn(cell(row, 'enabled'));
   return {
     defaultCriteria: defaults ? cell(defaults, 'criteria') : '',
     criteria: cell(row, 'criteria'),

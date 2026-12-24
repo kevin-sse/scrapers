@@ -8,8 +8,9 @@ import { loadSettings } from './settings.js';
 import { SITES } from './sites.js';
 import { isCompanyForm } from './urls.js';
 
-export async function runInPage(tabId, func) {
-  const [frame] = await chrome.scripting.executeScript({ target: { tabId }, func });
+/** `early` also runs while the page is still loading, which a bot check may do forever. */
+export async function runInPage(tabId, func, { early = false } = {}) {
+  const [frame] = await chrome.scripting.executeScript({ target: { tabId }, func, injectImmediately: early });
   return frame.result;
 }
 

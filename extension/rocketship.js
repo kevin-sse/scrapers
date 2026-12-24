@@ -9,6 +9,7 @@ export const START_URL =
   'https://www.remoterocketship.com/remote-jobs/?page=1&sort=DateAdded&locations=United+States' +
   '&jobTitle=Full-stack+Engineer%2CBackend+Engineer%2CFrontend+Engineer%2CSoftware+Engineer' +
   '&seniority=mid%2Csenior&companySize=1%2C10-51%2C200-11%2C50&posted=1';
+export const INTERVAL_HOURS = 3;
 export const MAX_PAGES = 3; // when the criteria cell has no max_pages
 export const OPTION_KEYS = ['url', 'max_pages'];
 const BASE = 'https://www.remoterocketship.com';
@@ -74,7 +75,7 @@ function postedDate(value) {
   return Number.isNaN(date.getTime()) ? '' : centralDate(date);
 }
 
-function salaryText(range) {
+export function salaryText(range) {
   if (!range?.min && !range?.max) return '';
   const short = n => {
     if (typeof n !== 'number' || !n) return '';

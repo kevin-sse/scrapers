@@ -15,6 +15,7 @@ export const PAGES = {
   check: [403, read('pages/check.html')],
   jobs: [200, read('../../tests/fixtures/remoterocketship.html')],
   blocked: [403, read('pages/blocked.html')],
+  getro: [200, read('pages/getro.html')],
 };
 const values = (maxPages, row) => ({
   Scrapers: [
@@ -82,11 +83,16 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
       }
       return json({ sheets: Object.keys(sheet).map(title => ({ properties: { title } })) });
     }
+    if (url.hostname === 'www.purpose.jobs') {
+      return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(PAGES.getro[1]);
+    }
     if (!url.pathname.startsWith('/remote-jobs')) return res.writeHead(404).end();
     const number = Number(url.searchParams.get('page'));
     loads.push(number);
     addresses.push(url.search);
-    const [status, html] = serve(number);
+    const [status, html, { location, hang } = {}] = serve(number);
+    if (location) return res.writeHead(status, { location }).end();
+    if (hang) return res.writeHead(status, { 'content-type': 'text/html; charset=utf-8' }).write(html);
     return res.writeHead(status, { 'content-type': 'text/html; charset=utf-8' }).end(html);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -142,9 +148,9 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
       run,
       badge: () => evaluate('chrome.action.getBadgeText({})'),
       // The panel redraws a moment after the run changes, so the button may not be there yet.
-      click: action =>
+      click: (action, site = 'remoterocketship') =>
         until(`button ${action}`, () =>
-          evaluate(`(b => Boolean(b) && (b.click(), true))(document.querySelector('[data-site=remoterocketship] [data-action="${action}"]:not(:disabled)'))`)),
+          evaluate(`(b => Boolean(b) && (b.click(), true))(document.querySelector('[data-site=${site}] [data-action="${action}"]:not(:disabled)'))`)),
       async setUp() {
         const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
         const creds = JSON.stringify({ type: 'service_account', client_email: 'robot@example.com', private_key: pem });

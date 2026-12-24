@@ -1,7 +1,7 @@
 import { classify, collectFacts } from './analyze.js';
 import { collectPage, decideAll, readSheets, runInPage, saveNew, summarize } from './reader.js';
 import { endRun, getRun, setRun } from './runs.js';
-import { isDue, noteRow, refresh, reportCheck, reportEnd, setEnabled } from './schedule.js';
+import { isDue, noteRow, refreshAll, reportCheck, registerSite, reportEnd, setEnabled } from './schedule.js';
 import { getSearch } from './searches.js';
 import { SITES } from './sites.js';
 
@@ -10,6 +10,7 @@ const POLL_MS = 500;
 const LOAD_LIMIT_MS = 60_000;
 const CHECK_GRACE_MS = 15_000; // some checks clear by themselves
 const UNKNOWN_GRACE_MS = 6_000;
+const OTHER_PAGE_GRACE_MS = 10_000;
 const PAGE_WAIT_MS = [5_000, 15_000]; // between pages: a random time in this range
 const SEEN_LIMIT = 500;
 const PAGES_KEPT_MS = 30 * 60_000;
@@ -40,18 +41,25 @@ async function watch(site, runId, tabId, page, checkGraceMs) {
   const deadline = Date.now() + LOAD_LIMIT_MS;
   let checkSince = null;
   let unknownSince = null;
-  let otherPage = null;
+  let otherPageSince = null;
   while (Date.now() < deadline) {
     if ((await getRun(site)).runId !== runId) return null;
     const tab = await chrome.tabs.get(tabId).catch(() => null);
     if (!tab) return { kind: 'problem', message: 'The page was closed before it was read.' };
     // Fails while the page is changing; the next poll tries again.
-    const facts = tab.status === 'complete' && (await runInPage(tabId, collectFacts).catch(() => null));
+    const facts = await runInPage(tabId, collectFacts, { early: true }).catch(() => null);
+    const loaded = tab.status === 'complete';
     // Just after moving on, the tab still shows the previous page.
     const shown = facts && page > 1 ? SITES[site].pageNumber(facts.url) : page;
-    otherPage = facts && shown !== page ? shown : null;
-    if (facts && shown === page) {
-      const { kind, message } = classify(facts);
+    const other = facts && shown !== page && facts.nextDataJobs > 0;
+    otherPageSince = loaded && other ? (otherPageSince ?? Date.now()) : null;
+    // Asked for page 2, the site stays on page 1: there is no page 2.
+    if (otherPageSince && Date.now() - otherPageSince >= OTHER_PAGE_GRACE_MS) {
+      return { kind: 'empty', message: '' };
+    }
+    const { kind, message } = facts ? classify(facts) : {};
+    // Half-loaded pages only tell whether the jobs or a check are there already.
+    if (facts && shown === page && (loaded || kind === 'check' || facts.nextDataJobs > 0)) {
       if (facts.nextDataJobs > 0 && kind === 'jobs') return { kind, message };
       if (facts.nextDataJobs === 0 && (page > 1 || !facts.jobCards)) return { kind: 'empty', message };
       if (kind === 'jobs' || kind === 'blocked') return { kind: 'problem', message };
@@ -67,10 +75,7 @@ async function watch(site, runId, tabId, page, checkGraceMs) {
     }
     await sleep(POLL_MS);
   }
-  const message = otherPage
-    ? `The site showed page ${otherPage} instead.`
-    : 'The page did not load within a minute.';
-  return { kind: 'problem', message };
+  return { kind: 'problem', message: 'The page did not load within a minute.' };
 }
 
 /** Reads from the run's current page to the last one, or until a check needs you. */
@@ -187,6 +192,7 @@ const actions = {
     const runId = crypto.randomUUID();
     const begin = { state: 'reading', message: 'Reading your sheets…', runId, sawCheck: 'none' };
     await setRun(site, { ...begin, visible, tabId: null, page: 1, jobs: [], startedAt: Date.now() });
+    await registerSite(site);
     const reading = await readSheets(site);
     if ((await getRun(site)).runId !== runId) return;
     await noteRow(site, reading.row);
@@ -260,10 +266,6 @@ const actions = {
     if (on) tick();
   },
 
-  async refresh(site) {
-    await refresh(site).catch(e => console.warn(`row of ${site} not read: ${e.message}`));
-  },
-
   async stop(site) {
     await fail(site, 'Stopped.', { runId: null });
   },
@@ -320,6 +322,7 @@ chrome.alarms.onAlarm.addListener(({ name }) => {
 // Sent by the panel once the Google key works, so the first run doesn't wait for the alarm.
 chrome.runtime.onMessage.addListener(({ action }) => {
   if (action === 'tick') tick();
+  if (action === 'refresh') refreshAll().catch(e => console.warn(`rows not read: ${e.message}`));
 });
 chrome.alarms.get(ALARM).then(alarm => alarm ?? chrome.alarms.create(ALARM, { periodInMinutes: 1 }));
 

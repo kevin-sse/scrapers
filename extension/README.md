@@ -48,6 +48,12 @@ not be exported. It still sits unencrypted in the Chrome profile folder, so
 treat that folder like `.env`. It asks Google for
 read-only access, except while saving jobs or status.
 
+**Sites:** which ones and why is in [`architecture/sites.md`](../architecture/sites.md).
+`rocketship.js` reads Remote Rocketship and `getro.js` reads the boards built by
+Getro (Accel, General Catalyst, Khosla, Insight, Lerer Hippeau, Purpose Jobs). A
+site without a row in the `Scrapers` tab gets one, turned off, the first time you
+run it or use its switch. The panel also lists the sites the other scrapers read.
+
 **A new site:** add it to `STUDIED` in `sites.js` and to `host_permissions`. It
 gets a card that can record and open a search, and **Copy report** says how its
 pages are built, which is what a reader needs. No jobs are read or saved there
