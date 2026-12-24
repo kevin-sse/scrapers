@@ -1,10 +1,10 @@
-import { classify, collectFacts } from './analyze.js';
+import { classify, collectFacts, collectStructure } from './analyze.js';
 import { readSite, sheetId } from './control.js';
 import { connect, importKey } from './google.js';
 import { collectPage, decideAll, readSheets, runInPage, summarize } from './reader.js';
 import { getRun } from './runs.js';
 import { clearSettings, loadSettings, saveSettings } from './settings.js';
-import { SITES } from './sites.js';
+import { SITES, STUDIED } from './sites.js';
 import { isCompanyForm } from './urls.js';
 
 const PAGE_LABELS = {
@@ -191,18 +191,21 @@ async function analyze() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   // Chrome hides the URL of any site the extension has no access to.
   const site = tab?.url && Object.keys(SITES).find(s => tab.url.startsWith(new URL(SITES[s].START_URL).origin));
-  if (!site) {
-    show('error', 'Open a Remote Rocketship page first; other sites are not set up yet.');
+  const studied = tab?.url && STUDIED.includes(new URL(tab.url).origin);
+  if (!site && !studied) {
+    show('error', 'Open a Remote Rocketship or startup.jobs page first.');
     return;
   }
   try {
     const facts = await runInPage(tab.id, collectFacts);
-    const { kind, message } = classify(facts);
+    let { kind, message } = classify(facts);
+    if (studied && kind === 'unknown') message = 'No reader for this site yet. Copy the report.';
     analyzedTab = tab.id;
     // Page text can hold account details, so only its length goes in the report.
     const { text, ...rest } = facts;
+    if (studied) Object.assign(rest, await runInPage(tab.id, collectStructure));
     show(kind, message, JSON.stringify({ kind, ...rest, textLength: text.length }, null, 2));
-    if (facts.nextDataJobs > 0) await showPageJobs(site, tab.id);
+    if (site && facts.nextDataJobs > 0) await showPageJobs(site, tab.id);
   } catch (e) {
     show('error', e.message);
   }

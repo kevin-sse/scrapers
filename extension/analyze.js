@@ -54,6 +54,52 @@ const CHECK_TITLE = /just a moment|attention required|verify(ing)? you are human
 const CHECK_TEXT = /verify(ing)? (that )?you are (a )?human|checking your browser|performing security verification/i;
 const BLOCK_TEXT = /you have been blocked|you are being rate limited|error 1015/i;
 
+/** Runs inside the page: where a site without a reader yet keeps its jobs. */
+export function collectStructure() {
+  const count = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
+  const top = map => Object.fromEntries([...map].sort((a, b) => b[1] - a[1]).slice(0, 15));
+  const types = new Map();
+  let firstJobFields = [];
+  const visit = node => {
+    if (Array.isArray(node)) return node.forEach(visit);
+    if (!node || typeof node !== 'object') return undefined;
+    if (node['@type']) count(types, String(node['@type']));
+    if (node['@type'] === 'JobPosting' && !firstJobFields.length) firstJobFields = Object.keys(node);
+    return Object.values(node).forEach(visit);
+  };
+  const dataScripts = [];
+  for (const script of document.querySelectorAll('script[type*="json"], script[id]')) {
+    dataScripts.push({ id: script.id, type: script.type, length: script.textContent.length });
+    if (script.type !== 'application/ld+json') continue;
+    try {
+      visit(JSON.parse(script.textContent));
+    } catch {
+      count(types, 'unreadable');
+    }
+  }
+  // Only the shape of each address: "/company/acme-12/dev-34" becomes "/company/*/*".
+  const sameSite = new Map();
+  const otherSites = new Map();
+  for (const a of document.querySelectorAll('a[href]')) {
+    if (!/^https?:$/.test(a.protocol)) continue;
+    if (a.host !== location.host) count(otherSites, a.host);
+    else count(sameSite, a.pathname.split('/').map((s, i) => (i > 1 && s ? '*' : s)).join('/'));
+  }
+  const attributes = new Map();
+  for (const node of document.querySelectorAll('body *')) {
+    for (const { name } of node.attributes) if (name.startsWith('data-')) count(attributes, name);
+  }
+  return {
+    jsonLdTypes: top(types),
+    firstJobFields,
+    dataScripts: dataScripts.slice(0, 15),
+    links: top(sameSite),
+    otherSites: top(otherSites),
+    dataAttributes: top(attributes),
+    hasNextPageLink: Boolean(document.querySelector('a[rel~="next"], link[rel~="next"]')),
+  };
+}
+
 /** What the page is: {kind: jobs | check | blocked | unknown, message}. */
 export function classify(facts) {
   if (facts.httpStatus === 429 || (BLOCK_TEXT.test(facts.text) && !facts.jobCards)) {

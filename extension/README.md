@@ -9,7 +9,7 @@ bot check appears and doesn't clear within 15 seconds, the badge turns red and
 the page is left alone until you pass the check and click **Resume**. The site's
 card keeps a history of which runs needed you.
 
-The side panel's "Analyze this page" says whether a Remote Rocketship
+"Check a page" in the side panel says whether a Remote Rocketship
 page is a jobs page, a bot check, a block or something else, and what job data
 it holds. On a jobs page it lists each job with its company link and marks
 it new, already saved or filtered out. Analyzing never saves
@@ -33,6 +33,10 @@ link. The key's text isn't kept: Chrome stores it as a key that can sign but
 not be exported. It still sits unencrypted in the Chrome profile folder, so
 treat that folder like `.env`. It asks Google for
 read-only access, except while saving jobs or status.
+
+**A new site:** add its address to `STUDIED` in `sites.js` and to
+`host_permissions`. "Check a page" then reports how its pages are built, which is
+what a reader needs. Nothing is read or saved there yet.
 
 **Shared rules:** `urls.js`, `location.js`, `criteria.js`, `rows.js` and `rocketship.js`
 copy rules from `src/scrapers/`. After changing a rule in Python, run

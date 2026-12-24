@@ -6,16 +6,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { classify, collectFacts } from '../analyze.js';
+import { classify, collectFacts, collectStructure } from '../analyze.js';
 
 const CHROME = process.env.CHROME ?? 'google-chrome';
 const dir = mkdtempSync(join(tmpdir(), 'analyze-'));
 after(() => rmSync(dir, { recursive: true, force: true }));
 
-function analyze(path) {
+function analyze(path, collect = collectFacts) {
   const html = readFileSync(new URL(path, import.meta.url), 'utf8');
   // Encoded, so the probe's own source doesn't match the markers it looks for.
-  const source = Buffer.from(`return (${collectFacts})()`).toString('base64');
+  const source = Buffer.from(`return (${collect})()`).toString('base64');
   const probe = `<script>{
     const facts = new Function(atob('${source}'))();
     const out = document.createElement('i');
@@ -33,7 +33,7 @@ function analyze(path) {
     maxBuffer: 64 * 1024 * 1024,
   });
   const facts = JSON.parse(decodeURIComponent(dom.match(/<i id="facts">([^<]*)<\/i>/)[1]));
-  return { facts, kind: classify(facts).kind };
+  return collect === collectFacts ? { facts, kind: classify(facts).kind } : facts;
 }
 
 test('page data with jobs is a jobs page', () => {
@@ -60,4 +60,14 @@ test('a bot check, a block and another page are told apart', () => {
 test('HTTP 429 is a block whatever the page shows', () => {
   const { facts } = analyze('pages/other.html');
   assert.equal(classify({ ...facts, httpStatus: 429 }).kind, 'blocked');
+});
+
+test('the structure report shows where the jobs are, without their contents', () => {
+  const report = analyze('pages/structure.html', collectStructure);
+  assert.deepEqual(report.jsonLdTypes, { ItemList: 1, JobPosting: 2 });
+  assert.deepEqual(report.firstJobFields, ['@type', 'title']);
+  assert.equal(report.dataAttributes['data-post'], 2);
+  assert.equal(report.hasNextPageLink, true);
+  assert.deepEqual(report.otherSites, { 'acme.example': 1 });
+  assert.doesNotMatch(JSON.stringify(report), /Secret/);
 });
