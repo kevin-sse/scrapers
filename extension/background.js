@@ -1,7 +1,7 @@
 import { classify, collectFacts } from './analyze.js';
 import { collectPage, decideAll, readSheets, runInPage, saveNew, summarize } from './reader.js';
 import { endRun, getRun, setRun } from './runs.js';
-import { isDue, noteRow, refreshAll, reportCheck, registerSite, reportEnd, setEnabled } from './schedule.js';
+import { isDue, noteRow, refreshAll, reportCheck, registerSite, reportEnd, setEnabled, setIntervalHours } from './schedule.js';
 import { getSearch } from './searches.js';
 import { SITES } from './sites.js';
 
@@ -264,6 +264,18 @@ const actions = {
       await setRun(site, { switching: false });
     }
     if (on) tick();
+  },
+
+  async interval(site, { hours }) {
+    await setRun(site, { switching: true, switchError: '' });
+    try {
+      await setIntervalHours(site, hours);
+    } catch (e) {
+      await setRun(site, { switchError: `Your sheet was not changed: ${e.message}` });
+    } finally {
+      await setRun(site, { switching: false });
+    }
+    tick(); // a shorter wait can make the site due at once
   },
 
   async stop(site) {

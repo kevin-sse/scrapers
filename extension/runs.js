@@ -12,10 +12,17 @@ export async function getRun(site) {
   return (await chrome.storage.local.get(key))[key] ?? { state: 'idle', message: '', history: [] };
 }
 
-export async function setRun(site, patch) {
-  const run = { ...(await getRun(site)), ...patch };
-  await chrome.storage.local.set({ [`run:${site}`]: run });
-  return run;
+let last = Promise.resolve();
+
+/** One change at a time: two at once would each write back what the other had just replaced. */
+export function setRun(site, patch) {
+  const change = last.then(async () => {
+    const run = { ...(await getRun(site)), ...patch };
+    await chrome.storage.local.set({ [`run:${site}`]: run });
+    return run;
+  });
+  last = change.catch(() => {});
+  return change;
 }
 
 /** Ends a run and notes whether a bot check came up: none, auto (cleared itself) or you. */

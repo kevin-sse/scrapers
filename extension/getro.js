@@ -76,6 +76,7 @@ function board(site, label, url, intervalHours) {
     pageNumber: () => 1,
     isSearch: address => /\/jobs\/?$/.test(new URL(address).pathname),
     isNewestFirst: () => true,
+    reachHours: () => null,
     filterTexts,
     collectJobs,
     parseJob,

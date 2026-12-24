@@ -59,7 +59,14 @@ export async function addSite(sheets, jobsSheetId, site, intervalHours) {
 
 const isOn = value => ['true', 'yes', '1', 'on'].includes(value.trim().toLowerCase());
 
-/** {defaultCriteria, criteria, sheet, active, intervalMs, nextRunAt} for one site. */
+/** The criteria every site starts from. */
+export function defaultCriteria(grid) {
+  const header = headerOf(grid[0]);
+  const row = grid.slice(1).find(r => (r[header.indexOf('site')] ?? '').trim() === '_default');
+  return row?.[header.indexOf('criteria')] ?? '';
+}
+
+/** {defaultCriteria, criteria, sheet, active, intervalMs, lastRunAt, nextRunAt} for one site. */
 export function siteFrom(grid, site) {
   const header = headerOf(grid[0]);
   const cell = (row, name) => row[header.indexOf(name)] ?? '';
@@ -68,17 +75,17 @@ export function siteFrom(grid, site) {
   if (!row) throw new Error(`The Scrapers tab has no "${site}" row.`);
   const sheet = sheetId(cell(row, 'sheet'));
   if (!sheet) throw new Error(`The "${site}" row has no sheet link.`);
-  const defaults = find('_default');
   const hours = Number(cell(row, 'interval_hours'));
   const intervalMs = (hours > 0 ? hours : DEFAULT_INTERVAL_H) * HOUR_MS;
   const time = name => Date.parse(cell(row, name).trim()) || null;
   const enabled = isOn(cell(row, 'enabled'));
   return {
-    defaultCriteria: defaults ? cell(defaults, 'criteria') : '',
+    defaultCriteria: defaultCriteria(grid),
     criteria: cell(row, 'criteria'),
     sheet,
     active: enabled && cell(row, 'scraper').trim() === SCRAPER,
     intervalMs,
+    lastRunAt: time('last_run_at'),
     nextRunAt: time('next_run_at') ?? (time('last_run_at') ?? 0) + intervalMs,
   };
 }

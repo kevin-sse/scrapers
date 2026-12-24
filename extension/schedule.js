@@ -1,19 +1,21 @@
 // When a site runs next, and the status cells of its row in the Jobs sheet's Scrapers tab.
-import { addSite, hasSite, otherSites, readGrid, readSite, siteFrom, writeStatus } from './control.js';
+import { addSite, defaultCriteria, hasSite, otherSites, readGrid, readSite, siteFrom, writeStatus } from './control.js';
 import { connect } from './google.js';
 import { stamp } from './rows.js';
 import { getRun, setRun } from './runs.js';
 import { loadSettings } from './settings.js';
 import { SITES } from './sites.js';
 
+export const INTERVALS_H = [1, 6, 24, 168]; // the choices in the panel; the sheet takes any number
+const HOUR_MS = 3_600_000;
 const REFRESH_MS = 10 * 60_000; // how soon an edit in the Scrapers tab is noticed
 const RESTART_GAP_MS = 5 * 60_000; // so a run that keeps getting cut off can't hammer the site
 const ERROR_LIMIT = 300;
 const SPREAD = 0.2; // each wait is the interval, give or take this share
 
 /** Keeps what the row says; `active` means the extension runs and saves the site by itself. */
-export function noteRow(site, { active, intervalMs, nextRunAt }) {
-  return setRun(site, { schedule: { active, intervalMs, nextRunAt, readAt: Date.now() } });
+export function noteRow(site, { active, intervalMs, nextRunAt, criteria }) {
+  return setRun(site, { schedule: { active, intervalMs, nextRunAt, criteria, readAt: Date.now() } });
 }
 
 /** Tries to write the cells that are still waiting; they stay waiting if that fails. */
@@ -51,21 +53,35 @@ export async function reportEnd(site, status, error = '', cells = {}) {
   });
 }
 
-/** The switch in the panel: sets the row's `enabled` cell, then reads the row back. */
-export async function setEnabled(site, on) {
+/** Changes cells of the site's row, then reads the row back; `cellsFrom` gets the row as it is now. */
+async function editRow(site, cellsFrom) {
   const settings = await loadSettings();
   if (!settings) throw new Error('Add your Google key in Settings first.');
   await registerSite(site);
-  const cells = on ? { enabled: 'TRUE', status: '' } : { enabled: 'FALSE', status: 'disabled', last_error: '' };
   const sheets = await connect(settings.account, { write: true });
   const { pending } = await getRun(site);
   if (pending) await writeStatus(sheets, settings.jobsSheetId, site, pending);
-  // USER_ENTERED, so TRUE and FALSE stay real checkbox values.
+  const cells = cellsFrom(await readSite(sheets, settings.jobsSheetId, site));
+  // USER_ENTERED, so TRUE and FALSE stay real checkbox values and hours stay numbers.
   if (!(await writeStatus(sheets, settings.jobsSheetId, site, cells, 'USER_ENTERED'))) {
     throw new Error('In the Scrapers tab, this row belongs to another scraper.');
   }
   await setRun(site, { pending: null });
   await noteRow(site, await readSite(sheets, settings.jobsSheetId, site));
+}
+
+/** The switch in the panel. */
+export const setEnabled = (site, on) =>
+  editRow(site, () => (on ? { enabled: 'TRUE', status: '' } : { enabled: 'FALSE', status: 'disabled', last_error: '' }));
+
+/** The "Check every" menu: the next run moves too, counted from the last one. */
+export async function setIntervalHours(site, hours) {
+  if (!INTERVALS_H.includes(hours)) throw new Error(`${hours} hours is not one of the choices.`);
+  await editRow(site, ({ lastRunAt }) => ({
+    interval_hours: String(hours),
+    // The leading ' keeps the time as text, as in every other row.
+    next_run_at: lastRunAt ? `'${stamp(new Date(lastRunAt + hours * HOUR_MS))}` : '',
+  }));
 }
 
 /** Gives a site without a row in the Scrapers tab its own, turned off. */
@@ -83,7 +99,7 @@ export async function refreshAll() {
   const settings = await loadSettings();
   if (!settings) return;
   const grid = await readGrid(await connect(settings.account), settings.jobsSheetId);
-  await chrome.storage.local.set({ others: otherSites(grid) });
+  await chrome.storage.local.set({ others: otherSites(grid), defaultCriteria: defaultCriteria(grid) });
   for (const site of Object.keys(SITES)) {
     const { pending } = await getRun(site);
     if (!hasSite(grid, site)) {

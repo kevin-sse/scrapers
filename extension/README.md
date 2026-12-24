@@ -38,6 +38,14 @@ check shows as `needs_check`. Edit `next_run_at` to run sooner (noticed within
 10 minutes); set `enabled` to FALSE to stop. The switch in the panel
 does the same and updates the sheet.
 
+**Check every:** the menu in each card offers 1, 6 or 24 hours or 7 days. It
+writes `interval_hours` and moves `next_run_at`. The sheet takes any other
+number too, and the menu then shows it.
+
+**Jobs to save** in each card lists the sheet's default criteria with the site's
+own changes. They decide which jobs are saved; the search only decides which
+jobs the site shows.
+
 Waits vary: the next run comes `interval_hours` ± 20% later, and pages are 5-15
 seconds apart. A run stops early once half a page was already read last time,
 if the search is sorted newest first.
@@ -55,7 +63,7 @@ site without a row in the `Scrapers` tab gets one, turned off, the first time yo
 run it or use its switch. The panel also lists the sites the other scrapers read.
 
 **A new site:** add it to `STUDIED` in `sites.js` and to `host_permissions`. It
-gets a card that can record and open a search, and **Copy report** says how its
+gets a card that opens its START_URL, can record and open a search, and **Copy report** says how its
 pages are built, which is what a reader needs. No jobs are read or saved there
 yet.
 

@@ -33,6 +33,13 @@ test('the switch updates the sheet, and later runs stop at known jobs', { timeou
   await chrome.until('second run', async () => (await chrome.run()).history.length === 2);
   assert.deepEqual(browser.loads, [1, 2, 1], 'page 1 is all known, so page 2 is not opened');
 
+  await chrome.evaluate(`(m => { m.value = '24'; m.dispatchEvent(new Event('change')); })(document.querySelector('[data-site=remoterocketship] [data-action=interval]'))`);
+  await chrome.until('24 hours in the sheet', async () => cell('interval_hours') === '24');
+  await chrome.until('menu shows it', () => chrome.evaluate("document.querySelector('[data-action=interval]:not(:disabled)')?.value === '24'"));
+  const wait = Date.parse(cell('next_run_at').replace(/^'/, '')) - Date.parse(cell('last_run_at').replace(/^'/, ''));
+  assert.equal(wait, 24 * 3_600_000, 'the next run moves with it');
+  assert.equal(browser.loads.length, 3, 'a longer wait starts nothing');
+
   await chrome.click('switch');
   await chrome.until('disabled in the sheet', async () => cell('enabled') === 'FALSE');
   await switchIs(false);

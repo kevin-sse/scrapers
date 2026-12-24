@@ -51,6 +51,11 @@ test('a new site gets its own row, turned off, when you first run it', { timeout
     chrome.evaluate("chrome.storage.local.get().then(s => s['run:purposejobs'].schedule.missing)"));
   assert.equal(sheetRow('purposejobs'), undefined, 'opening the panel adds nothing');
 
+  const saves = site => chrome.evaluate(`document.querySelector('[data-site=${site}] .body').textContent`);
+  for (const site of ['purposejobs', 'startupjobs']) {
+    assert.match(await saves(site), /Jobs to save: 2 titles, remote, last 36500 days/, `${site} shows the default criteria`);
+  }
+
   await chrome.click('start', 'purposejobs');
   await chrome.until('done', () => chrome.evaluate("chrome.storage.local.get().then(s => s['run:purposejobs'].state === 'done')"));
   const added = sheetRow('purposejobs');

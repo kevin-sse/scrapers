@@ -34,6 +34,9 @@ export const isSearch = url => !/^\/(publicjobs|company)\//.test(new URL(url).pa
 
 export const isNewestFirst = url => new URL(url).searchParams.get('sort') === 'DateAdded';
 
+/** How far back a search goes in hours, or null when it has no limit. */
+export const reachHours = url => (Number(new URL(url).searchParams.get('posted')) || 0) * 24 || null;
+
 /** One filter of a search address in plain words. */
 export function filterTexts(name, value) {
   if (name === 'sort' && value === 'DateAdded') return ['Newest first'];

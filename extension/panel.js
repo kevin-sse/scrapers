@@ -1,8 +1,10 @@
 import { classify, collectFacts, collectStructure } from './analyze.js';
 import { readSite, sheetId } from './control.js';
+import { resolve } from './criteria.js';
 import { connect, importKey } from './google.js';
 import { collectPage, decideAll, readSheets, runInPage, summarize } from './reader.js';
 import { getRun } from './runs.js';
+import { INTERVALS_H } from './schedule.js';
 import { getSearch, saveSearch } from './searches.js';
 import { clearSettings, loadSettings, saveSettings } from './settings.js';
 import { SITES, STUDIED } from './sites.js';
@@ -117,6 +119,29 @@ function siteSwitch(site, run) {
     chrome.runtime.sendMessage({ action: 'switch', site, on: !on });
   });
   return button;
+}
+
+const hoursText = h => (h % 24 || h === 24 ? `${h} hour${h === 1 ? '' : 's'}` : `${h / 24} days`);
+
+/** "Check every": one of the choices, plus the sheet's own number when it is another. */
+function intervalMenu(site, run) {
+  const hours = run.schedule?.intervalMs ? run.schedule.intervalMs / 3_600_000 : SITES[site].INTERVAL_HOURS;
+  const menu = make('select', '');
+  menu.dataset.action = 'interval';
+  menu.setAttribute('aria-label', `Check ${SITES[site].LABEL} every`);
+  for (const h of [...new Set([...INTERVALS_H, hours])].sort((a, b) => a - b)) {
+    const option = make('option', hoursText(h));
+    option.value = h;
+    option.selected = h === hours;
+    option.disabled = !INTERVALS_H.includes(h);
+    menu.append(option);
+  }
+  menu.disabled = Boolean(run.switching) || !run.schedule;
+  menu.addEventListener('change', () => {
+    menu.disabled = true;
+    chrome.runtime.sendMessage({ action: 'interval', site, hours: Number(menu.value) });
+  });
+  return { menu, hours };
 }
 
 function scheduleText(run) {
@@ -241,7 +266,52 @@ function searchBox(site, search) {
   );
 }
 
-function studiedCard(site, search) {
+const COUNTRY = new Intl.DisplayNames(['en'], { type: 'region' });
+
+function countryName(code) {
+  try {
+    return COUNTRY.of(code);
+  } catch {
+    return code; // region codes of our own, such as LATAM
+  }
+}
+
+/** Which jobs are saved: the sheet's default criteria, with the site's own changes on top. */
+function criteriaBox(site, defaults, own = '') {
+  const key = `${site}:criteria`;
+  if (!defaults) return section(key, 'Jobs to save', make('p', 'Not read from your sheet yet.', 'muted'));
+  let c;
+  try {
+    c = resolve(defaults, own, SITES[site]?.OPTION_KEYS ?? []);
+  } catch (e) {
+    return section(key, 'Jobs to save: needs a fix', make('p', e.message, 'error'));
+  }
+  const places = c.countries.map(countryName);
+  if (c.accept_worldwide) places.push('Worldwide');
+  if (c.accept_unknown_country) places.push('Country not given');
+  const groups = [
+    ['Title has one of', c.title_include],
+    ['Title has none of', c.title_exclude],
+    ['Open to', places],
+    ['Work', c.work_modes],
+    ['Posted', [`Last ${c.max_age_days} days`]],
+    ['Not these companies', c.companies_exclude],
+    ['Dropped when marked', c.drop_flags],
+  ].filter(([, values]) => values.length);
+  const { source, ...changes } = own.trim() ? JSON.parse(own.replace(/[“”]/g, '"')) : {};
+  return section(
+    key,
+    `Jobs to save: ${c.title_include.length} titles, ${c.work_modes.join(' or ')}, last ${c.max_age_days} days`,
+    ...groups.flatMap(([label, values]) => {
+      const list = make('ul', '', 'chips');
+      list.append(...values.map(v => make('li', v)));
+      return [make('div', label, 'muted'), list];
+    }),
+    make('p', `${Object.keys(changes).length ? 'Default criteria with changes for this site.' : 'Default criteria, the same for every site.'} To change them, edit the criteria column in your Scrapers tab.`, 'muted'),
+  );
+}
+
+function studiedCard(site, search, defaults) {
   const { LABEL, START_URL } = STUDIED[site];
   const { card, body } = foldingCard(site, STUDIED[site], 'setup', 'Not ready', 'Needs a page report');
   body.append(make('div', 'This site can\'t be read yet. These steps give the details needed to add it.', 'status'));
@@ -257,7 +327,7 @@ function studiedCard(site, search) {
   const steps = make('ol', '', 'steps');
   const recorded = search ? `Recorded ${time(search.recordedAt)}` : 'Remembers your filters';
   for (const [text, button] of [
-    ['Open the site and set your filters', open],
+    ['Open the site. It starts at software engineer jobs; add your other filters.', open],
     [recorded, recordButton(site)],
     ['Copy the page details and paste them in the chat', report],
   ]) {
@@ -265,7 +335,7 @@ function studiedCard(site, search) {
     step.append(make('div', text), button);
     steps.append(step);
   }
-  body.append(steps, ...noticeOf(site));
+  body.append(steps, ...noticeOf(site), criteriaBox(site, defaults));
   return card;
 }
 
@@ -283,12 +353,20 @@ function summaryText(run, look) {
   return [found, next].filter(Boolean).join(' · ');
 }
 
-function siteCard(site, run, search) {
+function siteCard(site, run, search, defaults) {
   const look = lookOf(run.state, run.message);
   const summary = summaryText(run, look);
   const { card, body } = foldingCard(site, SITES[site], look, RUN_LABELS[look], summary, run.finishedAt);
   const words = line(make('h3', 'Automatic runs'), make('div', scheduleText(run), 'muted'));
-  body.append(box('panel auto', words, siteSwitch(site, run)));
+  const { menu, hours } = intervalMenu(site, run);
+  const every = make('label', 'Check every', 'every');
+  every.append(menu);
+  const automatic = box('panel', box('auto', words, siteSwitch(site, run)), every);
+  const reach = SITES[site].reachHours(search?.url ?? SITES[site].START_URL);
+  if (reach && hours > reach) {
+    automatic.append(make('p', `Your search shows only the last ${hoursText(reach)}, so a longer wait misses jobs.`, 'error'));
+  }
+  body.append(automatic);
   if (run.switchError) body.append(make('div', run.switchError, 'notice error'));
 
   const jobs = run.jobs ?? [];
@@ -322,7 +400,7 @@ function siteCard(site, run, search) {
     buttons.unshift(['save', `Try saving again (${unsaved})`]);
   }
   const row = box('buttons', ...buttons.map(([action, label]) => actionButton(site, action, label)));
-  body.append(row, ...noticeOf(site), searchBox(site, search));
+  body.append(row, ...noticeOf(site), criteriaBox(site, defaults, run.schedule?.criteria), searchBox(site, search));
 
   for (const [state, label] of Object.entries(JOB_GROUPS)) {
     const list = document.createElement('ol');
@@ -364,9 +442,9 @@ async function showSites() {
   const runs = await Promise.all(names.map(getRun));
   const searches = await Promise.all([...names, ...studied].map(getSearch));
   views = (await chrome.storage.local.get('views')).views ?? {};
-  const { others = [] } = await chrome.storage.local.get('others');
-  const cards = names.map((site, i) => siteCard(site, runs[i], searches[i]));
-  const toAdd = studied.map((site, i) => studiedCard(site, searches[names.length + i]));
+  const { others = [], defaultCriteria } = await chrome.storage.local.get(['others', 'defaultCriteria']);
+  const cards = names.map((site, i) => siteCard(site, runs[i], searches[i], defaultCriteria));
+  const toAdd = studied.map((site, i) => studiedCard(site, searches[names.length + i], defaultCriteria));
   const needsYou = card => NEEDS_YOU.includes(card.dataset.state);
   const waiting = cards.filter(needsYou);
   el('overview').textContent = `${cards.length} sites · ${waiting.length ? `${waiting.length} need attention` : 'all fine'}`;
