@@ -13,6 +13,7 @@ from scrapers.sources.freshremoteroles import URL, FreshRemoteRoles
 from scrapers.sources.jazzhr import JazzHR
 from scrapers.sources.paylocity import Paylocity, board_of
 from scrapers.sources.remotely import Remotely
+from scrapers.sources.startupjobs import StartupJobs
 from scrapers.sources.whoshiringdevs import WhosHiringDevs, split_place
 
 
@@ -153,3 +154,42 @@ def test_paylocity_board_comes_from_the_company_link_not_the_brand_link() -> Non
     assert board_of(links) == main
     assert board_of(f'<a href="/recruiting/jobs/All/{brand}/Acme">') == brand
     assert board_of("<h1>Job Not Found</h1>") is None
+
+
+def startupjobs_page(**changes: object) -> dict[str, object]:
+    reply = fixture("startupjobs.json")
+    reply["result"]["structuredContent"].update({"next_cursor": None, **changes})
+    return dict(reply)
+
+
+def test_startupjobs_searches_each_title_once_and_drops_repeats() -> None:
+    source = StartupJobs()
+    http = StubHttp([startupjobs_page(), startupjobs_page()])
+    result = source.fetch(http, {"queries": ["software engineer", "full stack"]})
+    assert field_changes(source, result) == ([], [])
+    sent = [b["params"]["arguments"] for b in http.bodies]
+    assert [a["q"] for a in sent] == ["software engineer", "full stack"]
+    assert sent[0]["country"] == "US" and sent[0]["workplace_type"] == "remote"
+    assert len(result.jobs) == 4 and result.complete
+    job, hybrid = result.jobs[:2]
+    assert job.job_id == "suj-6654883" and job.company == "Solace"
+    assert job.job_url.startswith("https://startup.jobs/senior-full-stack-engineer-solace")
+    assert job.company_url == "https://www.solace.health/" and job.salary.startswith("$150,000")
+    assert job.work_mode == "remote" and job.places[0].countries == {"US"}
+    assert hybrid.work_mode == "hybrid" and hybrid.location == "Herndon, Virginia, U.S."
+
+
+def test_startupjobs_follows_the_cursor_and_notes_the_cap() -> None:
+    http = StubHttp([startupjobs_page(next_cursor="42"), startupjobs_page()])
+    assert StartupJobs().fetch(http, {"queries": ["x"]}).complete
+    assert http.bodies[1]["params"]["arguments"]["cursor"] == "42"
+
+    http = StubHttp([startupjobs_page(next_cursor="42")])
+    result = StartupJobs().fetch(http, {"queries": ["x"], "max_pages": 1})
+    assert not result.complete and result.notes == ["cap hit: x"]
+
+
+def test_startupjobs_reports_a_refused_search() -> None:
+    refused = {"result": {"isError": True, "content": [{"type": "text", "text": "bad role"}]}}
+    with pytest.raises(ValueError, match="bad role"):
+        StartupJobs().fetch(StubHttp([refused]), {"queries": ["x"]})

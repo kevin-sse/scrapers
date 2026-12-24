@@ -47,6 +47,7 @@ from scrapers.sources.remoteok import RemoteOK
 from scrapers.sources.remoterocketship import RemoteRocketship
 from scrapers.sources.remotive import Remotive
 from scrapers.sources.simplify import Simplify
+from scrapers.sources.startupjobs import StartupJobs
 from scrapers.sources.topstartups import TopStartups
 from scrapers.sources.venturefizz import VentureFizz
 from scrapers.sources.whoshiringdevs import WhosHiringDevs
@@ -88,6 +89,7 @@ SOURCES: dict[str, Source] = {
         FreshRemoteRoles(),
         Remotely(),
         WhosHiringDevs(),
+        StartupJobs(),
         JazzHR(),
         Paylocity(),
     )

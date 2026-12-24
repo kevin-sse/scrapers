@@ -4,7 +4,7 @@ const JOB_BOARDS = [
   'remoteok.com', 'remotive.com', 'jobs.workable.com', 'weworkremotely.com', 'workingnomads.com',
   'jobicy.com', 'himalayas.app', 'remoterocketship.com', 'linkedin.com', 'indeed.com',
   'glassdoor.com', 'wellfound.com', 'builtin.com', 'dice.com', 'ziprecruiter.com', 'freshremoteroles.com',
-  'tryremotely.com', 'whoshiringdevs.com',
+  'tryremotely.com', 'whoshiringdevs.com', 'startup.jobs',
 ];
 
 function decode(text) {

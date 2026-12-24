@@ -11,8 +11,8 @@ import httpx
 
 USER_AGENT = "scrapers/0.1 (job feed reader)"
 MIN_GAP_S = 0.5
-# Hosts that answer 429 when read at the default pace.
-HOST_GAPS_S = {"jobs.workable.com": 3.0}
+# Hosts that allow fewer requests than the default pace makes.
+HOST_GAPS_S = {"jobs.workable.com": 3.0, "api.startup.jobs": 3.1}
 TRIES = 3
 TIMEOUT_S = 30.0
 RATE_LIMIT_WAIT_S = 30.0  # after a 429 that names no wait

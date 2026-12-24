@@ -1,0 +1,167 @@
+{
+ "jsonrpc": "2.0",
+ "id": 1,
+ "result": {
+  "content": [],
+  "isError": false,
+  "structuredContent": {
+   "jobs": [
+    {
+     "id": 6654883,
+     "title": "Senior Full Stack Engineer",
+     "url": "https://startup.jobs/senior-full-stack-engineer-solace-6654883?utm_source=mcp&utm_medium=mcp",
+     "published_at": "2026-12-22T16:51:25Z",
+     "employment_type": "full-time",
+     "workplace_type": "remote",
+     "location": {
+      "city": null,
+      "state": null,
+      "country": "U.S.",
+      "country_code": "US"
+     },
+     "roles": [
+      {
+       "title": "Senior Full-stack Engineer",
+       "slug": "senior-full-stack-engineer"
+      },
+      {
+       "title": "Full-Stack Engineer",
+       "slug": "full-stack-engineer"
+      },
+      {
+       "title": "Engineering",
+       "slug": "engineering"
+      },
+      {
+       "title": "Senior Full Stack Engineer",
+       "slug": "engineering-senior-full-stack-engineer"
+      }
+     ],
+     "salary": "$150,000 – $200,000 per year",
+     "company": {
+      "name": "Solace",
+      "slug": "solace",
+      "url": "https://startup.jobs/company/solace?utm_source=mcp&utm_medium=mcp",
+      "website_url": "https://www.solace.health/",
+      "logo_url": "https://startup.jobs/logos/34127",
+      "active_jobs_count": 1
+     }
+    },
+    {
+     "id": 11062658,
+     "title": "Intelligent Automation/AI-ML Engineer (Full Stack Engineer)",
+     "url": "https://startup.jobs/intelligent-automation-ai-ml-engineer-full-stack-engineer-nodedigital-11062658?utm_source=mcp&utm_medium=mcp",
+     "published_at": "2026-12-16T00:00:00Z",
+     "employment_type": "full-time",
+     "workplace_type": "hybrid",
+     "location": {
+      "city": "Herndon",
+      "state": "Virginia",
+      "country": "U.S.",
+      "country_code": "US"
+     },
+     "roles": [
+      {
+       "title": "Engineering",
+       "slug": "engineering"
+      },
+      {
+       "title": "Full-Stack Engineer",
+       "slug": "full-stack-engineer"
+      },
+      {
+       "title": "ML Engineer",
+       "slug": "ml-engineer"
+      }
+     ],
+     "salary": null,
+     "company": {
+      "name": "Node.Digital",
+      "slug": "nodedigital",
+      "url": "https://startup.jobs/company/nodedigital?utm_source=mcp&utm_medium=mcp",
+      "website_url": "http://node.digital",
+      "logo_url": "https://startup.jobs/logos/22146",
+      "active_jobs_count": 18
+     }
+    },
+    {
+     "id": 11054932,
+     "title": "Full Stack Engineer",
+     "url": "https://startup.jobs/full-stack-engineer-remote-people-11054932?utm_source=mcp&utm_medium=mcp",
+     "published_at": "2026-12-15T14:20:42Z",
+     "employment_type": "full-time",
+     "workplace_type": "remote",
+     "location": {
+      "city": "San Francisco",
+      "state": "California",
+      "country": "U.S.",
+      "country_code": "US"
+     },
+     "roles": [
+      {
+       "title": "Engineering",
+       "slug": "engineering"
+      },
+      {
+       "title": "Full-Stack Engineer",
+       "slug": "full-stack-engineer"
+      }
+     ],
+     "salary": null,
+     "company": {
+      "name": "Remote People",
+      "slug": "remote-people",
+      "url": "https://startup.jobs/company/remote-people?utm_source=mcp&utm_medium=mcp",
+      "website_url": null,
+      "logo_url": "https://startup.jobs/logos/37476",
+      "active_jobs_count": 20
+     }
+    },
+    {
+     "id": 11054933,
+     "title": "Senior Full Stack Engineer",
+     "url": "https://startup.jobs/senior-full-stack-engineer-remote-people-11054933?utm_source=mcp&utm_medium=mcp",
+     "published_at": "2026-12-15T14:10:54Z",
+     "employment_type": "full-time",
+     "workplace_type": "remote",
+     "location": {
+      "city": "San Francisco",
+      "state": "California",
+      "country": "U.S.",
+      "country_code": "US"
+     },
+     "roles": [
+      {
+       "title": "Engineering",
+       "slug": "engineering"
+      },
+      {
+       "title": "Senior Full-stack Engineer",
+       "slug": "senior-full-stack-engineer"
+      },
+      {
+       "title": "Full-Stack Engineer",
+       "slug": "full-stack-engineer"
+      },
+      {
+       "title": "Senior Full Stack Engineer",
+       "slug": "engineering-senior-full-stack-engineer"
+      }
+     ],
+     "salary": null,
+     "company": {
+      "name": "Remote People",
+      "slug": "remote-people",
+      "url": "https://startup.jobs/company/remote-people?utm_source=mcp&utm_medium=mcp",
+      "website_url": null,
+      "logo_url": "https://startup.jobs/logos/37476",
+      "active_jobs_count": 20
+     }
+    }
+   ],
+   "total_count": 7,
+   "has_more": true,
+   "next_cursor": "11054933"
+  }
+ }
+}

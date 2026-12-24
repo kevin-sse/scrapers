@@ -48,7 +48,7 @@ Added to the extension, waiting for a page report:
 
 | Site | Why |
 |---|---|
-| startup.jobs | TheirStack's 24th largest source, 1.6 million jobs; bot check |
+| startup.jobs | reader built on its public MCP server; off until the seven-day rule is decided ([startupjobs.md](sites/startupjobs.md)) |
 | jobgether.com | gave 18.8 matching jobs a day until its API began refusing us (403) in December |
 | echojobs.io | software jobs only; bot check. New to our list |
 

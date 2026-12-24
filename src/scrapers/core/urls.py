@@ -198,5 +198,6 @@ JOB_BOARD_HOSTS = frozenset(
         "freshremoteroles.com",
         "tryremotely.com",
         "whoshiringdevs.com",
+        "startup.jobs",
     }
 )
