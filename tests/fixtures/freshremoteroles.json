@@ -1,0 +1,237 @@
+{
+ "snapshot": "75b832378145a5246d3a8921fafcf2ae",
+ "as_of": "2026-12-24T11:08:06.953Z",
+ "page": 1,
+ "page_size": 100,
+ "total": 3,
+ "jobs": [
+  {
+   "id": "1ae013a3de00b3015e54200dfe56a292",
+   "title": "Customer Reliability Engineer",
+   "company": "Vultr",
+   "url": "https://freshremoteroles.com/jobs/vultr-customer-reliability-engineer-6zv84kjfcy?utm_source=api&utm_medium=referral&utm_campaign=job_listing",
+   "direction": "engineering",
+   "worldwide": false,
+   "countries": [
+    "US"
+   ],
+   "regions": [
+    "north-america"
+   ],
+   "location": "United States",
+   "published_at": "2026-12-24T11:08:06.953Z",
+   "salary": {
+    "label": "$135,000 - $150,000 a year",
+    "ranges": [
+     {
+      "min": 135000,
+      "max": 150000,
+      "currency": "USD",
+      "interval": "year",
+      "applies_to": null
+     }
+    ]
+   },
+   "employment_type": {
+    "code": "FULL_TIME",
+    "label": "Full-time"
+   },
+   "levels": [
+    {
+     "code": "middle",
+     "label": "Mid-level"
+    },
+    {
+     "code": "senior",
+     "label": "Senior"
+    }
+   ],
+   "technologies": [
+    {
+     "code": "linux",
+     "label": "Linux"
+    },
+    {
+     "code": "rocm",
+     "label": "ROCm"
+    },
+    {
+     "code": "python",
+     "label": "Python"
+    },
+    {
+     "code": "bash",
+     "label": "Bash"
+    },
+    {
+     "code": "grafana",
+     "label": "Grafana"
+    },
+    {
+     "code": "prometheus",
+     "label": "Prometheus"
+    },
+    {
+     "code": "slurm",
+     "label": "Slurm"
+    },
+    {
+     "code": "kubernetes",
+     "label": "Kubernetes"
+    }
+   ]
+  },
+  {
+   "id": "9d02a211451b19c466bef99edc62ebc8",
+   "title": "Member of Technical Staff, ML Infrastructure",
+   "company": "Rime Labs",
+   "url": "https://freshremoteroles.com/jobs/rime-labs-member-of-technical-staff-ml-infrastructure-91yeysvx5a?utm_source=api&utm_medium=referral&utm_campaign=job_listing",
+   "direction": "engineering",
+   "worldwide": true,
+   "countries": [],
+   "regions": [],
+   "location": "Worldwide",
+   "published_at": "2026-12-09T17:19:27.266Z",
+   "salary": null,
+   "employment_type": {
+    "code": "FULL_TIME",
+    "label": "Full-time"
+   },
+   "levels": [],
+   "technologies": [
+    {
+     "code": "nccl",
+     "label": "NCCL"
+    },
+    {
+     "code": "opentofu",
+     "label": "OpenTofu"
+    },
+    {
+     "code": "terraform",
+     "label": "Terraform"
+    },
+    {
+     "code": "kubernetes",
+     "label": "Kubernetes"
+    },
+    {
+     "code": "kueue",
+     "label": "Kueue"
+    },
+    {
+     "code": "slurm",
+     "label": "Slurm"
+    },
+    {
+     "code": "fsdp",
+     "label": "FSDP"
+    },
+    {
+     "code": "deepspeed",
+     "label": "DeepSpeed"
+    },
+    {
+     "code": "ray",
+     "label": "Ray"
+    },
+    {
+     "code": "cilium",
+     "label": "Cilium"
+    },
+    {
+     "code": "ebpf",
+     "label": "eBPF"
+    },
+    {
+     "code": "istio",
+     "label": "Istio"
+    },
+    {
+     "code": "envoy",
+     "label": "Envoy"
+    },
+    {
+     "code": "linkerd",
+     "label": "Linkerd"
+    }
+   ]
+  },
+  {
+   "id": "0584174968d22b86cf7e174120cb190a",
+   "title": "Software Engineer",
+   "company": "HighlightTA",
+   "url": "https://freshremoteroles.com/jobs/highlightta-software-engineer-c7xc3tjw27?utm_source=api&utm_medium=referral&utm_campaign=job_listing",
+   "direction": "engineering",
+   "worldwide": false,
+   "countries": [
+    "BR"
+   ],
+   "regions": [
+    "latin-america"
+   ],
+   "location": "Brazil",
+   "published_at": "2026-12-24T11:08:06.953Z",
+   "salary": {
+    "label": "$55,000 - $70,000 a year",
+    "ranges": [
+     {
+      "min": 55000,
+      "max": 70000,
+      "currency": "USD",
+      "interval": "year",
+      "applies_to": null
+     }
+    ]
+   },
+   "employment_type": {
+    "code": "FULL_TIME",
+    "label": "Full-time"
+   },
+   "levels": [],
+   "technologies": [
+    {
+     "code": "claude-code",
+     "label": "Claude Code"
+    },
+    {
+     "code": "claude",
+     "label": "Claude"
+    },
+    {
+     "code": "cursor",
+     "label": "Cursor"
+    },
+    {
+     "code": "codex",
+     "label": "Codex"
+    },
+    {
+     "code": "sql",
+     "label": "SQL"
+    },
+    {
+     "code": "git",
+     "label": "Git"
+    },
+    {
+     "code": "javascript",
+     "label": "JavaScript"
+    },
+    {
+     "code": "typescript",
+     "label": "TypeScript"
+    },
+    {
+     "code": "mcp",
+     "label": "MCP"
+    },
+    {
+     "code": "aws",
+     "label": "AWS"
+    }
+   ]
+  }
+ ],
+ "next": null
+}

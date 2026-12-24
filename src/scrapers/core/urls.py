@@ -195,5 +195,8 @@ JOB_BOARD_HOSTS = frozenset(
         "builtin.com",
         "dice.com",
         "ziprecruiter.com",
+        "freshremoteroles.com",
+        "tryremotely.com",
+        "whoshiringdevs.com",
     }
 )

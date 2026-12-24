@@ -30,6 +30,10 @@ closed. The numbers are new matching jobs a day on 2026-12-23.
 | 4dayweek.io | 1.8 | djangojobs.net | 0.0 |
 | lever.co (company boards) | 1.1 |  |  |
 
+Added on 2026-12-24, matching jobs seen that day in brackets:
+freshremoteroles.com (26 in 7 days, 9 new to us), tryremotely.com (5 in 17
+hours, 1 new), whoshiringdevs.com (3 in 20 hours, all new).
+
 Used only to find companies: thatstartupjob.com, theimpactengine.com.
 
 ## 2. Read by the Chrome extension
@@ -71,19 +75,20 @@ linkedin.com, indeed.com, glassdoor.com, ziprecruiter.com, monster.com, careerbu
 
 ## 5. New sites to try next
 
-Launched in 2026 and updated on 2026-12-23. All answer plain requests, so none
-needs the extension. Most have a feed, which is made for programs to read. Read
-each site's terms before building. They copy company career pages, so expect
-overlap with what we have.
+Launched in 2026. Both answer plain requests; read their terms before building.
 
 | Site | What it has | Feed |
 |---|---|---|
-| freshremoteroles.com | 6,068 remote jobs at 1,287 companies | 1,117 jobs, a full week; `robots.txt` closes only search |
-| whoshiringdevs.com | developer jobs people posted themselves on X, LinkedIn, Reddit and others; 98 new a day | 50 jobs, about a day |
-| remotedevwork.com | remote jobs, checked to be open; the feed holds all kinds, not only developer jobs | 100 jobs, about 2 hours |
-| anywhereroles.com | 113,000 remote jobs, marked by the countries they accept | 50 jobs, about 2 hours |
 | findatechjob.dev | 26,553 tech jobs, 12,692 remote | none seen |
 | getdataengineeringjobs.com | 3,752 data engineering jobs, 1,031 remote | none seen |
+
+Checked on 2026-12-24 and not built:
+
+- **anywhereroles.com:** its feed repeats Himalayas, Jobicy and Remote First
+  Jobs, which we read. Its one other source, tryremotely.com, is read directly.
+- **remotedevwork.com:** the feed gives no country and holds about 1 hour of
+  jobs; its [terms](https://remotedevwork.com/terms) forbid reading the pages,
+  where the country is.
 
 Looked at and left: freehire.me, livejobindex.com, remotejobs.place (their front
 pages show no jobs without scripts), rolesweep.com and getchayan.com (paid parts),

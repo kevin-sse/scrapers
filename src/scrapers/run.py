@@ -30,6 +30,7 @@ from scrapers.sources.builtin import BuiltIn
 from scrapers.sources.djangojobs import DjangoJobs
 from scrapers.sources.dynamitejobs import DynamiteJobs
 from scrapers.sources.fourdayweek import FourDayWeek
+from scrapers.sources.freshremoteroles import FreshRemoteRoles
 from scrapers.sources.greenhouse import BoardsFailed, Greenhouse
 from scrapers.sources.greylock import Greylock
 from scrapers.sources.himalayas import Himalayas
@@ -39,12 +40,14 @@ from scrapers.sources.jobicy import Jobicy
 from scrapers.sources.jobright import Jobright
 from scrapers.sources.lever import Lever
 from scrapers.sources.remotefirstjobs import RemoteFirstJobs
+from scrapers.sources.remotely import Remotely
 from scrapers.sources.remoteok import RemoteOK
 from scrapers.sources.remoterocketship import RemoteRocketship
 from scrapers.sources.remotive import Remotive
 from scrapers.sources.simplify import Simplify
 from scrapers.sources.topstartups import TopStartups
 from scrapers.sources.venturefizz import VentureFizz
+from scrapers.sources.whoshiringdevs import WhosHiringDevs
 from scrapers.sources.workable import Workable
 from scrapers.sources.workingnomads import WorkingNomads
 from scrapers.sources.wwr import WeWorkRemotely
@@ -80,6 +83,9 @@ SOURCES: dict[str, Source] = {
         TopStartups(),
         DynamiteJobs(),
         DjangoJobs(),
+        FreshRemoteRoles(),
+        Remotely(),
+        WhosHiringDevs(),
     )
 }
 ERROR_LIMIT = 300

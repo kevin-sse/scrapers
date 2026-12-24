@@ -43,6 +43,9 @@ is needed.
 | `topstartups` | live 2026-12-10, every 24 h | HTML cards, one search per title phrase with `job_location=Remote`; relative dates converted; the site's "New" badge is stripped from titles | `ts` | no | 12 cards per phrase (~10 days) | [topstartups.md](sites/topstartups.md) |
 | `dynamitejobs` | live 2026-12-10, every 12 h | `window.__PINIA_STATE__` on the remote development category page: 20 jobs, featured first; country codes from `locationSlugs` | `dyn` | no | one page (~2 days) | [dynamitejobs.md](sites/dynamitejobs.md) |
 | `djangojobs` | live 2026-12-10, every 48 h | RSS with company, location and work mode fields; row sets `accept_unknown_country: false` (bare cities such as Toronto are unknown) | `dj-net` | no | 100 items (~10 days) | [djangojobs.md](sites/djangojobs.md) |
+| `freshremoteroles` | live 2026-12-24, every 12 h | documented public JSON API, no key; engineering jobs, all pages | `frr` | no | none (all pages read) | [freshremoteroles.md](sites/freshremoteroles.md) |
+| `remotely` | live 2026-12-24, every 6 h | documented public JSON API, no key; newest 1,000 jobs of every kind; row sets `accept_unknown_country: false` | `rly` | no | 10 pages (~17 h) | [remotely.md](sites/remotely.md) |
+| `whoshiringdevs` | live 2026-12-24, every 6 h | RSS; mode and place read from the one-line description; row sets `accept_unknown_country: false` | `whd` | no | 50 items (~20 h) | [whoshiringdevs.md](sites/whoshiringdevs.md) |
 | `smartrecruiters` | deferred | JSON API per company, paged | `sr` | yes | none | [smartrecruiters.md](sites/smartrecruiters.md) |
 
 Sites run by other services (LinkedIn and Indeed through TheirStack in

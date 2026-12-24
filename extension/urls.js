@@ -3,7 +3,8 @@ const TRACKING = new Set(['gh_src', 'lever-source', 'source', 'src', 'ref', 'trk
 const JOB_BOARDS = [
   'remoteok.com', 'remotive.com', 'jobs.workable.com', 'weworkremotely.com', 'workingnomads.com',
   'jobicy.com', 'himalayas.app', 'remoterocketship.com', 'linkedin.com', 'indeed.com',
-  'glassdoor.com', 'wellfound.com', 'builtin.com', 'dice.com', 'ziprecruiter.com',
+  'glassdoor.com', 'wellfound.com', 'builtin.com', 'dice.com', 'ziprecruiter.com', 'freshremoteroles.com',
+  'tryremotely.com', 'whoshiringdevs.com',
 ];
 
 function decode(text) {
