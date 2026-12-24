@@ -15,8 +15,8 @@ it holds. On a jobs page it lists each job with its company link and marks
 it new, already saved or filtered out. Analyzing never saves
 anything.
 
-After a run, **Save** adds the new jobs to today's tab of the scrapers sheet;
-the next Scrape run merges them into Jobs.
+Every run ends by adding the new jobs to today's tab of the scrapers sheet; the
+next Scrape run merges them into Jobs. If that fails, **Try saving again** appears.
 
 **Your search:** set the filters on the site, then click **Record search from open tab**.
 From then on every run, by hand or by timer, opens that address from page 1. It
@@ -29,7 +29,7 @@ can see, and leaves it open.
 
 **By itself:** when the site's row in the `Scrapers` tab has `scraper` =
 `extension` and `enabled` = TRUE, it runs at `next_run_at` while Chrome is open,
-saves new jobs without a click, and writes its status to the row. A waiting
+and writes its status to the row. A waiting
 check shows as `needs_check`. Edit `next_run_at` to run sooner (noticed within
 10 minutes); set `enabled` to FALSE to stop. The switch in the panel
 does the same and updates the sheet.

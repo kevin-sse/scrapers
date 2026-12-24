@@ -47,6 +47,7 @@ test('a recorded search is what every later run opens', { timeout: 120_000 }, as
   await chrome.click('start');
   await runs(1);
   assert.equal(browser.addresses.at(-1), expected);
+  assert.match((await chrome.run()).message, /Saved 1 to the/, 'saved without a click or the switch');
   await chrome.until('background page closed', async () => (await chrome.siteTabs()).length === 1);
 
   await chrome.click('open');

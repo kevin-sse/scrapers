@@ -35,22 +35,27 @@ test('a bot check waits for you, survives a restart and resumes', { timeout: 120
   await chrome.until('page open', async () => (await chrome.siteTabs()).length === 1);
   page = 'jobs';
   await chrome.reloadSite(); // stands in for you passing the check
+  assert.ok(browser.scopes.every(s => s === 'spreadsheets.readonly'), 'read-only until there is something to save');
+  browser.faults.append = true;
   await chrome.click('resume');
-  await chrome.untilState('done');
-  const done = await chrome.run();
-  assert.deepEqual(done.jobs.map(j => j.decision.state), ['new', 'saved', 'filtered']);
-  assert.equal(done.history[0].check, 'you');
+  await chrome.untilState('problem');
+  const failed = await chrome.run();
+  assert.match(failed.message, /^Not saved/);
+  assert.deepEqual(failed.jobs.map(j => j.decision.state), ['new', 'saved', 'filtered']);
+  assert.equal(failed.history[0].check, 'you');
   await chrome.until('badge cleared', async () => (await chrome.badge()) === '');
 
-  assert.equal(Object.keys(browser.sheet).length, 2, 'nothing is written before Save');
-  assert.ok(browser.scopes.every(s => s === 'spreadsheets.readonly'));
-  await chrome.until('Save button', () => chrome.evaluate("Boolean(document.querySelector('[data-action=save]'))"));
-  await chrome.evaluate("{ const b = document.querySelector('[data-action=save]'); b.click(); b.click(); }");
-  await chrome.until('saved', async () => /^Saved 1 new/.test((await chrome.run()).message));
+  browser.faults.append = false;
+  const visits = browser.loads.length;
+  await chrome.click('save');
+  await chrome.untilState('done');
+  assert.match((await chrome.run()).message, /^Saved 1 new/);
+  assert.equal(browser.loads.length, visits, 'saving again does not open the site');
+  assert.equal(await chrome.evaluate("document.querySelectorAll('[data-action=save]').length"), 0);
   const [, ...tabs] = Object.keys(browser.sheet);
   const rows = browser.sheet[tabs.at(-1)];
   assert.match(tabs.at(-1), /^\d{4}-\d\d-\d\d$/);
-  assert.deepEqual(rows.slice(1).map(r => r[0]), ["'rr-21021477"], 'one row, though clicked twice');
+  assert.deepEqual(rows.slice(1).map(r => r[0]), ["'rr-21021477"], 'one row');
 
   const before = browser.signIns();
   await chrome.click('start');

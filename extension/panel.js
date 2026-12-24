@@ -272,8 +272,9 @@ function siteCard(site, run, search) {
   }
 
   const buttons = [...BUTTONS[run.state]];
-  if (unsaved && ['done', 'problem'].includes(run.state)) {
-    buttons.unshift(['save', `Save ${unsaved} new jobs`]);
+  // Runs save by themselves, so jobs are only left over when that failed.
+  if (unsaved && run.state === 'problem') {
+    buttons.unshift(['save', `Try saving again (${unsaved})`]);
   }
   const row = box('buttons', ...buttons.map(([action, label]) => actionButton(site, action, label)));
   card.append(row, searchBox(site, search));

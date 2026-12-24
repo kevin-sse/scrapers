@@ -32,6 +32,7 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'extension-'));
   const loads = []; // page numbers asked for, in order
   const addresses = []; // and their query strings
+  const faults = { append: false }; // true makes adding rows fail
   let signIns = 0;
   const scopes = [];
   const scopeOf = body => {
@@ -74,6 +75,7 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
       return json({ access_token: 'T' });
     }
     if (url.hostname === 'sheets.googleapis.com') {
+      if (faults.append && url.pathname.endsWith('append')) return res.writeHead(500).end('{}');
       if (req.method === 'POST') return write(url, req).then(() => json({}));
       if (url.pathname.endsWith(':batchGet')) {
         return json({ valueRanges: url.searchParams.getAll('ranges').map(r => ({ values: range(r) })) });
@@ -179,6 +181,7 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
     launch,
     loads,
     addresses,
+    faults,
     sheet,
     scopes,
     signIns: () => signIns,

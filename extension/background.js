@@ -130,7 +130,7 @@ async function fail(site, message, extra = {}) {
   await reportEnd(site, message.startsWith('criteria') ? 'bad_criteria' : 'error', message);
 }
 
-/** Checks the jobs against the sheets and, on automatic sites, saves the new ones. */
+/** Checks the jobs against the sheets and saves the new ones. */
 async function finish(site, runId, { tabId, pages, jobs, problem: pageProblem }, reading) {
   let problem = pageProblem;
   if (!jobs.length && problem) return fail(site, problem);
@@ -144,7 +144,7 @@ async function finish(site, runId, { tabId, pages, jobs, problem: pageProblem },
   const count = state => decided.filter(j => j.decision.state === state).length;
   const matched = decided.length - count('filtered');
   const cells = { last_counts: `fetched ${decided.length} · matched ${matched} · new ${count('new')}` };
-  if ((await getRun(site)).schedule?.active && count('new')) {
+  if (count('new')) {
     await setRun(site, { message: 'Saving the new jobs…' });
     try {
       const saved = await saveNew(site, decided);
@@ -153,7 +153,7 @@ async function finish(site, runId, { tabId, pages, jobs, problem: pageProblem },
       message += ` Saved ${saved.added} to the ${saved.tab} tab.`;
     } catch (e) {
       problem = `Not saved: ${e.message}`;
-      message = `${problem} You can click Save. ${summary}`;
+      message = `${problem} Click Try saving again. ${summary}`;
     }
     if ((await getRun(site)).runId !== runId) return;
   }
@@ -222,6 +222,7 @@ const actions = {
     }
   },
 
+  /** Only needed after a failed save: tries again without opening the site. */
   async save(site) {
     const { state, jobs } = await getRun(site);
     if (saving.has(site) || !['done', 'problem'].includes(state) || !jobs?.length) return;
@@ -230,9 +231,9 @@ const actions = {
       await setRun(site, { message: 'Saving…' });
       const { jobs: decided, added, tab } = await saveNew(site, jobs);
       const message = added ? `Saved ${added} new jobs to the ${tab} tab.` : 'Nothing new to save.';
-      await setRun(site, { jobs: decided, message });
+      await setRun(site, { state: 'done', jobs: decided, message });
     } catch (e) {
-      await setRun(site, { message: `Not saved: ${e.message} You can click Save again.` });
+      await setRun(site, { message: `Not saved: ${e.message} Click Try saving again.` });
     } finally {
       saving.delete(site);
     }
