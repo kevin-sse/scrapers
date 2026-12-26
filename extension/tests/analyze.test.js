@@ -57,6 +57,15 @@ test('a bot check, a block and another page are told apart', () => {
   assert.equal(analyze('pages/other.html').kind, 'unknown');
 });
 
+test('the EchoJobs list counts as jobs, unless its rows changed', () => {
+  const { facts, kind } = analyze('pages/echojobs.html');
+  assert.equal(kind, 'jobs');
+  assert.equal(facts.nextDataJobs, 5);
+  const refused = text => classify({ ...facts, nextDataJobs: null, text }).kind;
+  assert.equal(refused('Failed to verify your browser\nCode 11'), 'blocked');
+  assert.equal(refused('This request was blocked\n403 Forbidden'), 'blocked');
+});
+
 test('HTTP 429 is a block whatever the page shows', () => {
   const { facts } = analyze('pages/other.html');
   assert.equal(classify({ ...facts, httpStatus: 429 }).kind, 'blocked');

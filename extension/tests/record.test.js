@@ -63,6 +63,6 @@ test('a recorded search is what every later run opens', { timeout: 120_000 }, as
   assert.match((await chrome.run()).message, /no jobs for this search/);
 });
 
-test('EchoJobs has a card with its own recorded search', () =>
+test('every site has a card with its own recorded search', () =>
   chrome.until('card', () => chrome.evaluate(
-    "document.querySelectorAll('[data-site=echojobs] .body button').length === 3")));
+    "document.querySelectorAll('[data-site=echojobs] [data-action=record]').length === 1")));

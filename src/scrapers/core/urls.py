@@ -199,5 +199,6 @@ JOB_BOARD_HOSTS = frozenset(
         "tryremotely.com",
         "whoshiringdevs.com",
         "startup.jobs",
+        "echojobs.io",
     }
 )

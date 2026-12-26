@@ -458,7 +458,7 @@ async function showSites() {
   el('sites').replaceChildren(
     ...waiting,
     ...cards.filter(c => !needsYou(c)),
-    make('h2', `Waiting for a page report (${toAdd.length})`, 'group'),
+    ...(toAdd.length ? [make('h2', `Waiting for a page report (${toAdd.length})`, 'group')] : []),
     ...toAdd,
     ...(others.length ? [otherCard(others)] : []),
   );

@@ -16,6 +16,7 @@ export const PAGES = {
   jobs: [200, read('../../tests/fixtures/remoterocketship.html')],
   blocked: [403, read('pages/blocked.html')],
   getro: [200, read('pages/getro.html')],
+  echojobs: [200, read('pages/echojobs.html')],
 };
 const values = (maxPages, row) => ({
   Scrapers: [
@@ -82,6 +83,9 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
         return json({ valueRanges: url.searchParams.getAll('ranges').map(r => ({ values: range(r) })) });
       }
       return json({ sheets: Object.keys(sheet).map(title => ({ properties: { title } })) });
+    }
+    if (url.hostname === 'echojobs.io') {
+      return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(PAGES.echojobs[1]);
     }
     if (url.hostname === 'www.purpose.jobs') {
       return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(PAGES.getro[1]);

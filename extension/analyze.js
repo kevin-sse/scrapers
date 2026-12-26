@@ -47,12 +47,20 @@ export function collectFacts() {
       // Left as "present but unreadable": hasNextData true, nextDataJobs null.
     }
   }
+  // EchoJobs has no page data, only its list, which is complete once the footer is there.
+  const list = document.querySelector('.site-footer') && document.querySelector('.listing-shell');
+  if (list) {
+    const links = [...list.querySelectorAll('a[href^="/job/"]')];
+    const jobs = links.filter(a => a.querySelector('.job-title') && a.querySelector('.job-company'));
+    // Links without a readable job mean the page changed, which must not pass for 0 jobs.
+    if (jobs.length || !links.length) facts.nextDataJobs = jobs.length;
+  }
   return facts;
 }
 
-const CHECK_TITLE = /just a moment|attention required|verify(ing)? you are human/i;
+const CHECK_TITLE = /just a moment|attention required|security checkpoint|verify(ing)? you are human/i;
 const CHECK_TEXT = /verify(ing)? (that )?you are (a )?human|checking your browser|performing security verification/i;
-const BLOCK_TEXT = /you have been blocked|you are being rate limited|error 1015/i;
+const BLOCK_TEXT = /you have been blocked|this request was blocked|failed to verify your browser|you are being rate limited|error 1015/i;
 
 /** Runs inside the page: where a site without a reader yet keeps its jobs. */
 export function collectStructure() {
@@ -106,7 +114,7 @@ export function classify(facts) {
     return { kind: 'blocked', message: 'The site refused this browser. Leave it for a while.' };
   }
   if (facts.nextDataJobs > 0) {
-    return { kind: 'jobs', message: `${facts.nextDataJobs} jobs in the page data.` };
+    return { kind: 'jobs', message: `${facts.nextDataJobs} jobs on the page.` };
   }
   if (facts.jobCards > 0) {
     return {

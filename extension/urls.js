@@ -5,6 +5,7 @@ const JOB_BOARDS = [
   'jobicy.com', 'himalayas.app', 'remoterocketship.com', 'linkedin.com', 'indeed.com',
   'glassdoor.com', 'wellfound.com', 'builtin.com', 'dice.com', 'ziprecruiter.com', 'freshremoteroles.com',
   'tryremotely.com', 'whoshiringdevs.com', 'startup.jobs',
+  'echojobs.io',
 ];
 
 function decode(text) {
