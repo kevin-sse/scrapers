@@ -41,7 +41,7 @@ Used only to find companies: thatstartupjob.com, theimpactengine.com.
 
 | Site | Status | Notes |
 |---|---|---|
-| remoterocketship.com | live, 13.1 a day | Its [terms](https://www.remoterocketship.com/terms) (section 5) prohibit scraping and automated browser sessions; the owner decides whether to keep it |
+| remoterocketship.com | built, switched off by 2026-12-25; gave 13.1 a day | Its [terms](https://www.remoterocketship.com/terms) (section 5) prohibit scraping and automated browser sessions; the owner decides whether to keep it |
 | jobs.accel.com, jobs.generalcatalyst.com, jobs.khoslaventures.com, jobs.insightpartners.com, jobs.lererhippeau.com | reader built 2026-12-23, not tried on the live sites | Investors' boards on Getro ([getro.md](sites/getro.md)). They answered plain requests on 2026-12-10 and refuse them now (403) |
 | purpose.jobs | reader built and tested on its real page | Same platform. It still answers plain requests, so it could move to GitHub |
 
@@ -49,7 +49,7 @@ Added to the extension, waiting for a page report:
 
 | Site | Why |
 |---|---|
-| echojobs.io | software jobs only. Its bot check refused the owner's own Chrome ("Failed to verify your browser", 2026-12-24), so a reader is not possible for now |
+| echojobs.io | software jobs only. Its bot check refused the owner's Chrome on 2026-12-24; the page opened normally on 2026-12-26 (HTTP 200). It has no `__NEXT_DATA__`, so a reader needs a saved page, and its terms read first |
 
 Their terms could not be read from here (the pages refuse automated requests).
 Read them in the browser before turning a site on.
