@@ -38,6 +38,8 @@ class FetchResult:
     fields_seen: set[str] = field(default_factory=set)
     # Company board sites: each board polled, by board name.
     boards: dict[str, BoardPoll] = field(default_factory=dict)
+    # Sites searched by title: the job titles each finished search returned, repeats included.
+    searched: dict[str, list[str]] = field(default_factory=dict)
 
     def saw(self, item: Mapping[str, Any], posted_key: str) -> None:
         """Note one raw item (before any filtering): its fields and posting time."""

@@ -37,6 +37,7 @@ class Himalayas:
         seen: set[str] = set()
         pages = 0
         for query in queries:
+            titles: list[str] = []
             for page in range(1, max_pages + 1):
                 params = {"q": query, "country": "US", "sort": "recent", "page": str(page)}
                 data = http.get_json(URL, params)
@@ -47,12 +48,14 @@ class Himalayas:
                 for item in items:
                     job = parse(item) if isinstance(item, dict) else None
                     if job:
+                        titles.append(job.title)
                         result.saw(item, "pubDate")
                         if job.job_id not in seen:
                             seen.add(job.job_id)
                             result.jobs.append(job)
                 if page == max_pages:
                     result.notes.append(f"cap hit: {query!r}")
+            result.searched[query] = titles
         result.notes.insert(0, f"pages {pages}")
         return result
 

@@ -38,6 +38,7 @@ class Jobgether:
         result = FetchResult()
         seen: set[str] = set()
         for query in options.get("queries") or []:
+            titles: list[str] = []
             for page in range(1, max_pages + 1):
                 body = {
                     "keyword": str(query),
@@ -52,12 +53,16 @@ class Jobgether:
                 if not isinstance(items, list):
                     raise ValueError("unexpected response: no jobs list")
                 for item in items:
-                    if isinstance(item, dict) and (job := parse(item)) and job.job_id not in seen:
+                    job = parse(item) if isinstance(item, dict) else None
+                    if job:
+                        titles.append(job.title)
+                    if job and job.job_id not in seen:
                         seen.add(job.job_id)
                         result.saw(item, "postedAt")
                         result.jobs.append(job)
                 if not (data.get("pagination") or {}).get("hasMore"):
                     break
+            result.searched[query] = titles
         return result
 
 

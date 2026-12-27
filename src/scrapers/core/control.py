@@ -23,6 +23,7 @@ STATUS_COLUMNS = (
     "last_tab",
     "last_counts",
     "last_error",
+    "searches",  # what each title search found (scrapers)
     *PACE_COLUMNS,
 )
 # Written by the merger and the timer; with STATUS_COLUMNS, the only cells services write.

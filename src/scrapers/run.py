@@ -30,6 +30,7 @@ from scrapers.http import Http
 from scrapers.own_sheet import OwnSheet
 from scrapers.pacing import cells as pace_cells
 from scrapers.pacing import measure
+from scrapers.searches import summarize
 from scrapers.sources.a16z import A16z
 from scrapers.sources.adzuna import Adzuna
 from scrapers.sources.ashby import Ashby
@@ -115,7 +116,7 @@ class SiteOutcome:
     status: str
     counts: str = ""
     error: str = ""
-    pace: dict[str, str] = field(default_factory=dict)
+    cells: dict[str, str] = field(default_factory=dict)  # pace and searches
 
 
 iso = stamp
@@ -393,7 +394,10 @@ def _run_site(
         result.complete,
     )
     counts = f"fetched {len(result.jobs)} · matched {matched} · new {len(new_rows)}"
-    notes = list(result.notes)
+    searches, warnings = summarize(
+        options.get("queries") or [], result.searched, rules, prev.get("searches", "")
+    )
+    notes = [*warnings, *result.notes]
     if pace.gap:
         notes.append("feed window shorter than time since last fetch: jobs may be missed")
     missing, new_fields = field_changes(source, result)
@@ -416,13 +420,16 @@ def _run_site(
                 rest[0] = company[1]
             print(" | ".join([row["job_id"].lstrip("'"), title, *rest]))
         log.info("site=%s pace %s", site, pace_cells(pace))
+        if searches:
+            log.info("site=%s searches %s", site, searches)
         return SiteOutcome(site, "changed" if changed else "ok", counts=counts, error=changed)
     try:
         own.append_rows(today_tab, new_rows)
     except Exception as e:
         return SiteOutcome(site, "error", counts=counts, error=short(e))
     status = "changed" if changed else "ok"
-    return SiteOutcome(site, status, counts=counts, error=changed, pace=pace_cells(pace))
+    cells = pace_cells(pace) | ({"searches": searches} if searches else {})
+    return SiteOutcome(site, status, counts=counts, error=changed, cells=cells)
 
 
 def status_values(
@@ -446,5 +453,5 @@ def status_values(
         values["last_tab"] = today_tab
     if outcome.counts:
         values["last_counts"] = outcome.counts
-    values.update(outcome.pace)  # pace is measured only on a successful fetch
+    values.update(outcome.cells)  # measured only on a successful fetch
     return values

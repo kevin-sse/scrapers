@@ -57,6 +57,7 @@ class FakeSource:
         self.used_fields: frozenset[str] = frozenset()
         self.known_fields: frozenset[str] = frozenset()
         self.fields: set[str] = set()
+        self.searched: dict[str, list[str]] = {}
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         self.calls += 1
@@ -64,7 +65,10 @@ class FakeSource:
         if isinstance(self._jobs, Exception):
             raise self._jobs
         return FetchResult(
-            list(self._jobs), oldest_posted=self.oldest, fields_seen=set(self.fields)
+            list(self._jobs),
+            oldest_posted=self.oldest,
+            fields_seen=set(self.fields),
+            searched=dict(self.searched),
         )
 
 
@@ -376,3 +380,18 @@ def test_old_rows_of_a_limited_site_are_emptied_even_when_it_is_off() -> None:
     title = CONTRACT_HEADER.index("title")
     assert fake.grid(OWN, "2026-11-28")[1][title] == ""
     assert fake.grid(OWN, "2026-11-29")[1][title] == "Engineer"
+
+
+def test_title_search_counts_are_kept_and_a_dead_search_is_reported() -> None:
+    fake = sheets([row("a")])
+    src = FakeSource("a", [], frozenset({"queries"}))
+    src.searched = {"software engineer": ["Software Engineer"] * 8}
+    assert go(fake, {"a": src}) == 0
+    assert status(fake)["a"]["searches"] == "software engineer: 8 found, 8 fit, usual 8.0"
+    assert "CHECK SEARCH" not in status(fake)["a"]["last_counts"]
+
+    src.searched = {"software engineer": []}
+    assert go(fake, {"a": src}, now=NOW + timedelta(hours=6)) == 0  # a warning, not a failure
+    s = status(fake)["a"]
+    assert (s["status"], s["searches"]) == ("ok", "software engineer: 0 found, 0 fit, usual 6.4")
+    assert "CHECK SEARCH 'software engineer': usually 8 fitting jobs, now none" in s["last_counts"]

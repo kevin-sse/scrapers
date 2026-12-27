@@ -128,6 +128,27 @@ limits (Remotive: at most ~4 calls a day). Going much longer than the
 suggestion risks missing jobs; going much shorter costs Actions minutes for
 nothing.
 
+## Title searches
+
+Sites read a search text differently: startup.jobs wants the exact phrase
+(`fullstack developer` and `a OR b` found 0 jobs on 2026-12-27), Himalayas
+matches loosely. So the sites with a search box (Workable, Himalayas,
+Jobgether, startup.jobs, TopStartups, Adzuna) get one search per
+`title_include` phrase, and our own rules check every result again.
+
+Each run writes the `searches` cell of the site's row, one part per title:
+`fullstack: 20 found, 14 fit, usual 12.5` (`searches.py`).
+
+- **found:** jobs the site returned for it, including ones another title found too.
+- **fit:** those whose title passes `title_include` and `title_exclude`.
+- **usual:** running average of `fit`; the newest run counts for a fifth.
+- **not finished:** the site rate limited us first; the average stays as it was.
+
+When a title with a usual of 5 or more has no fitting job, `last_counts` says
+*"CHECK SEARCH 'fullstack': usually 12 fitting jobs, now none"*. The site may
+have changed its search, or stopped reading the search text. The status stays
+`ok`. The warning ends by itself once the average drops below 5.
+
 ## Keeping site pages current
 
 Sites change their APIs without telling us. Three things catch it:

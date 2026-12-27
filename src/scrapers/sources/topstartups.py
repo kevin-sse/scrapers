@@ -57,6 +57,7 @@ class TopStartups:
             if not found and not _NO_RESULTS.search(page):
                 raise ValueError("page changed: no job cards")
             oldest: datetime | None = None
+            titles: list[str] = []
             for card in found:
                 result.saw(card, "")  # relative dates: the window is set below
                 posted = posted_on(str(card.get("posted", "")), today)
@@ -64,9 +65,12 @@ class TopStartups:
                     noon = datetime.combine(posted, time(12), UTC)
                     oldest = noon if oldest is None or noon < oldest else oldest
                 job = parse(card, posted)
+                if job:
+                    titles.append(job.title)
                 if job and job.job_id not in seen:
                     seen.add(job.job_id)
                     result.jobs.append(job)
+            result.searched[query] = titles
             if len(found) >= PAGE_SIZE and oldest:  # a short page holds every match
                 reaches.append(oldest)
         # The shortest reach of any full page is what the interval must stay inside.

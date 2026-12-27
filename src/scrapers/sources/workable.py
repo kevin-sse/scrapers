@@ -50,6 +50,7 @@ class Workable:
             if limited:
                 break
             token: str | None = None
+            titles: list[str] = []
             for page in range(max_pages):
                 params = {"query": query, "location": "United States", "workplace": "remote"}
                 if token:
@@ -68,6 +69,7 @@ class Workable:
                     job = parse(item)
                     if job:
                         result.saw(item, "created")
+                        titles.append(job.title)
                     if job and job.job_id not in seen:
                         seen.add(job.job_id)
                         result.jobs.append(job)
@@ -77,6 +79,8 @@ class Workable:
                 if page == max_pages - 1:
                     result.notes.append(f"cap hit: {query!r}")
                     capped = True
+            if not limited:
+                result.searched[query] = titles
         merged = merge_city_copies(result.jobs)
         notes = [f"pages {pages}"]
         if len(merged) < len(result.jobs):
@@ -88,6 +92,7 @@ class Workable:
             result.oldest_posted,
             not (capped or limited),
             result.fields_seen,
+            searched=result.searched,
         )
 
 

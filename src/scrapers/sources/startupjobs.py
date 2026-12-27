@@ -39,6 +39,7 @@ class StartupJobs:
         seen: set[str] = set()
         for query in options.get("queries") or []:
             cursor = ""
+            titles: list[str] = []
             for _ in range(int(options.get("max_pages", MAX_PAGES))):
                 page = search(
                     http, {"q": query, **filters, **({"cursor": cursor} if cursor else {})}
@@ -48,6 +49,8 @@ class StartupJobs:
                         continue
                     result.saw(item, "published_at")
                     job = parse(item)
+                    if job:
+                        titles.append(job.title)
                     if job and job.job_id not in seen:
                         seen.add(job.job_id)
                         result.jobs.append(job)
@@ -57,6 +60,7 @@ class StartupJobs:
             else:
                 result.complete = False
                 result.notes.append(f"cap hit: {query}")
+            result.searched[query] = titles
         return result
 
 
