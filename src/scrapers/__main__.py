@@ -7,7 +7,7 @@ import json
 import logging
 import sys
 
-from scrapers import discovery
+from scrapers import discovery, theirstack
 from scrapers.core import settings as settings_mod
 from scrapers.core.control import read_scrapers_tab
 from scrapers.core.criteria import CriteriaError, resolve
@@ -79,7 +79,8 @@ def check(client: GoogleSheets, jobs_sheet_id: str) -> int:
             print(f"{row.site}: ERROR {e}")
             continue
         state = "enabled" if row.enabled else "disabled"
-        adapter = "" if source or row.site == discovery.SITE else " (no adapter in this scraper)"
+        known = source or row.site in (discovery.SITE, theirstack.SITE)
+        adapter = "" if known else " (no adapter in this scraper)"
         print(f"{row.site}: ok, {state}{adapter}")
         print(json.dumps(rules.criteria.model_dump(), indent=2))
     return 1 if bad else 0

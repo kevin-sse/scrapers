@@ -3,17 +3,25 @@
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from scrapers import companies, discovery
+from scrapers import companies, discovery, theirstack
 from scrapers.companies import ATS, Company, Registry
 from scrapers.core.cells import parse_hyperlink
 from scrapers.core.clock import parse_stamp, sheet_date, stamp
-from scrapers.core.control import is_due, read_scrapers_tab, write_site_status
+from scrapers.core.control import (
+    SiteRow,
+    is_due,
+    read_scrapers_tab,
+    sheet_id_from_url,
+    write_site_status,
+)
 from scrapers.core.criteria import CriteriaError, Rules, resolve
 from scrapers.core.desc_sig import text_of
 from scrapers.core.job import Job, row_cells
@@ -157,6 +165,8 @@ def run(
         if not rows:
             log.error("site %s has no row for scraper %s in the Scrapers tab", only_site, SCRAPER)
             return 1
+    # Last, so a slow run of it holds up no other site.
+    rows.sort(key=lambda r: r.site == theirstack.SITE)
     own = OwnSheet(client, own_sheet_id)
     # Status lives in each site's own row of the Scrapers tab.
     previous = {r.site: r.values for r in rows}
@@ -190,6 +200,8 @@ def run(
                 now,
                 force,
             )
+        elif site == theirstack.SITE:
+            outcome = _run_theirstack(row, now, force, dry_run)
         elif source is None:
             outcome = SiteOutcome(site, "error", error=f"no adapter for site {site!r}")
         elif not row.enabled:
@@ -247,6 +259,24 @@ def run(
             log.error("company list not saved: %s", short(e))
             return 1
     return 1 if failed or not expired else 0
+
+
+def _run_theirstack(row: SiteRow, now: datetime, force: bool, dry_run: bool) -> SiteOutcome:
+    site = theirstack.SITE
+    if not row.enabled:
+        return SiteOutcome(site, "disabled")
+    folder = os.environ.get(theirstack.DIR_VARIABLE, "")
+    last = parse_iso(row.values.get("last_run_at", ""))
+    # Without a folder this is a run on your own computer, which has no copy of it.
+    if not folder or dry_run or (not force and not is_due(last, row.interval_hours, now)):
+        return SiteOutcome(site, "skipped")
+    try:
+        sheet = sheet_id_from_url(row.sheet)
+        if not sheet:
+            raise RuntimeError("its row has no sheet link")
+        return SiteOutcome(site, "ok", counts=theirstack.fetch(Path(folder), sheet))
+    except Exception as e:
+        return SiteOutcome(site, "error", error=short(e))
 
 
 def _run_discovery(

@@ -31,7 +31,7 @@ concurrency:
 jobs:
   light:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +42,19 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt && python -m pip install --no-deps .
+      # Its code stays private. It pins other package versions, so it gets its own environment.
+      - uses: actions/checkout@v4
+        if: ${{ !inputs.merge_only }}
+        continue-on-error: true
+        with:
+          repository: kevin-sse/ts
+          ssh-key: ${{ secrets.TS_DEPLOY_KEY }}
+          path: theirstack
+          persist-credentials: false
+      - name: Install TheirStack fetcher
+        if: ${{ !inputs.merge_only }}
+        continue-on-error: true
+        run: python -m venv theirstack/.venv && theirstack/.venv/bin/pip install -q -r theirstack/requirements.txt
       - name: Scrape
         if: ${{ !inputs.merge_only }}
         env:
@@ -52,6 +65,7 @@ jobs:
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
           SITE: ${{ inputs.site }}
           FORCE: ${{ inputs.force }}
+          THEIRSTACK_DIR: ${{ github.workspace }}/theirstack
           PYTHONUNBUFFERED: "1"
         run: |
           if [ -n "$SITE" ]; then python -m scrapers run --site "$SITE"
