@@ -14,7 +14,7 @@ from scrapers.core.ids import url_id
 from scrapers.core.job import Job
 from scrapers.core.location import Place
 from scrapers.http import Http
-from scrapers.sources.base import FetchResult, places_from_names, text, utc_date, utc_datetime
+from scrapers.sources.base import FetchResult, is_recent, places_from_names, text, utc_date
 
 URL = "https://himalayas.app/jobs/api/search"
 DEFAULT_MAX_PAGES = 15
@@ -60,8 +60,7 @@ class Himalayas:
                     if job:
                         titles.append(job.title)
                         result.saw(item, "pubDate")
-                        posted = utc_datetime(item.get("pubDate"))
-                        fresh = fresh or posted is None or posted >= since
+                        fresh = fresh or is_recent(item.get("pubDate"), since)
                         if job.job_id not in seen:
                             seen.add(job.job_id)
                             result.jobs.append(job)

@@ -2,22 +2,24 @@
 
 No key. POST with a JSON body, as the docs offer. `/api/v1/jobs` is the same
 API but answers programs with a bot check; the docs list this address beside it.
+Each title is read, newest first, until a page has no job from the last `days` days.
 """
 
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from scrapers.core.ids import make_id
 from scrapers.core.job import Job
 from scrapers.core.location import Place, classify
 from scrapers.http import Http
-from scrapers.sources.base import FetchResult, text, utc_date
+from scrapers.sources.base import FetchResult, is_recent, text, utc_date
 
 URL = "https://jobgether.com/astroapi/ai/jobs.json"
-DEFAULT_MAX_PAGES = 3
 MAX_PAGES = 10  # the API's own limit
+DAYS = 7
 PAGE_SIZE = 25  # the API's maximum
 DEFAULT_LOCATIONS = ("united-states",)
 _MODES = {"full remote": "remote", "remote first": "remote", "hybrid": "hybrid"}
@@ -26,15 +28,16 @@ _SALARY = re.compile(r"^(\d+)-(\d+) ([A-Z]{3})$")
 
 class Jobgether:
     name = "jobgether"
-    option_keys = frozenset({"queries", "max_pages", "locations"})
+    option_keys = frozenset({"queries", "max_pages", "days", "locations"})
     used_fields = frozenset(
         {"id", "title", "company", "url", "location", "remote", "salaryRange", "postedAt"}
     )
     known_fields = frozenset({"contractType", "experience", "jobFunctions", "matchedOn"})
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
-        max_pages = min(int(options.get("max_pages", DEFAULT_MAX_PAGES)), MAX_PAGES)
+        max_pages = min(int(options.get("max_pages", MAX_PAGES)), MAX_PAGES)
         locations = list(options.get("locations") or DEFAULT_LOCATIONS)
+        since = datetime.now(UTC) - timedelta(days=float(options.get("days", DAYS)))
         result = FetchResult()
         seen: set[str] = set()
         for query in options.get("queries") or []:
@@ -52,16 +55,20 @@ class Jobgether:
                 items = data.get("jobs") if isinstance(data, dict) else None
                 if not isinstance(items, list):
                     raise ValueError("unexpected response: no jobs list")
+                fresh = False
                 for item in items:
                     job = parse(item) if isinstance(item, dict) else None
                     if job:
                         titles.append(job.title)
+                        fresh = fresh or is_recent(item.get("postedAt"), since)
                     if job and job.job_id not in seen:
                         seen.add(job.job_id)
                         result.saw(item, "postedAt")
                         result.jobs.append(job)
-                if not (data.get("pagination") or {}).get("hasMore"):
+                if not fresh or not (data.get("pagination") or {}).get("hasMore"):
                     break
+                if page == max_pages:
+                    result.notes.append(f"cap hit: {query!r}")
             result.searched[query] = titles
         return result
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -321,6 +321,22 @@ def test_jobgether_posts_a_us_remote_search_and_reads_each_job() -> None:
     assert first.work_mode == "remote" and first.places[0].countries == {"US"}
     assert first.job_url.startswith("https://jobgether.com/offer/")
     assert (third.work_mode, third.salary) == ("hybrid", "")
+
+
+def test_jobgether_stops_at_old_jobs_and_reports_a_page_limit() -> None:
+    from scrapers.sources.jobgether import Jobgether
+
+    def page(age_days: int) -> dict[str, Any]:
+        posted = (datetime.now(UTC) - timedelta(days=age_days)).isoformat()
+        jobs = [{**item, "postedAt": posted} for item in fixture("jobgether.json")["jobs"]]
+        return {"jobs": jobs, "pagination": {"hasMore": True}}
+
+    http = StubHttp([page(1), page(8)])
+    done = Jobgether().fetch(http, {"queries": ["full stack"]})
+    assert [b["page"] for b in http.bodies] == [1, 2]
+    assert done.notes == []
+    cut = Jobgether().fetch(StubHttp([page(1)]), {"queries": ["full stack"], "max_pages": 1})
+    assert cut.notes == ["cap hit: 'full stack'"]
 
 
 def test_jobright_reads_the_remote_jobs_page_data() -> None:

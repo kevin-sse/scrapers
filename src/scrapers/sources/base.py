@@ -75,6 +75,12 @@ def utc_datetime(value: object) -> datetime | None:
     return dt.astimezone(UTC)
 
 
+def is_recent(value: object, since: datetime) -> bool:
+    """Posted after `since`; a job without a readable date counts as recent."""
+    posted = utc_datetime(value)
+    return posted is None or posted >= since
+
+
 def utc_date(value: object) -> date | None:
     """The posting's date in the sheets' time zone (US Central)."""
     dt = utc_datetime(value)

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **live** every 6 h, 2 pages per title phrase (`source.max_pages`). Live since 2026-12-10; refused us (HTTP 403) from about 2026-12-15 to 2026-12-24 |
+| Status | **live** every 6 h, one search per title phrase, read until the jobs are over 7 days old (`source.days`), at most 10 pages (`source.max_pages`, the API's limit). Live since 2026-12-10; refused us (HTTP 403) from about 2026-12-15 to 2026-12-24 |
 | Method | documented public JSON API, no key: `POST https://jobgether.com/astroapi/ai/jobs.json` |
 | `job_id` | `jg-` + the API's `id` |
 | Company list needed | no |
@@ -64,8 +64,13 @@ POST https://jobgether.com/api/v1/jobs
   external apply link." `job_url` = the Jobgether page; the merger adds the
   company's link when another site has the same job.
 - Posted date: `postedAt`. Remote/US: `remote` + `location`.
-- Window: newest first with `sort=date`; 2–3 pages should cover a day.
-- Interval: every 6 h, 2–3 calls a run.
+- Depth (checked 2026-12-27): `software engineer` has 6 pages of jobs from the last
+  7 days, other titles 1. Stopping at the first page without a recent job gave 129
+  wanted jobs in 29 calls; the earlier fixed 2 pages gave 78. Reading all 10 pages
+  gave no more.
+- Spellings differ here: `full stack` and `fullstack` share 2% of their jobs, so
+  every spelling in `title_include` is searched.
+- Interval: every 6 h, about 30 calls a run.
 
 ## Risks and solutions
 
@@ -75,7 +80,7 @@ POST https://jobgether.com/api/v1/jobs
 | The API may move or be blocked again | Missing fields → `changed` status and a failed workflow (email) |
 | Heavy overlap with Greenhouse/Lever/Ashby | Merger dedupes by company + title; keep Jobgether rows only as extra coverage |
 | No company apply link | `job_url` = Jobgether page; merger fills the company link from other sites |
-| Edge rate limit | 2–3 calls per run, shared HTTP backoff on 429 |
+| Edge rate limit | About 30 calls per run, shared HTTP backoff on 429 |
 
 ## Plan
 
