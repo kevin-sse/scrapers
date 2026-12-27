@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -53,12 +54,41 @@ def test_every_job_has_the_contract_basics() -> None:
             assert job.job_url in job.apply_links or job.apply_links[0] == job.job_url
 
 
-def test_himalayas_searches_each_phrase_until_an_empty_page() -> None:
-    http = StubHttp([fixture("himalayas.json"), {"jobs": []}])
+def himalayas_page(age_days: float) -> dict[str, Any]:
+    posted = datetime.now(UTC).timestamp() - age_days * 86400
+    return {"jobs": [{**item, "pubDate": posted} for item in fixture("himalayas.json")["jobs"]]}
+
+
+def test_himalayas_reads_until_an_empty_page() -> None:
+    http = StubHttp([himalayas_page(1), {"jobs": []}])
     result = Himalayas().fetch(http, {"queries": ["backend engineer"], "max_pages": 3})
     assert [r[1]["page"] for r in http.requests if r[1]] == ["1", "2"]
     assert http.requests[0][1] is not None and http.requests[0][1]["country"] == "US"
     assert all(j.job_id.startswith("him-") and j.work_mode == "remote" for j in result.jobs)
+
+
+def test_himalayas_stops_at_a_page_of_old_jobs_only() -> None:
+    mixed = himalayas_page(20)
+    mixed["jobs"][0] = himalayas_page(2)["jobs"][0]  # results are only roughly newest first
+    http = StubHttp([mixed, himalayas_page(8)])
+    result = Himalayas().fetch(http, {"queries": ["web developer"]})
+    assert len(http.requests) == 2
+    assert not any("cap hit" in n for n in result.notes)
+
+
+def test_himalayas_searches_two_spellings_of_a_title_once() -> None:
+    queries = [
+        "Full-Stack",
+        "fullstack",
+        "back end engineer",
+        "backend engineer",
+        "backend developer",
+    ]
+    http = StubHttp([himalayas_page(8) for _ in range(3)])
+    result = Himalayas().fetch(http, {"queries": queries})
+    sent = [r[1]["q"] for r in http.requests if r[1]]
+    assert sent == ["fullstack", "backend engineer", "backend developer"]
+    assert set(result.searched) == set(queries)  # each keeps its own count in the sheet
 
 
 def test_jobicy_follows_the_cursor_and_is_complete_at_the_end() -> None:

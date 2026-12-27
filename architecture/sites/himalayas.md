@@ -17,7 +17,14 @@
   Other documented parameters: `worldwide`, `exclude_worldwide`,
   `ai_training=hide`, `seniority`, `employment_type`, `company`,
   `timezone`, `sort=recent`, `page`. No date filter.
-- Stop paging on an empty page, not on `totalCount`; de-duplicate on `guid`.
+- **One spelling per title** (checked 2026-12-27): `full stack` and `fullstack`,
+  `back end …` and `backend …`, `front end …` and `frontend …` returned the same
+  60 jobs, so each pair is searched once. `engineer` and `developer` differ
+  (46–60% shared), so both are searched.
+- **How deep:** results are only roughly newest first. Each search goes on until a
+  page has no job from the last 7 days. `software engineer` still gave wanted jobs
+  on page 10; most other titles ran out by page 5.
+- An empty page also ends a search, not `totalCount`; de-duplicate on `guid`.
 - Limits: a free key gives 60 requests/minute and 10,000/day; without a key
   the limits are lower and unstated. Responses are cached for an hour or more.
 - Paging: `?cursor={nextCursor}` (offset is deprecated).
@@ -38,7 +45,8 @@
 | Key | Meaning | Default |
 |---|---|---|
 | `queries` | Search keywords, one call each | the plain phrases of `title_include` |
-| `max_pages` | Pages per query | `5` |
+| `days` | A page with nothing this recent ends the search; keep it equal to `max_age_days` | `7` |
+| `max_pages` | Most pages per query | `15` |
 
 ## Check frequency
 
