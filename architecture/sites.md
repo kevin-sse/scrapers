@@ -37,6 +37,10 @@ hours, 1 new), whoshiringdevs.com (3 in 20 hours, all new), startup.jobs (55 in
 
 Used only to find companies: thatstartupjob.com, theimpactengine.com.
 
+Investors' boards on Getro, moved here from the extension on 2026-12-27
+([getro.md](sites/getro.md)): jobs.accel.com, jobs.generalcatalyst.com,
+jobs.khoslaventures.com, jobs.insightpartners.com, jobs.lererhippeau.com, purpose.jobs.
+
 ## 2. Read by the Chrome extension
 
 | Site | Status | Notes |
