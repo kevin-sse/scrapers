@@ -40,6 +40,7 @@ class FetchResult:
     boards: dict[str, BoardPoll] = field(default_factory=dict)
     # Sites searched by title: the job titles each finished search returned, repeats included.
     searched: dict[str, list[str]] = field(default_factory=dict)
+    cut_off: str = ""  # the search a rate limit stopped part way
 
     def saw(self, item: Mapping[str, Any], posted_key: str) -> None:
         """Note one raw item (before any filtering): its fields and posting time."""

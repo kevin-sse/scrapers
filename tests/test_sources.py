@@ -10,7 +10,7 @@ from helpers import StubHttp, fixture
 from scrapers.http import HttpError
 from scrapers.sources.remoteok import RemoteOK
 from scrapers.sources.remotive import Remotive
-from scrapers.sources.workable import Workable, rotate
+from scrapers.sources.workable import Workable
 
 
 def test_workable_fields_and_paging() -> None:
@@ -22,6 +22,7 @@ def test_workable_fields_and_paging() -> None:
     assert "pageToken" not in (http.requests[0][1] or {})
     assert (http.requests[1][1] or {})["pageToken"] == page1["nextPageToken"]
     assert (http.requests[0][1] or {})["workplace"] == "remote"
+    assert (http.requests[1][1] or {})["day_range"] == "7"
     assert result.notes[0] == "pages 2"
 
     first = page1["jobs"][0]
@@ -143,11 +144,6 @@ def test_workable_keeps_pages_read_before_a_rate_limit() -> None:
     result = Workable().fetch(StubHttp([page1, limited]), {"queries": ["a", "b"]})
     assert result.jobs and not result.complete
     assert result.notes[-1].startswith("rate limited after 1 pages at ")
-
-
-def test_workable_rotates_the_first_query() -> None:
-    assert rotate(["a", "b", "c"], 4) == ["b", "c", "a"]
-    assert rotate([], 4) == []
 
 
 def test_workable_fails_when_the_first_page_is_refused() -> None:

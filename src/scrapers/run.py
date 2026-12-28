@@ -30,7 +30,7 @@ from scrapers.http import Http
 from scrapers.own_sheet import OwnSheet
 from scrapers.pacing import cells as pace_cells
 from scrapers.pacing import measure
-from scrapers.searches import summarize
+from scrapers.searches import resume, summarize
 from scrapers.sources.a16z import A16z
 from scrapers.sources.adzuna import Adzuna
 from scrapers.sources.ashby import Ashby
@@ -356,6 +356,10 @@ def _run_site(
     if "queries" in source.option_keys and "queries" not in options:
         # The titles we want are also what we search for, so a new title needs one edit.
         options["queries"] = rules.search_terms()
+    titles = options.get("queries")
+    titles = [str(t) for t in titles] if isinstance(titles, list) else []
+    if titles:
+        options["queries"] = resume(titles, prev.get("searches", ""))
     last = parse_iso(prev.get("last_run_at", ""))
     if not force and not is_due(last, interval_h, now):
         log.info("site=%s not due (every %g h)", site, interval_h)
@@ -395,7 +399,7 @@ def _run_site(
     )
     counts = f"fetched {len(result.jobs)} · matched {matched} · new {len(new_rows)}"
     searches, warnings = summarize(
-        options.get("queries") or [], result.searched, rules, prev.get("searches", "")
+        titles, result.searched, rules, prev.get("searches", ""), result.cut_off
     )
     notes = [*warnings, *result.notes]
     if pace.gap:

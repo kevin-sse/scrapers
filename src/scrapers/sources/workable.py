@@ -1,12 +1,11 @@
 """Workable's all-company job search (architecture/sites/workable.md).
 
 Undocumented public API; results are sorted by relevance, not date, so every
-page of every query is read (up to `max_pages`).
+page of every query is read (up to `max_pages`), for jobs of the last `days` days.
 """
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from typing import Any
 
 from scrapers.core.ids import make_id
@@ -19,12 +18,13 @@ URL = "https://jobs.workable.com/api/v1/jobs"
 TOO_MANY = 429
 DEFAULT_QUERIES = ["software engineer", "software developer", "full stack", "backend", "frontend"]
 DEFAULT_MAX_PAGES = 20
+DAYS = 7
 MODES = {"remote": "remote", "hybrid": "hybrid", "on_site": "onsite", "onsite": "onsite"}
 
 
 class Workable:
     name = "workable"
-    option_keys = frozenset({"queries", "max_pages"})
+    option_keys = frozenset({"queries", "max_pages", "days"})
     used_fields = frozenset(
         {"id", "title", "url", "company", "location", "locations", "workplace", "created"}
         | {"description", "requirementsSection", "benefitsSection"}
@@ -39,8 +39,6 @@ class Workable:
         max_pages = int(options.get("max_pages", DEFAULT_MAX_PAGES))
         if not isinstance(queries, list) or not all(isinstance(q, str) for q in queries):
             raise ValueError("source.queries must be a list of text")
-        # Runs can be rate limited part way; a different first query each hour spreads the reads.
-        queries = rotate(queries, datetime.now(UTC).hour)
         result = FetchResult()
         seen: set[str] = set()
         pages = 0
@@ -52,7 +50,12 @@ class Workable:
             token: str | None = None
             titles: list[str] = []
             for page in range(max_pages):
-                params = {"query": query, "location": "United States", "workplace": "remote"}
+                params = {
+                    "query": query,
+                    "location": "United States",
+                    "workplace": "remote",
+                    "day_range": str(options.get("days", DAYS)),
+                }
                 if token:
                     params["pageToken"] = token
                 try:
@@ -63,6 +66,7 @@ class Workable:
                         raise
                     result.notes.append(f"rate limited after {pages} pages at {query!r}")
                     limited = True
+                    result.cut_off = query if page else ""
                     break
                 pages += 1
                 for item in data.get("jobs") or []:
@@ -93,12 +97,8 @@ class Workable:
             not (capped or limited),
             result.fields_seen,
             searched=result.searched,
+            cut_off=result.cut_off,
         )
-
-
-def rotate(queries: list[str], turn: int) -> list[str]:
-    start = turn % len(queries) if queries else 0
-    return queries[start:] + queries[:start]
 
 
 def merge_city_copies(jobs: list[Job]) -> list[Job]:

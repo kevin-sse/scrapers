@@ -142,7 +142,8 @@ Each run writes the `searches` cell of the site's row, one part per title:
 - **found:** jobs the site returned for it, including ones another title found too.
 - **fit:** those whose title passes `title_include` and `title_exclude`.
 - **usual:** running average of `fit`; the newest run counts for a fifth.
-- **not finished:** the site rate limited us first; the average stays as it was.
+- **partly read**, **not reached:** the site rate limited us during or before this
+  title. The average stays as it was, and the next run starts there.
 
 When a title with a usual of 5 or more has no fitting job, `last_counts` says
 *"CHECK SEARCH 'fullstack': usually 12 fitting jobs, now none"*. The site may

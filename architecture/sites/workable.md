@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **live** since 2026-12-04 (roadmap step 1). From 2026-12-17 runs got HTTP 429 (too many requests) at 0.5 s between pages; since 2026-12-21 requests to this host are 3 s apart and a 429 waits as `Retry-After` asks. GitHub's runners still get about 10 pages before a 429, so a run keeps the pages it read (note `rate limited after N pages`, run marked incomplete) and the first query rotates each hour |
+| Status | **live** since 2026-12-04 (roadmap step 1). From 2026-12-17 runs got HTTP 429 (too many requests) at 0.5 s between pages; since 2026-12-21 requests to this host are 3 s apart and a 429 waits as `Retry-After` asks. GitHub's runners still get about 10 pages before a 429, so a run keeps the pages it read (note `rate limited after N pages`, run marked incomplete) and the next run starts at the title where it stopped |
 | Code | [`src/scrapers/sources/workable.py`](../../src/scrapers/sources/workable.py) |
 | Method | JSON API, undocumented, no key |
 | `job_id` prefix | `wk-` + the search's job UUID |
@@ -11,12 +11,18 @@
 
 ## How it's fetched
 
-`GET https://jobs.workable.com/api/v1/jobs?query={q}&location=United%20States&workplace=remote`
+`GET https://jobs.workable.com/api/v1/jobs?query={q}&location=United%20States&workplace=remote&day_range=7`
 
 - Answers `{totalSize, nextPageToken, jobs}`, 20 jobs a page. The next page
   is the same call plus `&pageToken={nextPageToken}`; no token means the last page.
 - One paged search per query in `source.queries`. Results are sorted by
   relevance, not date, so **every page is read** (up to `max_pages`).
+- `day_range=7` keeps jobs of the last 7 days (checked 2026-12-27: `full stack` went
+  from 157 jobs to 27), so a title takes a page or a few instead of up to 20.
+- Spellings differ: with that filter `full stack` had 27 jobs and `fullstack` none,
+  so every spelling in `title_include` is searched.
+- A blocked address (HTTP 429, Cloudflare error 1015) stayed blocked for over 15
+  minutes, so don't retry in a loop.
 - A job found by two queries is kept once.
 - The first live run (2026-12-04) read 48 pages and fetched 381 jobs in about 40 s.
 - Not in Workable's public docs, so it can change without notice. If it
@@ -46,7 +52,8 @@ the size gate ([company-discovery.md](../company-discovery.md)).
 
 | Key | Meaning | Default |
 |---|---|---|
-| `queries` | Search terms, one paged search each | the plain phrases of `title_include` (9 today: 63 pages, ~50 s) |
+| `queries` | Search terms, one paged search each | the plain phrases of `title_include` (13 today) |
+| `days` | Only jobs this recent; keep it equal to `max_age_days` | `7` |
 | `max_pages` | Page cap per search (20 jobs a page). Hitting it adds `cap hit: 'query'` to `last_counts` | `20` |
 
 ## Check frequency
