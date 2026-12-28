@@ -11,7 +11,9 @@
 ## How it's fetched
 
 `GET https://builtin.com/jobs/remote/dev-engineering?page=N` (option `path`),
-pages 1 to `max_pages` (default 3), 25 cards a page, newest first.
+pages 1 to `max_pages` (default 3), 25 cards a page, newest first. `source.url`, a
+search address copied from the site, replaces `path`; its filters are followed (checked
+2026-12-27 with `search` and `daysSinceUpdated`).
 
 ## What the page gives (per card)
 

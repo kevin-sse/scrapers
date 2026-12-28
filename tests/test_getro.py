@@ -60,3 +60,9 @@ def test_an_address_copied_from_the_board_replaces_the_searches() -> None:
 
 def test_every_board_is_a_site() -> None:
     assert all(isinstance(SOURCES[b.name], Getro) for b in BOARDS)
+
+
+def test_two_recorded_searches_are_both_read() -> None:
+    http = StubHttp([PAGE, PAGE])
+    KHOSLA.fetch(http, {"url": [f"{KHOSLA.url}?q=full", f"{KHOSLA.url}?q=back"]})
+    assert [r[1] for r in http.requests] == [{"q": "full"}, {"q": "back"}]

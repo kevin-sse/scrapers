@@ -10,6 +10,7 @@ import html
 import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from urllib.parse import SplitResult, parse_qsl, urlencode, urlsplit
 
 from scrapers.core.clock import sheet_date
 from scrapers.core.ids import make_id
@@ -40,18 +41,18 @@ _DAYS = {"minute": 0, "hour": 0, "day": 1, "week": 7, "month": 30}
 
 class BuiltIn:
     name = "builtin"
-    option_keys = frozenset({"path", "max_pages"})
+    option_keys = frozenset({"path", "url", "max_pages"})
     used_fields = frozenset({"job-card", "job-card-title", "company-title", "age"})
     known_fields: frozenset[str] = frozenset({"attributes"})
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
-        path = str(options.get("path", DEFAULT_PATH))
+        search = _search(options)
         max_pages = int(options.get("max_pages", DEFAULT_MAX_PAGES))
         now = datetime.now(UTC)
         result = FetchResult()
         seen: set[str] = set()
         for page in range(1, max_pages + 1):
-            page_html = http.get_text(BASE + path, {"page": str(page)} if page > 1 else None)
+            page_html = http.get_text(_page_url(search, page))
             cards = split_cards(page_html)
             if not cards:
                 if page == 1:
@@ -72,6 +73,21 @@ class BuiltIn:
             oldest = min(dates)
             result.oldest_posted = datetime(oldest.year, oldest.month, oldest.day, tzinfo=UTC)
         return result
+
+
+def _search(options: dict[str, Any]) -> SplitResult:
+    """The recorded search (`url`), or the plain list (`path`)."""
+    parts = urlsplit(str(options.get("url") or BASE + str(options.get("path", DEFAULT_PATH))))
+    if f"{parts.scheme}://{parts.netloc}" != BASE or not parts.path.startswith("/jobs"):
+        raise ValueError(f"source.url must be a search on {BASE}/jobs")
+    return parts
+
+
+def _page_url(search: SplitResult, page: int) -> str:
+    query = [(k, v) for k, v in parse_qsl(search.query) if k != "page"]
+    if page > 1:
+        query.append(("page", str(page)))
+    return BASE + search.path + ("?" + urlencode(query) if query else "")
 
 
 def split_cards(page_html: str) -> list[tuple[str, str]]:

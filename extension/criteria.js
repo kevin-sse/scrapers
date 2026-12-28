@@ -122,7 +122,10 @@ export function parseCell(cell, label) {
   return value;
 }
 
-/** Compiled rules from the `_default` cell and the site's cell; throws on a mistake in either. */
+/**
+ * Compiled rules from the `_default` cell and the site's cell; throws on a mistake in either.
+ * Without `sourceKeys` the site's own options are not checked.
+ */
 export function resolve(defaultCell, siteCell, sourceKeys) {
   const c = {
     ...DEFAULTS,
@@ -135,7 +138,7 @@ export function resolve(defaultCell, siteCell, sourceKeys) {
   }
   if (!c.title_include) throw new Error('criteria: missing key "title_include"');
   for (const key of Object.keys(c.source)) {
-    if (!sourceKeys.includes(key)) throw new Error(`criteria: unknown source key "${key}"`);
+    if (sourceKeys && !sourceKeys.includes(key)) throw new Error(`criteria: unknown source key "${key}"`);
   }
   for (const flag of c.drop_flags) {
     if (!Object.hasOwn(c.flags, flag)) throw new Error(`criteria: drop_flags names unknown flag "${flag}"`);

@@ -34,7 +34,7 @@ from scrapers.searches import resume, summarize
 from scrapers.sources.a16z import A16z
 from scrapers.sources.adzuna import Adzuna
 from scrapers.sources.ashby import Ashby
-from scrapers.sources.base import FetchResult, Source, board_list, field_changes
+from scrapers.sources.base import FetchResult, Source, board_list, combine, field_changes
 from scrapers.sources.builtin import BuiltIn
 from scrapers.sources.djangojobs import DjangoJobs
 from scrapers.sources.dynamitejobs import DynamiteJobs
@@ -325,6 +325,16 @@ def _due_boards(site: str, options: dict[str, Any], reg: Registry, now: datetime
     return {c.slug: c.company for c in reg.due(site, now, budget)}
 
 
+def _fetch(source: Source, http: Http, options: dict[str, Any]) -> FetchResult:
+    """`source.url` may list several recorded searches; each is read on its own."""
+    urls = options.get("url")
+    if not isinstance(urls, list) or getattr(source, "takes_url_list", False):
+        return source.fetch(http, options)
+    if not urls:
+        return source.fetch(http, {k: v for k, v in options.items() if k != "url"})
+    return combine(source.fetch(http, options | {"url": u}) for u in dict.fromkeys(map(str, urls)))
+
+
 def _record_boards(
     site: str, result: FetchResult, rules: Rules, reg: Registry, now: datetime
 ) -> None:
@@ -370,7 +380,7 @@ def _run_site(
         reg = registry()
         options["boards"] = _due_boards(site, options, reg, now)
     try:
-        result = source.fetch(http, options)
+        result = _fetch(source, http, options)
     except BoardsFailed as e:
         _record_boards(site, e.result, rules, reg, now)
         return SiteOutcome(site, "error", error=short(e))

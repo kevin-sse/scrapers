@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
+from typing import Any, ClassVar
 from zoneinfo import ZoneInfo
 
 from helpers import StubHttp
@@ -395,3 +395,22 @@ def test_title_search_counts_are_kept_and_a_dead_search_is_reported() -> None:
     s = status(fake)["a"]
     assert (s["status"], s["searches"]) == ("ok", "software engineer: 0 found, 0 fit, usual 6.4")
     assert "CHECK SEARCH 'software engineer': usually 8 fitting jobs, now none" in s["last_counts"]
+
+
+def test_each_recorded_search_is_read_and_a_job_in_both_is_saved_once() -> None:
+    class Site(FakeSource):
+        urls: ClassVar[list[str]] = []
+
+        def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
+            self.urls.append(options["url"])
+            n = len(self.urls)
+            oldest = NOW - timedelta(hours=10 * n)
+            return FetchResult([job("a", 1), job("a", n + 1)], oldest_posted=oldest)
+
+    site = Site("a", [], frozenset({"url"}))
+    fake = sheets([row("a", criteria='{"source": {"url": ["https://a/1", "https://a/2"]}}')])
+    assert go(fake, {"a": site}) == 0
+    assert site.urls == ["https://a/1", "https://a/2"]
+    found = status(fake)["a"]
+    assert "fetched 3 · matched 3 · new 3" in found["last_counts"]
+    assert float(found["window_h"]) == 10  # the search that reaches back least

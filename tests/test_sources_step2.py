@@ -185,6 +185,19 @@ def test_builtin_reads_cards() -> None:
     assert job.posted_at is not None
 
 
+def test_builtin_reads_a_recorded_search_page_by_page() -> None:
+    http = StubHttp([fixture_text("builtin.html")] * 2)
+    BuiltIn().fetch(
+        http, {"url": "https://builtin.com/jobs/remote?search=full+stack&page=4", "max_pages": 2}
+    )
+    assert [r[0] for r in http.requests] == [
+        "https://builtin.com/jobs/remote?search=full+stack",
+        "https://builtin.com/jobs/remote?search=full+stack&page=2",
+    ]
+    with pytest.raises(ValueError, match="must be a search on"):
+        BuiltIn().fetch(StubHttp([]), {"url": "https://example.com/jobs"})
+
+
 def test_builtin_page_without_cards_reports_a_change() -> None:
     source = BuiltIn()
     result = source.fetch(StubHttp(["<html>redesigned</html>"]), {})

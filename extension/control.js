@@ -1,5 +1,7 @@
 // What the sheets say about a site: its row in the Scrapers tab, and the job ids already saved.
 const SCRAPER = 'extension'; // the `scraper` value of rows this extension runs
+export const GITHUB_SCRAPER = 'scrapers'; // and of rows read on GitHub
+export const DEFAULT_ROW = '_default';
 const HOUR_MS = 3_600_000;
 const DEFAULT_INTERVAL_H = 6; // same as the scrapers' default
 const DATE_TAB = /^\d{4}-\d{2}-\d{2}$/;
@@ -29,7 +31,7 @@ export const readSite = async (sheets, jobsSheetId, site) =>
 export const hasSite = (grid, site) =>
   grid.slice(1).some(r => (r[headerOf(grid[0]).indexOf('site')] ?? '').trim() === site);
 
-/** Rows run by the other scrapers, for display: {site, enabled, status, lastRunAt, counts}. */
+/** Rows run by the other scrapers; `editable` ones can be changed in the panel. */
 export function otherSites(grid) {
   const header = headerOf(grid[0]);
   const cell = (row, name) => (row[header.indexOf(name)] ?? '').trim();
@@ -42,7 +44,28 @@ export function otherSites(grid) {
       status: cell(r, 'status'),
       lastRunAt: cell(r, 'last_run_at'),
       counts: cell(r, 'last_counts'),
+      error: cell(r, 'last_error'),
+      searches: cell(r, 'searches'),
+      criteria: cell(r, 'criteria'),
+      intervalMs: intervalOf(cell(r, 'interval_hours')),
+      nextRunAt: Date.parse(cell(r, 'next_run_at')) || (Date.parse(cell(r, 'last_run_at')) || 0) + intervalOf(cell(r, 'interval_hours')),
+      editable: cell(r, 'scraper') === GITHUB_SCRAPER,
     }));
+}
+
+/** What a change in the panel needs to know of a row: {site, scraper, criteria, defaultCriteria, lastRunAt}. */
+export function rowOf(grid, site) {
+  const header = headerOf(grid[0]);
+  const row = grid.slice(1).find(r => (r[header.indexOf('site')] ?? '').trim() === site);
+  if (!row) throw new Error(`The Scrapers tab has no "${site}" row.`);
+  const cell = name => (row[header.indexOf(name)] ?? '').trim();
+  return {
+    site,
+    scraper: cell('scraper'),
+    criteria: cell('criteria'),
+    defaultCriteria: defaultCriteria(grid),
+    lastRunAt: Date.parse(cell('last_run_at')) || null,
+  };
 }
 
 /** Adds a turned-off row for a new site; its jobs go to the same sheet as the other extension rows. */
@@ -57,12 +80,13 @@ export async function addSite(sheets, jobsSheetId, site, intervalHours) {
   await sheets.append(jobsSheetId, 'Scrapers', [header.map((name, i) => (at(name) === i ? (cells[name] ?? '') : ''))]);
 }
 
+const intervalOf = text => (Number(text) > 0 ? Number(text) : DEFAULT_INTERVAL_H) * HOUR_MS;
 const isOn = value => ['true', 'yes', '1', 'on'].includes(value.trim().toLowerCase());
 
 /** The criteria every site starts from. */
 export function defaultCriteria(grid) {
   const header = headerOf(grid[0]);
-  const row = grid.slice(1).find(r => (r[header.indexOf('site')] ?? '').trim() === '_default');
+  const row = grid.slice(1).find(r => (r[header.indexOf('site')] ?? '').trim() === DEFAULT_ROW);
   return row?.[header.indexOf('criteria')] ?? '';
 }
 
@@ -75,8 +99,7 @@ export function siteFrom(grid, site) {
   if (!row) throw new Error(`The Scrapers tab has no "${site}" row.`);
   const sheet = sheetId(cell(row, 'sheet'));
   if (!sheet) throw new Error(`The "${site}" row has no sheet link.`);
-  const hours = Number(cell(row, 'interval_hours'));
-  const intervalMs = (hours > 0 ? hours : DEFAULT_INTERVAL_H) * HOUR_MS;
+  const intervalMs = intervalOf(cell(row, 'interval_hours'));
   const time = name => Date.parse(cell(row, name).trim()) || null;
   const enabled = isOn(cell(row, 'enabled'));
   const own = cell(row, 'scraper').trim() === SCRAPER;
@@ -129,13 +152,13 @@ export async function appendRows(sheets, id, tab, header, rows) {
   await sheets.append(id, tab, values);
 }
 
-/** Writes cells of the site's own row, found again first in case the tab was sorted; false if not ours. */
-export async function writeStatus(sheets, jobsSheetId, site, cells, option = 'RAW') {
+/** Writes cells of the site's row, found again first in case the tab was sorted; false if `owner` no longer runs it. */
+export async function writeStatus(sheets, jobsSheetId, site, cells, option = 'RAW', owner = SCRAPER) {
   const [grid] = await sheets.get(jobsSheetId, ["'Scrapers'"]);
   const header = headerOf(grid[0]);
   const at = grid.findIndex((r, i) => i > 0 && (r[header.indexOf('site')] ?? '').trim() === site);
   // Another scraper may own the row now; its status is not ours to write.
-  if (at < 0 || (grid[at][header.indexOf('scraper')] ?? '').trim() !== SCRAPER) return false;
+  if (at < 0 || (grid[at][header.indexOf('scraper')] ?? '').trim() !== owner) return false;
   const known = Object.entries(cells).filter(([name]) => header.includes(name));
   await sheets.update(
     jobsSheetId,

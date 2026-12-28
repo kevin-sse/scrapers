@@ -33,8 +33,9 @@ _MODES = {"remote": "remote", "hybrid": "hybrid", "on_site": "onsite"}
 
 
 class Getro:
-    # A search address copied from the board replaces the two built-in searches.
+    # Search addresses copied from the board replace the two built-in searches.
     option_keys = frozenset({"url"})
+    takes_url_list = True  # so that searches without jobs share one wait
     used_fields = frozenset(
         {"id", "title", "url", "createdAt", "workMode", "locations", "searchableLocations"}
         | {"organization", "compensationPublic", "compensationAmountMinCents"}
@@ -87,13 +88,17 @@ class Getro:
         return result
 
     def _searches(self, options: dict[str, Any]) -> list[dict[str, str]]:
-        url = options.get("url")
-        if not url:
+        urls = options.get("url")
+        if not urls:
             return list(SEARCHES)
-        parts, own = urlsplit(str(url)), urlsplit(self.url)
-        if parts.netloc != own.netloc or parts.path.rstrip("/") != own.path:
-            raise ValueError(f"source.url must be a search on {self.url}")
-        return [dict(parse_qsl(parts.query))]
+        own = urlsplit(self.url)
+        searches = []
+        for url in urls if isinstance(urls, list) else [urls]:
+            parts = urlsplit(str(url))
+            if parts.netloc != own.netloc or parts.path.rstrip("/") != own.path:
+                raise ValueError(f"source.url must be a search on {self.url}")
+            searches.append(dict(parse_qsl(parts.query)))
+        return searches
 
 
 BOARDS = (

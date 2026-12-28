@@ -1,14 +1,13 @@
 // When a site runs next, and the status cells of its row in the Jobs sheet's Scrapers tab.
-import { addSite, defaultCriteria, hasSite, otherSites, readGrid, readSite, siteFrom, writeStatus } from './control.js';
+import { DEFAULT_ROW, GITHUB_SCRAPER, addSite, defaultCriteria, hasSite, otherSites, readGrid, readSite, rowOf, siteFrom, writeStatus } from './control.js';
+import { cellsFor } from './edit.js';
 import { connect } from './google.js';
 import { stamp } from './rows.js';
 import { getRun, setRun } from './runs.js';
 import { loadSettings } from './settings.js';
-import { dropSearch, getSearch, searchIn, withSearch } from './searches.js';
+import { dropSearch, getSearch, searchesIn } from './searches.js';
 import { SITES } from './sites.js';
 
-export const INTERVALS_H = [1, 6, 24, 168]; // the choices in the panel; the sheet takes any number
-const HOUR_MS = 3_600_000;
 const REFRESH_MS = 10 * 60_000; // how soon an edit in the Scrapers tab is noticed
 const RESTART_GAP_MS = 5 * 60_000; // so a run that keeps getting cut off can't hammer the site
 const BUSY_MS = 15 * 60_000; // how long a run started in another browser may take
@@ -60,49 +59,47 @@ export async function reportEnd(site, status, error = '', cells = {}) {
   });
 }
 
-/** Changes cells of the site's row, then reads the row back; `cellsFrom` gets the row as it is now. */
-async function editRow(site, cellsFrom) {
-  const settings = await loadSettings();
-  if (!settings) throw new Error('Add your Google key in Settings first.');
+/** Makes one change (edit.js) to a row of this extension, then reads the row back. */
+async function editOwn(site, change, { account, jobsSheetId }) {
   await registerSite(site);
-  const sheets = await connect(settings.account, { write: true });
+  const sheets = await connect(account, { write: true });
   const { pending } = await getRun(site);
-  if (pending) await writeStatus(sheets, settings.jobsSheetId, site, pending);
-  const cells = cellsFrom(await readSite(sheets, settings.jobsSheetId, site));
+  if (pending) await writeStatus(sheets, jobsSheetId, site, pending);
+  const cells = cellsFor(rowOf(await readGrid(sheets, jobsSheetId), site), change);
   // USER_ENTERED, so TRUE and FALSE stay real checkbox values and hours stay numbers.
-  if (!(await writeStatus(sheets, settings.jobsSheetId, site, cells, 'USER_ENTERED'))) {
+  if (!(await writeStatus(sheets, jobsSheetId, site, cells, 'USER_ENTERED'))) {
     throw new Error('In the Scrapers tab, this row belongs to another scraper.');
   }
   await setRun(site, { pending: null });
-  await noteRow(site, await readSite(sheets, settings.jobsSheetId, site));
+  await noteRow(site, await readSite(sheets, jobsSheetId, site));
 }
 
-/** The switch in the panel. */
-export const setEnabled = (site, on) =>
-  editRow(site, () => (on ? { enabled: 'TRUE', status: '' } : { enabled: 'FALSE', status: 'disabled', last_error: '' }));
-
-/** The "Check every" menu: the next run moves too, counted from the last one. */
-export async function setIntervalHours(site, hours) {
-  if (!INTERVALS_H.includes(hours)) throw new Error(`${hours} hours is not one of the choices.`);
-  await editRow(site, ({ lastRunAt }) => ({
-    interval_hours: String(hours),
-    // The leading ' keeps the time as text, as in every other row.
-    next_run_at: lastRunAt ? `'${stamp(new Date(lastRunAt + hours * HOUR_MS))}` : '',
-  }));
+/** The same for a site read on GitHub, or for the criteria every site starts from. */
+async function editOther(site, change, { account, jobsSheetId }) {
+  const sheets = await connect(account, { write: true });
+  const row = rowOf(await readGrid(sheets, jobsSheetId), site);
+  if (site !== DEFAULT_ROW && row.scraper !== GITHUB_SCRAPER) {
+    throw new Error('In the Scrapers tab, this row belongs to another scraper.');
+  }
+  if (!(await writeStatus(sheets, jobsSheetId, site, cellsFor(row, change), 'USER_ENTERED', row.scraper))) {
+    throw new Error('The row changed at the same moment. Try again.');
+  }
+  await refreshAll();
 }
 
-/** Record: the search goes in the site's criteria cell, where every browser reads it. */
-export async function setSearch(site, url) {
-  await editRow(site, ({ criteria }) => ({ criteria: withSearch(criteria, url) }));
-  await dropSearch(site);
+/** Any change made in the panel; it goes in the sheet, where every browser and GitHub read it. */
+export async function changeSite(site, change) {
+  const settings = await loadSettings();
+  if (!settings) throw new Error('Add your Google key in Settings first.');
+  await (Object.hasOwn(SITES, site) ? editOwn : editOther)(site, change, settings);
 }
 
 /** Moves a search recorded before 0.19 to the sheet, unless the sheet has one already. */
 async function moveSearch(site, criteria) {
   const old = await getSearch(site);
   if (!old) return;
-  if (searchIn(criteria)) await dropSearch(site);
-  else await setSearch(site, old.url);
+  if (!searchesIn(criteria).length) await changeSite(site, { add: old.url });
+  await dropSearch(site);
 }
 
 /** Gives a site without a row in the Scrapers tab its own, turned off. */

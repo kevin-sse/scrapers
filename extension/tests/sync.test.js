@@ -36,7 +36,7 @@ test('a search, a switch and a run in one browser show in the other after Refres
   const two = await browser.launch('two');
   open.push(two);
   await two.setUp();
-  await shows(two, 'Your search (built-in)');
+  await shows(two, 'Your searches (built-in)');
 
   await one.evaluate(`chrome.tabs.create({ url: '${SEARCH}' }).then(() => {})`);
   await one.until('recorded', async () => {
@@ -45,7 +45,7 @@ test('a search, a switch and a run in one browser show in the other after Refres
   });
   assert.equal(JSON.parse(cell('criteria')).source.max_pages, 1, 'the rest of the cell stays');
   await refresh(two);
-  await shows(two, 'Your search (recorded in your sheet)');
+  await shows(two, 'Your searches (1, recorded in your sheet)');
   await shows(two, 'Backend Engineer');
 
   await one.click('start');

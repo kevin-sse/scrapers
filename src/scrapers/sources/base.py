@@ -6,7 +6,7 @@ gets the same rules.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any, Protocol
@@ -48,6 +48,22 @@ class FetchResult:
         dt = utc_datetime(item.get(posted_key))
         if dt and (self.oldest_posted is None or dt < self.oldest_posted):
             self.oldest_posted = dt
+
+
+def combine(results: Iterable[FetchResult]) -> FetchResult:
+    """The fetches of one site's searches as one result, each job once."""
+    results = list(results)
+    jobs: dict[str, Job] = {}
+    out = FetchResult(complete=all(r.complete for r in results))
+    for r in results:
+        for job in r.jobs:
+            jobs.setdefault(job.job_id, job)
+        out.notes += [n for n in r.notes if n not in out.notes]
+        out.fields_seen |= r.fields_seen
+    out.jobs = list(jobs.values())
+    # The search that reaches back least decides when jobs start to be missed.
+    out.oldest_posted = max((r.oldest_posted for r in results if r.oldest_posted), default=None)
+    return out
 
 
 class Source(Protocol):

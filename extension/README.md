@@ -18,11 +18,26 @@ anything.
 Every run ends by adding the new jobs to today's tab of the scrapers sheet; the
 next Scrape run merges them into Jobs. If that fails, **Try saving again** appears.
 
-**Your search:** set the filters on the site, then click **Record search from open tab**.
-From then on every run, by hand or by timer, opens that address from page 1. It is
-kept as `source.url` in the site's criteria cell, so every browser uses it. Sign-ins
-are not shared: sign in to a site once in each browser. A site that
-keeps its filters only inside the open tab would need its own handling.
+**Your searches:** set the filters on the site, then click **Add search from open tab**.
+Add one per title when a site takes only one title at a time: every run opens each
+search in the list from page 1, one after the other, and lists a job found twice once.
+The first one replaces the built-in search; **Remove** takes one out. They are kept as
+`source.url` in the site's criteria cell (one address, or a list), so every browser uses
+them. Versions before 0.21 can't read a list. Sign-ins are not shared: sign in to a site
+once in each browser.
+
+**Read on GitHub:** the sites that need no browser. Their cards change the same row of
+the `Scrapers` tab: on or off, "Check every" and titles. Nothing runs in this browser.
+- Built In, Jobright, Simplify, Dynamite Jobs and the six investor boards keep their
+  filters in the address, so they have **Your searches** too (`github.js`).
+- Sites with a search box are searched once per title. **Searched by title** shows what
+  each title found in the last run.
+- The others give one list, and your titles pick from it.
+
+**Titles:** "Jobs to save" has **Edit titles**, for one site or, in the card **Jobs to
+save from every site**, for all of them. A site with its own list no longer follows the
+default one until you click **Use the default titles**. Only a list you changed is
+saved, and a mistake is refused before it reaches the sheet.
 
 **Cards** stay closed while a site is fine and open when it needs you (a bot
 check, a problem, or a site still being added); those come first. Click a card's
@@ -43,7 +58,7 @@ tab. Each reads the tab when its panel opens, on **Refresh**, and every 10 minut
 
 | Shared | Only in one browser |
 |---|---|
-| Recorded search, switch, "Check every", criteria | The Google key (paste it once in each) |
+| Recorded searches, switch, "Check every", criteria | The Google key (paste it once in each) |
 | Last run: time, counts, error, waiting bot check | The job list and History in the card |
 | Which jobs are saved already | Sign-ins and passed bot checks |
 | | "Run automatically in this browser" |
@@ -57,7 +72,7 @@ where you are signed in: two browsers that check within the same few seconds can
 start a site. Off, you can still run a site by hand. A site's own switch works for all
 browsers at once.
 
-**Check every:** the menu in each card offers 1, 6 or 24 hours or 7 days. It
+**Check every:** the menu in each card offers 1, 3, 6, 12 or 24 hours or 7 days. It
 writes `interval_hours` and moves `next_run_at`. The sheet takes any other
 number too, and the menu then shows it.
 
@@ -79,7 +94,7 @@ read-only access, except while saving jobs or status.
 `rocketship.js` reads Remote Rocketship and `echojobs.js` EchoJobs. Only sites with a bot
 check or a sign-in belong here; the rest are read on GitHub. A
 site without a row in the `Scrapers` tab gets one, turned off, the first time you
-run it or use its switch. The panel also lists the sites the other scrapers read.
+run it or use its switch.
 
 **A new site:** add it to `STUDIED` in `sites.js` and to `host_permissions`. It
 gets a card that opens its START_URL, can record and open a search, and **Copy report** says how its

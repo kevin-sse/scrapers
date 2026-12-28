@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 
 import * as echojobs from '../echojobs.js';
+import { GITHUB } from '../github.js';
 import { SITES, STUDIED } from '../sites.js';
 import { PAGES, startBrowserTest } from './browser.js';
 
@@ -43,7 +44,7 @@ test('an EchoJobs row becomes a job that points at its EchoJobs page', () => {
 
 test('Chrome may open every listed site', async () => {
   const { default: manifest } = await import('../manifest.json', { with: { type: 'json' } });
-  for (const { START_URL } of [...Object.values(SITES), ...Object.values(STUDIED)]) {
+  for (const { START_URL } of [...Object.values(SITES), ...Object.values(STUDIED), ...Object.values(GITHUB)]) {
     assert.ok(manifest.host_permissions.includes(`${new URL(START_URL).origin}/*`), START_URL);
   }
 });
@@ -83,15 +84,15 @@ test('Refresh shows an edit made in the sheet a moment ago', { timeout: 60_000 }
   const cells = { site: 'jobgether', scraper: 'scrapers', enabled: 'FALSE', status: 'disabled' };
   const added = header.map(name => cells[name] ?? '');
   browser.sheet.Scrapers.push(added);
-  const pill = () => chrome.evaluate("[...document.querySelectorAll('.other')].find(o => o.textContent.startsWith('jobgether'))?.querySelector('.pill').textContent");
+  const pill = () => chrome.evaluate("document.querySelector('[data-site=jobgether] .pill')?.textContent");
   const refresh = () => chrome.evaluate("document.querySelector('#refresh').click()");
   await refresh();
-  await chrome.until('off', async () => (await pill()) === 'off');
+  await chrome.until('off', async () => (await pill()) === 'Off');
 
   added[header.indexOf('enabled')] = 'TRUE';
   await chrome.until('button is back', () => chrome.evaluate("!document.querySelector('#refresh').disabled"));
   await refresh();
-  await chrome.until('on', async () => (await pill()) === 'on, waiting for its next run');
+  await chrome.until('on', async () => (await pill()) === 'On, waiting');
   assert.match(await chrome.evaluate("document.querySelector('#synced').textContent"), /^Sheet read /);
   assert.equal(await chrome.evaluate("document.querySelector('#sync-error').textContent"), '');
 });

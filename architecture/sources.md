@@ -95,6 +95,9 @@ one site, or `force` ticked to fetch all.
 - **Site options** (`criteria.source`): `queries`, `max_pages`, `category`,
   … are listed on each site's page. An unknown key makes the row
   `bad_criteria`, so a typo is never silently ignored.
+- **Recorded searches** (`source.url`): a site whose address carries its filters
+  takes one address or a list of them. Each is read on its own in every run and a
+  job found twice is kept once. The extension's panel records them.
 - **Flags** (clearance, public trust, government) never change what is
   fetched. They are set after fetching: from a site's own field when it has
   one, otherwise from phrases in the title and description. None of the

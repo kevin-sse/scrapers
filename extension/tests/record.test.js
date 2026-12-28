@@ -63,6 +63,30 @@ test('a recorded search is what every later run opens', { timeout: 120_000 }, as
   assert.match((await chrome.run()).message, /no jobs for this search/);
 });
 
+test('two searches are read one after the other in one run', { timeout: 120_000 }, async () => {
+  view = PAGES.jobs;
+  const second = SEARCH.replace('page=3', 'page=1').replace('Software', 'Backend');
+  await show(`https://www.remoterocketship.com/remote-jobs/${second}`);
+  await loaded('Backend');
+  await chrome.until('two recorded', async () => {
+    await chrome.click('record');
+    return Array.isArray(await recorded());
+  });
+  const urls = await recorded();
+  assert.deepEqual(urls.map(u => new URL(u).searchParams.get('jobTitle')), ['Software Engineer', 'Backend Engineer']);
+
+  const before = browser.addresses.length;
+  await chrome.click('start');
+  await runs(4);
+  assert.deepEqual(browser.addresses.slice(before), urls.map(u => new URL(u).search));
+  const run = await chrome.run();
+  assert.equal(run.state, 'done', run.message);
+  assert.match(run.message, /^2 pages, 3 jobs/, 'a job found by both is listed once');
+
+  await chrome.click('remove');
+  await chrome.until('one left', async () => (await recorded()) === urls[1]);
+});
+
 test('every site has a card with its own recorded search', () =>
   chrome.until('card', () => chrome.evaluate(
     "document.querySelectorAll('[data-site=echojobs] [data-action=record]').length === 1")));

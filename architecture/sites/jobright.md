@@ -68,3 +68,8 @@ GET https://jobright.ai/remote-jobs
 |---|---|---|
 | <https://jobright.ai/remote-jobs> | 20 jobs in page JSON, US-remote SWE default | 2026-12-10 |
 | <https://jobright.ai/sitemap.xml> | index incl. `sitemap-remote-jobs.xml` (fetch reset) | 2026-12-10 |
+
+## Recorded searches
+
+`?jobTitle=data+engineer` in the address gives the 20 newest jobs for that title
+(checked 2026-12-27), so `source.url` can hold one address per title.
