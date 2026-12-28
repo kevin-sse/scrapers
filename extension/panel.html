@@ -72,6 +72,7 @@
       .panel { background: var(--soft); border-radius: 8px; padding: 12px; }
       .panel p { margin: 8px 0; }
       .auto { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      #here { padding: 10px 14px; border-left-width: 1px; }
       .every { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 0; }
       .every select { width: auto; }
       .switch { flex: none; position: relative; width: 46px; height: 26px; padding: 0; border-radius: 13px; background: light-dark(#6d7888, #6b7686); border: 0; }
@@ -108,6 +109,13 @@
       <button id="refresh" title="Read the Scrapers tab again">Refresh</button>
     </div>
     <p id="sync-error" class="error" aria-live="polite"></p>
+    <div id="here" class="card auto">
+      <div>
+        <h3 id="here-title">Run automatically in this browser</h3>
+        <div id="here-text" class="muted"></div>
+      </div>
+      <button id="here-switch" class="switch" role="switch" aria-labelledby="here-title"></button>
+    </div>
     <div id="sites"></div>
     <details id="tools">
       <summary>Check a page (for troubleshooting)</summary>

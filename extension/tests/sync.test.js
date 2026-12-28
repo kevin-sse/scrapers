@@ -23,6 +23,10 @@ const refresh = async b => {
   await b.until('refresh is ready', () => b.evaluate("(r => !r.disabled && (r.click(), true))(document.querySelector('#refresh'))"));
   await b.until('refreshed', () => b.evaluate("!document.querySelector('#refresh').disabled"));
 };
+const switchHere = async (b, on) => {
+  await b.evaluate("document.querySelector('#here-switch').click()");
+  await b.until(`runs here: ${on}`, () => b.evaluate(`document.querySelector('#here-switch').getAttribute('aria-checked') === '${on}'`));
+};
 const shows = (b, text) => b.until(text, async () => (await card(b)).includes(text));
 
 test('a search, a switch and a run in one browser show in the other after Refresh', { timeout: 120_000 }, async () => {
@@ -53,6 +57,7 @@ test('a search, a switch and a run in one browser show in the other after Refres
   await shows(two, 'fetched 3');
   assert.ok(!(await card(one)).includes('another browser'), 'its own run is shown as its own');
 
+  await switchHere(two, false); // by hand it still runs
   await two.click('start');
   await two.until('done', async () => (await two.run()).state === 'done');
   assert.equal(new URL(SEARCH).search, browser.addresses.at(-1), 'the other browser opens the same search');
@@ -61,6 +66,7 @@ test('a search, a switch and a run in one browser show in the other after Refres
 test('a browser does not start a site that another one is reading', { timeout: 60_000 }, async () => {
   const [, two] = open;
   const loads = browser.loads.length;
+  await switchHere(two, true);
   await two.until('all written', async () => (await two.run()).pending === null);
   await two.evaluate(`chrome.storage.local.get().then(all => {
     const run = all['run:remoterocketship'];
@@ -80,7 +86,15 @@ test('a browser does not start a site that another one is reading', { timeout: 6
   assert.equal(browser.loads.length, loads, 'the other browser is on it');
 
   setCell('last_started_at', new Date(Date.now() - 20 * 60_000).toISOString()); // it never came back
+  await switchHere(two, false);
   await refresh(two);
+  await tick();
+  await shows(two, 'On, but not in this browser');
+  await new Promise(resolve => setTimeout(resolve, 2_000));
+  assert.equal(browser.loads.length, loads, 'switched off in this browser');
+  assert.equal(cell('enabled'), 'TRUE', 'the other browsers are not affected');
+
+  await switchHere(two, true);
   await two.until('takes over', async () => {
     await tick();
     return browser.loads.length > loads;

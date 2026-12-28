@@ -141,6 +141,10 @@ function busyElsewhere({ schedule, startedAt = 0 }) {
   return Date.now() - started < (status === 'needs_check' ? Math.max(intervalMs, BUSY_MS) : BUSY_MS);
 }
 
+/** Whether this browser starts due sites by itself. Kept here, not in the sheet, so each browser has its own. */
+export const runsHere = async () => (await chrome.storage.local.get('runsHere')).runsHere ?? true;
+export const setRunsHere = on => chrome.storage.local.set({ runsHere: on });
+
 /** True when the site should start now. Throws when the sheet can't be read. */
 export async function isDue(site) {
   const settings = await loadSettings();
@@ -148,7 +152,8 @@ export async function isDue(site) {
   if (!settings || ['reading', 'check'].includes(run.state)) return false;
   // Until these are written, the sheet still shows the old next_run_at.
   await flush(site);
-  const due = () => run.schedule?.active && Date.now() >= run.schedule.nextRunAt;
+  const here = await runsHere();
+  const due = () => here && run.schedule?.active && Date.now() >= run.schedule.nextRunAt;
   if (due() || Date.now() - (run.schedule?.readAt ?? 0) >= REFRESH_MS) {
     await refreshAll();
     run = await getRun(site);

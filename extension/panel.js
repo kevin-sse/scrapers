@@ -4,7 +4,7 @@ import { resolve } from './criteria.js';
 import { connect, importKey } from './google.js';
 import { collectPage, decideAll, readSheets, runInPage, summarize } from './reader.js';
 import { getRun } from './runs.js';
-import { INTERVALS_H } from './schedule.js';
+import { INTERVALS_H, runsHere, setRunsHere } from './schedule.js';
 import { getSearch, saveSearch, searchIn } from './searches.js';
 import { clearSettings, loadSettings, saveSettings } from './settings.js';
 import { SITES, STUDIED } from './sites.js';
@@ -144,13 +144,14 @@ function intervalMenu(site, run) {
   return { menu, hours };
 }
 
-function scheduleText(run) {
+function scheduleText(run, here) {
   if (run.switching) return 'Updating your sheet…';
   if (!run.schedule) return 'Not read from your sheet yet';
   if (run.schedule.missing) return 'Off. A row is added to your sheet when you first run it.';
   if (!run.schedule.active) return 'Off. It runs only when you click.';
   if (run.state === 'reading') return 'On. Running now.';
   if (run.state === 'check') return 'On. Waiting for you.';
+  if (!here) return `On, but not in this browser. Due about ${time(run.schedule.nextRunAt)}.`;
   if (run.schedule.nextRunAt <= Date.now()) return 'On. Next run starts within a few minutes.';
   return `On. Next run about ${time(run.schedule.nextRunAt)}.`;
 }
@@ -344,7 +345,7 @@ function studiedCard(site, search, defaults) {
 const groupOf = decision => (decision?.savedNow ? 'new' : decision?.state);
 
 /** The line under the site's name, which is all a closed card shows. */
-function summaryText(run, look, elsewhere) {
+function summaryText(run, look, elsewhere, here) {
   if (look === 'reading') return run.message;
   if (look === 'check' && elsewhere) return 'Bot check in another browser';
   if (look === 'check') return 'Pass the bot check, then click Resume';
@@ -353,7 +354,7 @@ function summaryText(run, look, elsewhere) {
   const theirs = /new (\d+)/.exec(elsewhere?.counts ?? '')?.[1];
   const result = elsewhere ? theirs && `${theirs} new` : found;
   const { active, nextRunAt } = run.schedule ?? {};
-  const next = active ? `next run about ${time(nextRunAt)}` : 'automatic runs off';
+  const next = !active ? 'automatic runs off' : here ? `next run about ${time(nextRunAt)}` : 'not automatic in this browser';
   return [result, next].filter(Boolean).join(' · ');
 }
 
@@ -370,13 +371,13 @@ function runElsewhere({ state, finishedAt, schedule }) {
   return { text, look: error ? 'problem' : 'done', counts };
 }
 
-function siteCard(site, run, defaults) {
+function siteCard(site, run, defaults, here) {
   const search = searchIn(run.schedule?.criteria);
   const elsewhere = runElsewhere(run);
   const look = elsewhere?.look ?? lookOf(run.state, run.message);
-  const summary = summaryText(run, look, elsewhere);
+  const summary = summaryText(run, look, elsewhere, here);
   const { card, body } = foldingCard(site, SITES[site], look, RUN_LABELS[look], summary, run.finishedAt);
-  const words = line(make('h3', 'Automatic runs'), make('div', scheduleText(run), 'muted'));
+  const words = line(make('h3', 'Automatic runs'), make('div', scheduleText(run, here), 'muted'));
   const { menu, hours } = intervalMenu(site, run);
   const every = make('label', 'Check every', 'every');
   every.append(menu);
@@ -468,7 +469,12 @@ async function showSites() {
   views = (await chrome.storage.local.get('views')).views ?? {};
   const { others = [], defaultCriteria, syncedAt } = await chrome.storage.local.get(['others', 'defaultCriteria', 'syncedAt']);
   el('synced').textContent = syncedAt ? `Sheet read ${time(syncedAt)}` : 'Sheet not read yet';
-  const cards = names.map((site, i) => siteCard(site, runs[i], defaultCriteria));
+  const here = await runsHere();
+  el('here-switch').setAttribute('aria-checked', String(here));
+  el('here-text').textContent = here
+    ? 'Sites that are due start here while Chrome is open.'
+    : 'Off. Sites run here only when you click. Other browsers are not affected.';
+  const cards = names.map((site, i) => siteCard(site, runs[i], defaultCriteria, here));
   const toAdd = studied.map((site, i) => studiedCard(site, searches[i], defaultCriteria));
   const needsYou = card => NEEDS_YOU.includes(card.dataset.state);
   const waiting = cards.filter(needsYou);
@@ -590,6 +596,12 @@ async function refresh() {
   el('refresh').textContent = 'Refresh';
 }
 
+async function switchHere() {
+  const on = !(await runsHere());
+  await setRunsHere(on);
+  if (on) chrome.runtime.sendMessage({ action: 'tick' });
+}
+
 showSettings();
 showSites();
 refresh();
@@ -597,6 +609,7 @@ refresh();
 chrome.runtime.sendMessage({ action: 'wake' });
 chrome.storage.local.onChanged.addListener(showSites);
 el('refresh').addEventListener('click', refresh);
+el('here-switch').addEventListener('click', switchHere);
 el('connect').addEventListener('click', connectSheets);
 el('forget').addEventListener('click', forget);
 el('analyze').addEventListener('click', analyze);

@@ -46,9 +46,16 @@ tab. Each reads the tab when its panel opens, on **Refresh**, and every 10 minut
 | Recorded search, switch, "Check every", criteria | The Google key (paste it once in each) |
 | Last run: time, counts, error, waiting bot check | The job list and History in the card |
 | Which jobs are saved already | Sign-ins and passed bot checks |
+| | "Run automatically in this browser" |
 
 A browser writes `last_started_at` when it starts a site, and the others then leave the
 site alone for 15 minutes (a whole interval while a bot check waits).
+
+**Run automatically in this browser**, at the top of the panel, decides whether this
+browser starts sites that are due. It is on at first. Leave it on only in the browser
+where you are signed in: two browsers that check within the same few seconds can both
+start a site. Off, you can still run a site by hand. A site's own switch works for all
+browsers at once.
 
 **Check every:** the menu in each card offers 1, 6 or 24 hours or 7 days. It
 writes `interval_hours` and moves `next_run_at`. The sheet takes any other
