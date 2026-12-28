@@ -74,6 +74,16 @@ GET https://{board_host}/jobs?job_functions=Software%20Engineering&searchable_lo
 - Many jobs appear on several boards (same Getro `id`, e.g. 6sense on Accel
   and Insight). Dedupe on `id` inside the adapter.
 
+**Checked 2026-12-27:**
+- Clicking filters on a board writes `?filter=<base64 of JSON>`, e.g.
+  `{"job_functions":["Software Engineering"],"searchable_location_option":["remote"],"searchable_locations":["United States"]}`.
+  The server applies it (Accel: 366 jobs, all remote and US; the built-in search has
+  558). The same names as plain parameters give the same jobs, so remote **and** US
+  can be asked for: `searchable_location_option=remote&searchable_locations=United%20States`.
+- `page=2` still returns page 1. `q=` works, but ranks by match, not date.
+- All six boards answered a plain request from a home address with 200 again.
+  Not tried from GitHub's runners.
+
 ## Risks and solutions
 
 | Risk | Handling |

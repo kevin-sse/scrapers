@@ -99,6 +99,28 @@ test('a new site gets its own row, turned off, when you first run it', { timeout
   assert.equal(sheetRow('remoterocketship').enabled, 'FALSE', 'other rows stay as they are');
 });
 
+test('filters clicked on a Getro board are recorded and opened by the next run', { timeout: 60_000 }, async () => {
+  // Getro packs clicked filters into one value and changes the address without loading the page again.
+  const packed = btoa(JSON.stringify({ job_functions: ['Software Engineering'], searchable_locations: ['United States'] }));
+  const url = `https://www.purpose.jobs/discover/jobs?filter=${packed}`;
+  await chrome.evaluate("chrome.tabs.create({ url: 'https://www.purpose.jobs/discover/jobs' }).then(() => {})");
+  const tab = "chrome.tabs.query({ active: true, currentWindow: true }).then(([t]) => t)";
+  await chrome.until('board', () => chrome.evaluate(`${tab}.then(t => t.status === 'complete' && t.url.includes('purpose.jobs'))`));
+  await chrome.evaluate(`${tab}.then(t => chrome.scripting.executeScript({
+    target: { tabId: t.id }, args: ['${url}'], func: to => history.pushState({}, '', to) })).then(() => {})`);
+  const stored = key => chrome.evaluate(`chrome.storage.local.get().then(s => s['${key}:purposejobs'])`);
+  await chrome.click('record', 'purposejobs');
+  await chrome.until('recorded', async () => (await stored('search'))?.url === url);
+  await chrome.until('filters shown', () => chrome.evaluate(
+    "document.querySelector('[data-site=purposejobs] .body').textContent.includes('United States')"));
+
+  const before = (await stored('run')).history.length;
+  await chrome.click('open', 'purposejobs');
+  await chrome.until('done', async () => (await stored('run')).history.length > before);
+  assert.equal((await stored('run')).url, url);
+  assert.equal(await chrome.evaluate(`${tab}.then(t => t.url)`), url, 'the page you see has your filters');
+});
+
 test('EchoJobs is read and saved from its list', { timeout: 60_000 }, async () => {
   await chrome.click('start', 'echojobs');
   await chrome.until('done', () => chrome.evaluate("chrome.storage.local.get().then(s => s['run:echojobs'].state === 'done')"));
