@@ -28,7 +28,10 @@ _TITLE = re.compile(r'<a href="(/job/[^"]+)"[^>]*data-id="job-card-title"[^>]*>(
 _COMPANY = re.compile(
     r'<a href="(/company/[^"]+)"[^>]*data-id="company-title"[^>]*>\s*<span>(.*?)</span>', re.S
 )
-_AGE = re.compile(r">\s*(?:Reposted\s+)?(\d+|An?)\s+(Minute|Hour|Day|Week|Month)s?\s+Ago\s*<", re.I)
+_AGE = re.compile(
+    r">\s*(?:Reposted\s+)?(\d+|An?|One)\s+(Minute|Hour|Day|Week|Month)s?\s+Ago\s*<", re.I
+)
+_YESTERDAY = re.compile(r">\s*(?:Reposted\s+)?Yesterday\s*<", re.I)
 _ATTR = re.compile(r'<span class="font-barlow text-gray-04[^"]*"([^>]*)>([^<]*)</span>')
 _PLACES = re.compile(r"data-bs-title=\"([^\"]*)\"")
 _SALARY = re.compile(r"\d.*\b(Annually|Hourly|Monthly)\b", re.I)
@@ -63,6 +66,8 @@ class BuiltIn:
             if page == max_pages:
                 result.notes.append("cap hit")
         dates = [j.posted_at for j in result.jobs if j.posted_at]
+        if len(dates) < len(result.jobs):  # they pass the age rule, so say so
+            result.notes.append(f"no date {len(result.jobs) - len(dates)}")
         if dates:
             oldest = min(dates)
             result.oldest_posted = datetime(oldest.year, oldest.month, oldest.day, tzinfo=UTC)
@@ -89,8 +94,8 @@ def _mode(value: str) -> str | None:
 def _age_days(card: str) -> int | None:
     m = _AGE.search(card)
     if not m:
-        return None
-    n = 1 if m.group(1).lower() in ("a", "an") else int(m.group(1))
+        return 1 if _YESTERDAY.search(card) else None
+    n = 1 if m.group(1).lower() in ("a", "an", "one") else int(m.group(1))
     return n * _DAYS[m.group(2).lower()]
 
 

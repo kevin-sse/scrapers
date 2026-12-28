@@ -196,6 +196,23 @@ def test_unix_times() -> None:
     assert utc_datetime(True) is None
 
 
+@pytest.mark.parametrize(
+    ("label", "days"),
+    [
+        ("3 Days Ago", 3),
+        ("Reposted 21 Hours Ago", 0),
+        ("Reposted Yesterday", 1),
+        ("One Month Ago", 30),
+        ("Reposted An Hour Ago", 0),
+        ("Soon", None),
+    ],
+)
+def test_builtin_reads_every_age_label(label: str, days: int | None) -> None:
+    from scrapers.sources.builtin import _age_days
+
+    assert _age_days(f"<span>{label}</span>") == days
+
+
 def test_builtin_work_mode_labels() -> None:
     from scrapers.sources.builtin import _mode
 

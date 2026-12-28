@@ -22,7 +22,7 @@ pages 1 to `max_pages` (default 3), 25 cards a page, newest first.
 | `work_mode` | label `Remote`, `Hybrid`, `In-Office`; "X or Remote" counts as remote | |
 | `location` | the location label, or the "2 Locations" tooltip's list | |
 | `salary` | e.g. `125K-140K Annually` | |
-| `posted_at` | "3 Days Ago" → today minus 3 days | rounded by the site, can be off by a day |
+| `posted_at` | "3 Days Ago" → today minus 3 days; also "Yesterday" and "One Month Ago" (30 days). `last_counts` notes `no date N` for labels we can't read | rounded by the site, can be off by a day |
 
 The markers `job-card`, `job-card-title`, `company-title` and the age are
 the adapter's "fields": a page without one shows `changed`.
