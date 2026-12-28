@@ -66,7 +66,7 @@ export function defaultCriteria(grid) {
   return row?.[header.indexOf('criteria')] ?? '';
 }
 
-/** {defaultCriteria, criteria, sheet, active, intervalMs, lastRunAt, nextRunAt} for one site. */
+/** What one site's row says; `own` means this extension runs it, `active` that it also does so by itself. */
 export function siteFrom(grid, site) {
   const header = headerOf(grid[0]);
   const cell = (row, name) => row[header.indexOf(name)] ?? '';
@@ -79,13 +79,19 @@ export function siteFrom(grid, site) {
   const intervalMs = (hours > 0 ? hours : DEFAULT_INTERVAL_H) * HOUR_MS;
   const time = name => Date.parse(cell(row, name).trim()) || null;
   const enabled = isOn(cell(row, 'enabled'));
+  const own = cell(row, 'scraper').trim() === SCRAPER;
   return {
     defaultCriteria: defaultCriteria(grid),
     criteria: cell(row, 'criteria'),
     sheet,
-    active: enabled && cell(row, 'scraper').trim() === SCRAPER,
+    own,
+    active: enabled && own,
     intervalMs,
     lastRunAt: time('last_run_at'),
+    startedAt: time('last_started_at'),
+    status: cell(row, 'status').trim(),
+    counts: cell(row, 'last_counts').trim(),
+    error: cell(row, 'last_error').trim(),
     nextRunAt: time('next_run_at') ?? (time('last_run_at') ?? 0) + intervalMs,
   };
 }

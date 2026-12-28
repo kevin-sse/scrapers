@@ -4,18 +4,21 @@ import { connect } from './google.js';
 import { stamp } from './rows.js';
 import { getRun, setRun } from './runs.js';
 import { loadSettings } from './settings.js';
+import { dropSearch, getSearch, searchIn, withSearch } from './searches.js';
 import { SITES } from './sites.js';
 
 export const INTERVALS_H = [1, 6, 24, 168]; // the choices in the panel; the sheet takes any number
 const HOUR_MS = 3_600_000;
 const REFRESH_MS = 10 * 60_000; // how soon an edit in the Scrapers tab is noticed
 const RESTART_GAP_MS = 5 * 60_000; // so a run that keeps getting cut off can't hammer the site
+const BUSY_MS = 15 * 60_000; // how long a run started in another browser may take
+const SAME_START_MS = 60_000;
 const ERROR_LIMIT = 300;
 const SPREAD = 0.2; // each wait is the interval, give or take this share
 
 /** Keeps what the row says; `active` means the extension runs and saves the site by itself. */
-export function noteRow(site, { active, intervalMs, nextRunAt, criteria }) {
-  return setRun(site, { schedule: { active, intervalMs, nextRunAt, criteria, readAt: Date.now() } });
+export function noteRow(site, { sheet, defaultCriteria: _, ...row }) {
+  return setRun(site, { schedule: { ...row, readAt: Date.now() } });
 }
 
 /** Tries to write the cells that are still waiting; they stay waiting if that fails. */
@@ -29,26 +32,30 @@ async function flush(site) {
 
 async function report(site, cells) {
   const { schedule, pending } = await getRun(site);
-  if (!schedule?.active) return;
+  if (!schedule?.own) return;
   await setRun(site, { pending: { ...pending, ...cells } });
   await flush(site).catch(e => console.warn(`status of ${site} not written yet: ${e.message}`));
 }
+
+/** Tells the other browsers that this one is reading the site now. */
+export const reportStart = site => report(site, { last_started_at: stamp(new Date()) });
 
 export const reportCheck = site => report(site, { status: 'needs_check', last_error: '' });
 
 /** Reports a finished run and sets the next one; `cells` adds last_tab and last_counts. */
 export async function reportEnd(site, status, error = '', cells = {}) {
   const { schedule } = await getRun(site);
-  if (!schedule?.active) return;
+  if (!schedule?.own) return;
   const now = Date.now();
+  const ran = { ...cells, last_error: error.slice(0, ERROR_LIMIT), last_run_at: stamp(new Date(now)) };
+  // Turned off, a run by hand shows its result but plans no next one.
+  if (!schedule.active) return report(site, { ...ran, status: 'disabled' });
   const vary = 1 - SPREAD + Math.random() * 2 * SPREAD;
   const nextRunAt = Math.round(now + schedule.intervalMs * vary);
   await setRun(site, { schedule: { ...schedule, nextRunAt } });
   await report(site, {
-    ...cells,
+    ...ran,
     status,
-    last_error: error.slice(0, ERROR_LIMIT),
-    last_run_at: stamp(new Date(now)),
     next_run_at: stamp(new Date(nextRunAt)),
   });
 }
@@ -84,6 +91,20 @@ export async function setIntervalHours(site, hours) {
   }));
 }
 
+/** Record: the search goes in the site's criteria cell, where every browser reads it. */
+export async function setSearch(site, url) {
+  await editRow(site, ({ criteria }) => ({ criteria: withSearch(criteria, url) }));
+  await dropSearch(site);
+}
+
+/** Moves a search recorded before 0.19 to the sheet, unless the sheet has one already. */
+async function moveSearch(site, criteria) {
+  const old = await getSearch(site);
+  if (!old) return;
+  if (searchIn(criteria)) await dropSearch(site);
+  else await setSearch(site, old.url);
+}
+
 /** Gives a site without a row in the Scrapers tab its own, turned off. */
 export async function registerSite(site) {
   if (!(await getRun(site)).schedule?.missing) return;
@@ -104,8 +125,20 @@ export async function refreshAll() {
     const { pending } = await getRun(site);
     if (!hasSite(grid, site)) {
       await setRun(site, { schedule: { active: false, missing: true, readAt: Date.now() } });
-    } else if (!pending) await noteRow(site, siteFrom(grid, site));
+    } else if (!pending) {
+      const row = siteFrom(grid, site);
+      await noteRow(site, row);
+      if (row.own) await moveSearch(site, row.criteria).catch(e => console.warn(`search of ${site} not moved yet: ${e.message}`));
+    }
   }
+}
+
+/** Another browser started this site and has not reported back yet. */
+function busyElsewhere({ schedule, startedAt = 0 }) {
+  const { startedAt: started, lastRunAt, status, intervalMs } = schedule ?? {};
+  if (!started || started <= (lastRunAt ?? 0) || Math.abs(started - startedAt) < SAME_START_MS) return false;
+  // A bot check there waits for you, so give it as long as a whole interval.
+  return Date.now() - started < (status === 'needs_check' ? Math.max(intervalMs, BUSY_MS) : BUSY_MS);
 }
 
 /** True when the site should start now. Throws when the sheet can't be read. */
@@ -120,5 +153,5 @@ export async function isDue(site) {
     await refreshAll();
     run = await getRun(site);
   }
-  return due() && Date.now() - (run.startedAt ?? 0) >= RESTART_GAP_MS;
+  return due() && !busyElsewhere(run) && Date.now() - (run.startedAt ?? 0) >= RESTART_GAP_MS;
 }

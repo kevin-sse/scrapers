@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | researched 2026-12-10 — **YES**: Getro board; a filter URL gives the 20 newest remote software jobs in the page |
+| Status | **live** 2026-12-27 through the shared Getro reader ([getro.md](getro.md)), ids `getro-…`. Research of 2026-12-10: Getro board; a filter URL gives the 20 newest remote software jobs in the page |
 | Method | plain HTTP; Getro page data (`__NEXT_DATA__`) on a filter URL |
 | `job_id` | `pj-` + Getro job `id` |
 | Company list needed | no |

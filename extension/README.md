@@ -19,9 +19,9 @@ Every run ends by adding the new jobs to today's tab of the scrapers sheet; the
 next Scrape run merges them into Jobs. If that fails, **Try saving again** appears.
 
 **Your search:** set the filters on the site, then click **Record search from open tab**.
-From then on every run, by hand or by timer, opens that address from page 1. It
-wins over `url` in the criteria cell and is kept in this Chrome only. Cookies and
-sign-ins need no recording, because the pages open in the same Chrome. A site that
+From then on every run, by hand or by timer, opens that address from page 1. It is
+kept as `source.url` in the site's criteria cell, so every browser uses it. Sign-ins
+are not shared: sign in to a site once in each browser. A site that
 keeps its filters only inside the open tab would need its own handling.
 
 **Cards** stay closed while a site is fine and open when it needs you (a bot
@@ -37,6 +37,18 @@ and writes its status to the row. A waiting
 check shows as `needs_check`. Edit `next_run_at` to run sooner (noticed within
 10 minutes); set `enabled` to FALSE to stop. **Refresh** in the panel reads it at once. The switch in the panel
 does the same and updates the sheet.
+
+**Several browsers:** they share everything through the site's row in the `Scrapers`
+tab. Each reads the tab when its panel opens, on **Refresh**, and every 10 minutes.
+
+| Shared | Only in one browser |
+|---|---|
+| Recorded search, switch, "Check every", criteria | The Google key (paste it once in each) |
+| Last run: time, counts, error, waiting bot check | The job list and History in the card |
+| Which jobs are saved already | Sign-ins and passed bot checks |
+
+A browser writes `last_started_at` when it starts a site, and the others then leave the
+site alone for 15 minutes (a whole interval while a bot check waits).
 
 **Check every:** the menu in each card offers 1, 6 or 24 hours or 7 days. It
 writes `interval_hours` and moves `next_run_at`. The sheet takes any other
@@ -57,8 +69,8 @@ treat that folder like `.env`. It asks Google for
 read-only access, except while saving jobs or status.
 
 **Sites:** which ones and why is in [`architecture/sites.md`](../architecture/sites.md).
-`rocketship.js` reads Remote Rocketship, `echojobs.js` EchoJobs and `getro.js` reads the boards built by
-Getro (Accel, General Catalyst, Khosla, Insight, Lerer Hippeau, Purpose Jobs). A
+`rocketship.js` reads Remote Rocketship and `echojobs.js` EchoJobs. Only sites with a bot
+check or a sign-in belong here; the rest are read on GitHub. A
 site without a row in the `Scrapers` tab gets one, turned off, the first time you
 run it or use its switch. The panel also lists the sites the other scrapers read.
 

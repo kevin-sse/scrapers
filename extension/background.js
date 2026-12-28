@@ -1,8 +1,7 @@
 import { classify, collectFacts } from './analyze.js';
 import { collectPage, decideAll, readSheets, runInPage, saveNew, summarize } from './reader.js';
 import { endRun, getRun, setRun } from './runs.js';
-import { isDue, noteRow, refreshAll, reportCheck, registerSite, reportEnd, setEnabled, setIntervalHours } from './schedule.js';
-import { getSearch } from './searches.js';
+import { isDue, noteRow, refreshAll, reportCheck, registerSite, reportEnd, reportStart, setEnabled, setIntervalHours, setSearch } from './schedule.js';
 import { SITES } from './sites.js';
 
 // Each poll calls a Chrome API, which also keeps Chrome from stopping this worker mid-run.
@@ -197,10 +196,11 @@ const actions = {
     if ((await getRun(site)).runId !== runId) return;
     await noteRow(site, reading.row);
     const { source } = reading.rules;
-    const url = (await getSearch(site))?.url ?? source.url ?? SITES[site].START_URL;
+    const url = source.url ?? SITES[site].START_URL;
     const maxPages = source.max_pages ?? SITES[site].MAX_PAGES;
     const criteriaKey = [reading.row.defaultCriteria, reading.row.criteria, url].join('\n');
     await setRun(site, { url, maxPages, criteriaKey });
+    await reportStart(site);
     await readPages(site, runId, reading);
   },
 
@@ -332,10 +332,11 @@ chrome.alarms.onAlarm.addListener(({ name }) => {
   if (name === ALARM) tick();
 });
 // Sent by the panel once the Google key works, so the first run doesn't wait for the alarm.
-chrome.runtime.onMessage.addListener(({ action }, _sender, reply) => {
+chrome.runtime.onMessage.addListener(({ action, site, url }, _sender, reply) => {
   if (action === 'tick') tick();
-  if (action !== 'refresh') return false;
-  refreshAll().then(() => reply({}), e => reply({ error: e.message }));
+  const work = { refresh: refreshAll, record: () => setSearch(site, url) }[action];
+  if (!work) return false;
+  recovered.then(work).then(() => reply({}), e => reply({ error: e.message }));
   return true; // the reply comes later
 });
 chrome.alarms.get(ALARM).then(alarm => alarm ?? chrome.alarms.create(ALARM, { periodInMinutes: 1 }));

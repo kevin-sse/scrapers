@@ -5,7 +5,7 @@ import { connect, importKey } from './google.js';
 import { collectPage, decideAll, readSheets, runInPage, summarize } from './reader.js';
 import { getRun } from './runs.js';
 import { INTERVALS_H } from './schedule.js';
-import { getSearch, saveSearch } from './searches.js';
+import { getSearch, saveSearch, searchIn } from './searches.js';
 import { clearSettings, loadSettings, saveSettings } from './settings.js';
 import { SITES, STUDIED } from './sites.js';
 import { isCompanyForm } from './urls.js';
@@ -219,7 +219,8 @@ async function recordSearch(site) {
   if (!module.isSearch(facts.url) || (kind !== 'jobs' && facts.nextDataJobs !== 0)) {
     throw new Error('This page is not a job search. Open the list of jobs first.');
   }
-  return saveSearch(site, module.pageUrl(facts.url, 1));
+  const { error } = await chrome.runtime.sendMessage({ action: 'record', site, url: module.pageUrl(facts.url, 1) });
+  if (error) throw new Error(error);
 }
 
 function noticeButton(site, action, label, work, success) {
@@ -238,7 +239,7 @@ function noticeButton(site, action, label, work, success) {
 }
 
 const recordButton = site =>
-  noticeButton(site, 'record', 'Record search from open tab', () => recordSearch(site), SITES[site] ? 'Recorded. Every run now opens this search.' : 'Recorded. Open site now opens this search.');
+  noticeButton(site, 'record', 'Record search from open tab', () => recordSearch(site), SITES[site] ? 'Recorded in your sheet. Every browser opens this search from now on.' : 'Recorded. Open site now opens this search.');
 
 function chips(site, url) {
   const list = make('ul', '', 'chips');
@@ -256,10 +257,10 @@ function noticeOf(site) {
 }
 
 function searchBox(site, search) {
-  const url = search?.url ?? SITES[site].START_URL;
+  const url = search ?? SITES[site].START_URL;
   return section(
     `${site}:search`,
-    search ? `Your search (recorded ${time(search.recordedAt)})` : 'Your search (built-in)',
+    search ? 'Your search (recorded in your sheet)' : 'Your search (built-in)',
     chips(site, url),
     make('p', 'To change it: set filters on the site, then click Record.', 'muted'),
     recordButton(site),
@@ -343,26 +344,44 @@ function studiedCard(site, search, defaults) {
 const groupOf = decision => (decision?.savedNow ? 'new' : decision?.state);
 
 /** The line under the site's name, which is all a closed card shows. */
-function summaryText(run, look) {
+function summaryText(run, look, elsewhere) {
   if (look === 'reading') return run.message;
+  if (look === 'check' && elsewhere) return 'Bot check in another browser';
   if (look === 'check') return 'Pass the bot check, then click Resume';
   const jobs = (run.jobs ?? []).filter(j => j.decision);
   const found = jobs.length ? `${jobs.filter(j => groupOf(j.decision) === 'new').length} new` : '';
+  const theirs = /new (\d+)/.exec(elsewhere?.counts ?? '')?.[1];
+  const result = elsewhere ? theirs && `${theirs} new` : found;
   const { active, nextRunAt } = run.schedule ?? {};
   const next = active ? `next run about ${time(nextRunAt)}` : 'automatic runs off';
-  return [found, next].filter(Boolean).join(' · ');
+  return [result, next].filter(Boolean).join(' · ');
 }
 
-function siteCard(site, run, search, defaults) {
-  const look = lookOf(run.state, run.message);
-  const summary = summaryText(run, look);
+/** The last run in the sheet when it wasn't this browser's: {text, look, counts}, or null. */
+function runElsewhere({ state, finishedAt, schedule }) {
+  const { own, lastRunAt, status, counts, error } = schedule ?? {};
+  if (!own || ['reading', 'check'].includes(state)) return null;
+  if (status === 'needs_check') {
+    return { text: 'Another browser waits for you to pass a bot check there.', look: 'check', counts: '' };
+  }
+  // This browser's own run is reported a moment after it ends.
+  if (!lastRunAt || lastRunAt < (Date.parse(finishedAt) || 0) + 60_000) return null;
+  const text = `Last run in another browser, ${time(lastRunAt)}: ${error || counts || 'done'}`;
+  return { text, look: error ? 'problem' : 'done', counts };
+}
+
+function siteCard(site, run, defaults) {
+  const search = searchIn(run.schedule?.criteria);
+  const elsewhere = runElsewhere(run);
+  const look = elsewhere?.look ?? lookOf(run.state, run.message);
+  const summary = summaryText(run, look, elsewhere);
   const { card, body } = foldingCard(site, SITES[site], look, RUN_LABELS[look], summary, run.finishedAt);
   const words = line(make('h3', 'Automatic runs'), make('div', scheduleText(run), 'muted'));
   const { menu, hours } = intervalMenu(site, run);
   const every = make('label', 'Check every', 'every');
   every.append(menu);
   const automatic = box('panel', box('auto', words, siteSwitch(site, run)), every);
-  const reach = SITES[site].reachHours(search?.url ?? SITES[site].START_URL);
+  const reach = SITES[site].reachHours(search ?? SITES[site].START_URL);
   if (reach && hours > reach) {
     automatic.append(make('p', `Your search shows only the last ${hoursText(reach)}, so a longer wait misses jobs.`, 'error'));
   }
@@ -373,7 +392,9 @@ function siteCard(site, run, search, defaults) {
   const group = state => jobs.filter(j => groupOf(j.decision) === state);
   const unsaved = jobs.filter(j => j.decision?.state === 'new').length;
   const decided = jobs.some(j => j.decision);
-  if (run.state !== 'done' || !decided) {
+  if (elsewhere) {
+    body.append(make('div', elsewhere.text, 'status'));
+  } else if (run.state !== 'done' || !decided) {
     const status = make('div', run.message || 'Click Run now to read this site.', 'status');
     if (look === 'problem') {
       // Saving afterwards replaces the message, but the reason is still in the history.
@@ -443,12 +464,12 @@ async function showSites() {
   const names = Object.keys(SITES);
   const studied = Object.keys(STUDIED);
   const runs = await Promise.all(names.map(getRun));
-  const searches = await Promise.all([...names, ...studied].map(getSearch));
+  const searches = await Promise.all(studied.map(getSearch));
   views = (await chrome.storage.local.get('views')).views ?? {};
   const { others = [], defaultCriteria, syncedAt } = await chrome.storage.local.get(['others', 'defaultCriteria', 'syncedAt']);
   el('synced').textContent = syncedAt ? `Sheet read ${time(syncedAt)}` : 'Sheet not read yet';
-  const cards = names.map((site, i) => siteCard(site, runs[i], searches[i], defaultCriteria));
-  const toAdd = studied.map((site, i) => studiedCard(site, searches[names.length + i], defaultCriteria));
+  const cards = names.map((site, i) => siteCard(site, runs[i], defaultCriteria));
+  const toAdd = studied.map((site, i) => studiedCard(site, searches[i], defaultCriteria));
   const needsYou = card => NEEDS_YOU.includes(card.dataset.state);
   const waiting = cards.filter(needsYou);
   el('overview').textContent = `${cards.length} sites · ${waiting.length ? `${waiting.length} need attention` : 'all fine'}`;

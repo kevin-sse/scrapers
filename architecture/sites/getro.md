@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | reader built 2026-12-23 in the browser extension ([`extension/getro.js`](../../extension/getro.js)): the investors' boards now answer plain requests with 403. Tested on a saved Purpose Jobs page; the other boards are not tried live yet. `page=2` in the address is ignored, so a run gets the newest 20 jobs |
+| Status | **live** on GitHub since 2026-12-27 (`src/scrapers/sources/getro.py`), one site per board. The boards refused plain requests (403) around 2026-12-23, so they were in the browser extension until then; its reader is in the git history (before extension 0.19) if they refuse again |
 | Method | plain HTTP; a filtered `/jobs` page embeds 20 jobs as JSON (`__NEXT_DATA__` → `props.pageProps.initialState.jobs.found`) |
 | `job_id` | `getro-` + the job's `id` (integer, shared across all Getro boards) |
 | Company list needed | no; board hosts are adapter options |
-| Boards | Accel, General Catalyst, Insight Partners, Khosla Ventures, Lerer Hippeau, LLR Partners |
+| Boards | `accel`, `generalcatalyst`, `insightpartners`, `khosla`, `lererhippeau`, `purposejobs`; LLR Partners is not built |
 
 ## What the site is
 
@@ -82,7 +82,14 @@ GET https://{board_host}/jobs?job_functions=Software%20Engineering&searchable_lo
   can be asked for: `searchable_location_option=remote&searchable_locations=United%20States`.
 - `page=2` still returns page 1. `q=` works, but ranks by match, not date.
 - All six boards answered a plain request from a home address with 200 again.
-  Not tried from GitHub's runners.
+  GitHub's runners got 200 with jobs too.
+- Now and then a page comes with `total: 0` and no jobs. That answer is cached for
+  60 s, so the reader waits 65 s and asks again, twice at most. A board that stays
+  empty is an `error`, never "0 jobs".
+
+**What a run asks for:** two searches per board, remote + United States and remote
+anywhere (some jobs only say "Remote"). `source.url` in the criteria cell, copied from
+the board with your filters, replaces both.
 
 ## Risks and solutions
 

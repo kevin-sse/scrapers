@@ -15,7 +15,6 @@ export const PAGES = {
   check: [403, read('pages/check.html')],
   jobs: [200, read('../../tests/fixtures/remoterocketship.html')],
   blocked: [403, read('pages/blocked.html')],
-  getro: [200, read('pages/getro.html')],
   echojobs: [200, read('pages/echojobs.html')],
 };
 const values = (maxPages, row) => ({
@@ -87,9 +86,6 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
     if (url.hostname === 'echojobs.io') {
       return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(PAGES.echojobs[1]);
     }
-    if (url.hostname === 'www.purpose.jobs') {
-      return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(PAGES.getro[1]);
-    }
     if (!url.pathname.startsWith('/remote-jobs')) return res.writeHead(404).end();
     const number = Number(url.searchParams.get('page'));
     loads.push(number);
@@ -101,12 +97,13 @@ export async function startBrowserTest(serve, maxPages, row = {}) {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 
-  async function launch() {
+  /** Another profile is another browser: it shares nothing but the sheet. */
+  async function launch(profile = 'profile') {
     const child = spawn(CHROME, [
       '--headless=new', '--no-first-run', '--disable-gpu', '--ignore-certificate-errors',
       `--host-resolver-rules=MAP * 127.0.0.1:${server.address().port}`,
       '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
-      `--user-data-dir=${join(dir, 'profile')}`, 'about:blank',
+      `--user-data-dir=${join(dir, profile)}`, 'about:blank',
     ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
     const exited = new Promise(resolve => child.once('exit', resolve));
     const pending = new Map();

@@ -40,6 +40,7 @@ from scrapers.sources.djangojobs import DjangoJobs
 from scrapers.sources.dynamitejobs import DynamiteJobs
 from scrapers.sources.fourdayweek import FourDayWeek
 from scrapers.sources.freshremoteroles import FreshRemoteRoles
+from scrapers.sources.getro import BOARDS as GETRO_BOARDS
 from scrapers.sources.greenhouse import BoardsFailed, Greenhouse
 from scrapers.sources.greylock import Greylock
 from scrapers.sources.himalayas import Himalayas
@@ -101,6 +102,7 @@ SOURCES: dict[str, Source] = {
         StartupJobs(),
         JazzHR(),
         Paylocity(),
+        *GETRO_BOARDS,
     )
 }
 ERROR_LIMIT = 300

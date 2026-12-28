@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 
-import { BOARDS, parseJob } from '../getro.js';
 import * as echojobs from '../echojobs.js';
 import { SITES, STUDIED } from '../sites.js';
 import { PAGES, startBrowserTest } from './browser.js';
@@ -18,25 +17,6 @@ const sheetRow = site => {
   const values = rows.find(r => r[0] === site);
   return values && Object.fromEntries(header.map((name, i) => [name, values[i]]));
 };
-
-test('a Getro job becomes a row that never points at the board itself', () => {
-  const item = {
-    id: 5, title: 'Senior Software Engineer ', url: 'https://boards.greenhouse.io/acme/jobs/1?utm_source=getro',
-    createdAt: 1798032686, workMode: 'on_site', locations: ['Denver, CO, USA'], searchableLocations: ['United States'],
-    company: 'Acme', pay: { min: 140000, max: 250000, currencyCode: 'USD', salaryType: 'per year' },
-  };
-  const { description, ...job } = parseJob(item);
-  assert.deepEqual(job, {
-    job_id: 'getro-5', title: 'Senior Software Engineer', job_url: 'https://boards.greenhouse.io/acme/jobs/1',
-    apply_links: ['https://boards.greenhouse.io/acme/jobs/1'], company: 'Acme', company_url: '',
-    location: 'Denver, CO, USA', work_mode: 'onsite', posted_at: '2026-12-23',
-    salary: '140k–250k USD per year', place: { mode: null, countries: ['US'], worldwide: false },
-  });
-  assert.equal(parseJob({ ...item, url: null }), null);
-  assert.equal(parseJob({ ...item, pay: null }).salary, '');
-  assert.ok(BOARDS[0].isSearch('https://jobs.accel.com/jobs?q=x'));
-  assert.ok(!BOARDS[0].isSearch('https://jobs.accel.com/companies/acme/jobs/5-dev'));
-});
 
 test('an EchoJobs row becomes a job that points at its EchoJobs page', () => {
   const item = {
@@ -72,58 +52,17 @@ test('a new site gets its own row, turned off, when you first run it', { timeout
   chrome = await browser.launch();
   await chrome.setUp();
   await chrome.until('row is missing', () =>
-    chrome.evaluate("chrome.storage.local.get().then(s => s['run:purposejobs'].schedule.missing)"));
-  assert.equal(sheetRow('purposejobs'), undefined, 'opening the panel adds nothing');
+    chrome.evaluate("chrome.storage.local.get().then(s => s['run:echojobs'].schedule.missing)"));
+  assert.equal(sheetRow('echojobs'), undefined, 'opening the panel adds nothing');
+  const saves = await chrome.evaluate("document.querySelector('[data-site=echojobs] .body').textContent");
+  assert.match(saves, /Jobs to save: 2 titles, remote, last 36500 days/, 'shows the default criteria');
 
-  const saves = site => chrome.evaluate(`document.querySelector('[data-site=${site}] .body').textContent`);
-  for (const site of ['purposejobs', 'echojobs']) {
-    assert.match(await saves(site), /Jobs to save: 2 titles, remote, last 36500 days/, `${site} shows the default criteria`);
-  }
-
-  await chrome.click('start', 'purposejobs');
-  await chrome.until('done', () => chrome.evaluate("chrome.storage.local.get().then(s => s['run:purposejobs'].state === 'done')"));
-  const added = sheetRow('purposejobs');
-  assert.equal(added.enabled, 'FALSE');
-  assert.equal(added.interval_hours, '12');
-  assert.equal(added.sheet, sheetRow('remoterocketship').sheet);
-  const jobs = await chrome.evaluate("chrome.storage.local.get().then(s => s['run:purposejobs'].jobs.map(j => [j.title, j.decision.savedNow ?? false]))");
-  assert.equal(jobs.length, 6);
-  assert.deepEqual(jobs.filter(j => j[1]).map(j => j[0]), [
-    'Senior Software Engineer',
-    'Staff Product Manager & Software Engineer, Infrastructure Efficiency',
-  ]);
-
-  await chrome.click('switch', 'purposejobs');
-  await chrome.until('turned on', async () => sheetRow('purposejobs').enabled === 'TRUE');
-  assert.equal(browser.sheet.Scrapers.filter(r => r[0] === 'purposejobs').length, 1);
-  assert.equal(sheetRow('remoterocketship').enabled, 'FALSE', 'other rows stay as they are');
-});
-
-test('filters clicked on a Getro board are recorded and opened by the next run', { timeout: 60_000 }, async () => {
-  // Getro packs clicked filters into one value and changes the address without loading the page again.
-  const packed = btoa(JSON.stringify({ job_functions: ['Software Engineering'], searchable_locations: ['United States'] }));
-  const url = `https://www.purpose.jobs/discover/jobs?filter=${packed}`;
-  await chrome.evaluate("chrome.tabs.create({ url: 'https://www.purpose.jobs/discover/jobs' }).then(() => {})");
-  const tab = "chrome.tabs.query({ active: true, currentWindow: true }).then(([t]) => t)";
-  await chrome.until('board', () => chrome.evaluate(`${tab}.then(t => t.status === 'complete' && t.url.includes('purpose.jobs'))`));
-  await chrome.evaluate(`${tab}.then(t => chrome.scripting.executeScript({
-    target: { tabId: t.id }, args: ['${url}'], func: to => history.pushState({}, '', to) })).then(() => {})`);
-  const stored = key => chrome.evaluate(`chrome.storage.local.get().then(s => s['${key}:purposejobs'])`);
-  await chrome.click('record', 'purposejobs');
-  await chrome.until('recorded', async () => (await stored('search'))?.url === url);
-  await chrome.until('filters shown', () => chrome.evaluate(
-    "document.querySelector('[data-site=purposejobs] .body').textContent.includes('United States')"));
-
-  const before = (await stored('run')).history.length;
-  await chrome.click('open', 'purposejobs');
-  await chrome.until('done', async () => (await stored('run')).history.length > before);
-  assert.equal((await stored('run')).url, url);
-  assert.equal(await chrome.evaluate(`${tab}.then(t => t.url)`), url, 'the page you see has your filters');
-});
-
-test('EchoJobs is read and saved from its list', { timeout: 60_000 }, async () => {
   await chrome.click('start', 'echojobs');
   await chrome.until('done', () => chrome.evaluate("chrome.storage.local.get().then(s => s['run:echojobs'].state === 'done')"));
+  const added = sheetRow('echojobs');
+  assert.equal(added.enabled, 'FALSE', 'one run by hand does not switch it on');
+  assert.equal(added.interval_hours, '12');
+  assert.equal(added.sheet, sheetRow('remoterocketship').sheet);
   const jobs = await chrome.evaluate("chrome.storage.local.get().then(s => s['run:echojobs'].jobs.map(j => [j.company, j.title, j.company_url, j.decision.savedNow ?? false]))");
   assert.deepEqual(jobs, [
     ['Faro Health', 'Senior Software Engineer', 'https://faro.ai/', true],
@@ -132,7 +71,11 @@ test('EchoJobs is read and saved from its list', { timeout: 60_000 }, async () =
     ['AGent Energy', 'Software Engineer, EM Ops', '', false], // "ops" is left out in the test's criteria
     ['Intermountain Health', 'Software Engineer', 'https://intermountainhealth.org/', true],
   ]);
-  assert.equal(sheetRow('echojobs').enabled, 'FALSE', 'one run by hand does not switch it on');
+
+  await chrome.click('switch', 'echojobs');
+  await chrome.until('turned on', async () => sheetRow('echojobs').enabled === 'TRUE');
+  assert.equal(browser.sheet.Scrapers.filter(r => r[0] === 'echojobs').length, 1);
+  assert.equal(sheetRow('remoterocketship').enabled, 'FALSE', 'other rows stay as they are');
 });
 
 test('Refresh shows an edit made in the sheet a moment ago', { timeout: 60_000 }, async () => {

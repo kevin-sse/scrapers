@@ -37,7 +37,7 @@ export function collectFacts() {
       const props = data.props?.pageProps ?? {};
       facts.nextDataPage = String(data.page ?? '');
       facts.pagePropsKeys = Object.keys(props);
-      const jobs = props.initialJobOpenings ?? props.initialState?.jobs?.found; // Rocketship, Getro
+      const jobs = props.initialJobOpenings; // Rocketship
       if (Array.isArray(jobs)) {
         facts.nextDataJobs = jobs.length;
         facts.jobFields = Object.keys(jobs[0] ?? {});

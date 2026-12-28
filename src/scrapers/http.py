@@ -51,6 +51,9 @@ class Http:
         self._last: dict[str, float] = {}
         self._sleep = sleep
 
+    def pause(self, seconds: float) -> None:
+        self._sleep(seconds)
+
     def _wait_turn(self, host: str) -> None:
         last = self._last.get(host)
         if last is not None:

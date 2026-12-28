@@ -109,7 +109,7 @@ const DEFAULTS = {
   source: {},
 };
 
-function parseCell(cell, label) {
+export function parseCell(cell, label) {
   const text = straight(cell ?? '').trim();
   if (!text) return {};
   let value;

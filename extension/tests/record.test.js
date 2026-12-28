@@ -8,7 +8,7 @@ const [, html] = PAGES.jobs;
 const EMPTY = [200, html.replace(/("initialJobOpenings": )\[.*\](?=\}\})/s, '$1[]')];
 let view = PAGES.jobs;
 let chrome = null;
-const browser = await startBrowserTest(() => view, 1);
+const browser = await startBrowserTest(() => view, 1, { scraper: 'extension', enabled: 'FALSE' });
 after(async () => {
   await chrome?.close();
   browser.close();
@@ -19,7 +19,7 @@ const loaded = part =>
     .then(([t]) => t.status === 'complete' && t.url.includes('${part}'))`));
 const notice = text =>
   chrome.until(text, () => chrome.evaluate(`document.querySelector('[data-site=remoterocketship]').textContent.includes('${text}')`));
-const recorded = () => chrome.evaluate("chrome.storage.local.get().then(s => s['search:remoterocketship']?.url ?? '')");
+const recorded = async () => (JSON.parse(browser.sheet.Scrapers[2][1]).source.url ?? '');
 const runs = n => chrome.until(`${n} runs`, async () => (await chrome.run())?.history.length === n);
 
 test('a recorded search is what every later run opens', { timeout: 120_000 }, async () => {
