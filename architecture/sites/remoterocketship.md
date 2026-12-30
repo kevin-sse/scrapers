@@ -30,7 +30,7 @@ this address.
 | `title` | `roleTitle` | |
 | `job_url` | `url` when it's the company's own posting, else the site's page | `url` is the company's ATS posting for about half the jobs |
 | `apply_links` | `url`, then `…/publicjobs/company/{company.slug}/jobs/{slug}/` | |
-| `company`, `company_url` | `company.name`, `company.homePageURL` | |
+| `company`, `company_url` | `company.name`, `company.homePageURL` | `company_url` is blank without a home page |
 | `location`, `work_mode` | `location`, `locationType` | |
 | `posted_at` | `created_at` | US Central date |
 | `salary` | `salaryRange` (`min`, `max`, `currencyCode`, `salaryType`) | e.g. `120k–145k USD per year` |

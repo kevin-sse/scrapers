@@ -315,6 +315,56 @@
    "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
    "created_at": "2026-12-07T02:29:05.477+00:00",
    "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "max": 145000,
+    "min": 120000,
+    "salaryType": "per year",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "maxSalaryAsUSD": 145000,
+    "minSalaryAsUSD": 120000,
+    "salaryHumanReadableText": "$120,000 - $145,000 per year"
+   },
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "ACME, LLC",
+    "slug": "acme",
+    "homePageURL": "https://www.linkedin.com/company/acme"
+   }
+  },
+  {
+   "id": 12,
+   "roleTitle": "Full Stack Developer",
+   "slug": "full-stack-developer-united-states-remote-2",
+   "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "created_at": "2026-12-07T02:29:05.477+00:00",
+   "location": "United States",
+   "locationType": "remote",
+   "salaryRange": {
+    "max": 145000,
+    "min": 120000,
+    "salaryType": "per year",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "maxSalaryAsUSD": 145000,
+    "minSalaryAsUSD": 120000,
+    "salaryHumanReadableText": "$120,000 - $145,000 per year"
+   },
+   "jobDescriptionSummary": "Full Stack Developer building fraud-management applications for Quavo’s financial-services technology platform",
+   "company": {
+    "name": "ACME, LLC",
+    "slug": "acme",
+    "homePageURL": "http://www.Acme.com?utm_source=rr"
+   }
+  },
+  {
+   "id": 13,
+   "roleTitle": "Full Stack Developer",
+   "slug": "full-stack-developer-united-states-remote-2",
+   "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "created_at": "2026-12-07T02:29:05.477+00:00",
+   "location": "United States",
    "locationType": "hybrid",
    "salaryRange": {
     "max": 145000,
@@ -334,7 +384,7 @@
    }
   },
   {
-   "id": 12,
+   "id": 14,
    "roleTitle": "Full Stack Developer",
    "slug": "full-stack-developer-united-states-remote-2",
    "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
@@ -359,7 +409,7 @@
    }
   },
   {
-   "id": 13,
+   "id": 15,
    "roleTitle": "Full Stack Developer",
    "slug": "full-stack-developer-united-states-remote-2",
    "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
@@ -384,7 +434,7 @@
    }
   },
   {
-   "id": 14,
+   "id": 16,
    "roleTitle": "Staff Software Engineer",
    "slug": "full-stack-developer-united-states-remote-2",
    "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
@@ -409,7 +459,7 @@
    }
   },
   {
-   "id": 15,
+   "id": 17,
    "roleTitle": "Data Scientist",
    "slug": "full-stack-developer-united-states-remote-2",
    "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
@@ -434,7 +484,7 @@
    }
   },
   {
-   "id": 16,
+   "id": 18,
    "roleTitle": "Software Engineer \"Core\"",
    "slug": "full-stack-developer-united-states-remote-2",
    "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
@@ -459,7 +509,7 @@
    }
   },
   {
-   "id": 17,
+   "id": 19,
    "roleTitle": "Full Stack Developer",
    "slug": "full-stack-developer-united-states-remote-2",
    "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
@@ -484,7 +534,7 @@
    }
   },
   {
-   "id": 18,
+   "id": 20,
    "roleTitle": "Full Stack Developer",
    "slug": "full-stack-developer-united-states-remote-2",
    "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
@@ -509,7 +559,7 @@
    }
   },
   {
-   "id": 19,
+   "id": 21,
    "roleTitle": "Full Stack Developer",
    "slug": "full-stack-developer-united-states-remote-2",
    "url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
@@ -839,7 +889,7 @@
     "https://www.remoterocketship.com/publicjobs/company/acme/jobs/full-stack-developer-united-states-remote-2/"
    ],
    "company": "ACME, LLC",
-   "company_url": "https://www.remoterocketship.com/company/acme/",
+   "company_url": "",
    "location": "United States",
    "work_mode": null,
    "posted_at": "",
@@ -853,8 +903,8 @@
     "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",
     "job_url": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
     "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/acme/jobs/full-stack-developer-united-states-remote-2/",
-    "company": "=HYPERLINK(\"https://www.remoterocketship.com/company/acme/\", \"ACME, LLC\")",
-    "company_url": "'https://www.remoterocketship.com/company/acme/",
+    "company": "'ACME, LLC",
+    "company_url": "",
     "location": "'United States",
     "work_mode": "",
     "posted_at": "",
@@ -969,12 +1019,12 @@
    "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
    "apply_links": [
     "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
-    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+    "https://www.remoterocketship.com/publicjobs/company/acme/jobs/full-stack-developer-united-states-remote-2/"
    ],
-   "company": "Quavo Fraud & Disputes",
-   "company_url": "https://www.quavo.com",
+   "company": "ACME, LLC",
+   "company_url": "",
    "location": "United States",
-   "work_mode": "hybrid",
+   "work_mode": "remote",
    "posted_at": "2026-12-06",
    "salary": "120k–145k USD per year",
    "keep": false,
@@ -985,11 +1035,11 @@
     "job_site": "'remoterocketship",
     "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",
     "job_url": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
-    "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/",
-    "company": "=HYPERLINK(\"https://www.quavo.com\", \"Quavo Fraud & Disputes\")",
-    "company_url": "'https://www.quavo.com",
+    "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/acme/jobs/full-stack-developer-united-states-remote-2/",
+    "company": "'ACME, LLC",
+    "company_url": "",
     "location": "'United States",
-    "work_mode": "'hybrid",
+    "work_mode": "'remote",
     "posted_at": "'2026-12-06",
     "salary": "'120k–145k USD per year",
     "flags": "",
@@ -1002,11 +1052,11 @@
    "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
    "apply_links": [
     "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
-    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+    "https://www.remoterocketship.com/publicjobs/company/acme/jobs/full-stack-developer-united-states-remote-2/"
    ],
-   "company": "Quavo Fraud & Disputes",
-   "company_url": "https://www.quavo.com",
-   "location": "Canada",
+   "company": "ACME, LLC",
+   "company_url": "http://www.Acme.com",
+   "location": "United States",
    "work_mode": "remote",
    "posted_at": "2026-12-06",
    "salary": "120k–145k USD per year",
@@ -1018,10 +1068,10 @@
     "job_site": "'remoterocketship",
     "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",
     "job_url": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
-    "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/",
-    "company": "=HYPERLINK(\"https://www.quavo.com\", \"Quavo Fraud & Disputes\")",
-    "company_url": "'https://www.quavo.com",
-    "location": "'Canada",
+    "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/acme/jobs/full-stack-developer-united-states-remote-2/",
+    "company": "=HYPERLINK(\"http://www.Acme.com\", \"ACME, LLC\")",
+    "company_url": "'http://www.Acme.com",
+    "location": "'United States",
     "work_mode": "'remote",
     "posted_at": "'2026-12-06",
     "salary": "'120k–145k USD per year",
@@ -1039,6 +1089,72 @@
    ],
    "company": "Quavo Fraud & Disputes",
    "company_url": "https://www.quavo.com",
+   "location": "United States",
+   "work_mode": "hybrid",
+   "posted_at": "2026-12-06",
+   "salary": "120k–145k USD per year",
+   "keep": false,
+   "flags": [],
+   "row": {
+    "job_id": "'rr-13",
+    "scraped_at": "'2026-12-07T23:04:03-06:00",
+    "job_site": "'remoterocketship",
+    "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",
+    "job_url": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/",
+    "company": "=HYPERLINK(\"https://www.quavo.com\", \"Quavo Fraud & Disputes\")",
+    "company_url": "'https://www.quavo.com",
+    "location": "'United States",
+    "work_mode": "'hybrid",
+    "posted_at": "'2026-12-06",
+    "salary": "'120k–145k USD per year",
+    "flags": "",
+    "desc_sig": "'46a7a01accf16c8e"
+   }
+  },
+  {
+   "job_id": "rr-14",
+   "title": "Full Stack Developer",
+   "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "apply_links": [
+    "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
+   "location": "Canada",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "120k–145k USD per year",
+   "keep": false,
+   "flags": [],
+   "row": {
+    "job_id": "'rr-14",
+    "scraped_at": "'2026-12-07T23:04:03-06:00",
+    "job_site": "'remoterocketship",
+    "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",
+    "job_url": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/",
+    "company": "=HYPERLINK(\"https://www.quavo.com\", \"Quavo Fraud & Disputes\")",
+    "company_url": "'https://www.quavo.com",
+    "location": "'Canada",
+    "work_mode": "'remote",
+    "posted_at": "'2026-12-06",
+    "salary": "'120k–145k USD per year",
+    "flags": "",
+    "desc_sig": "'46a7a01accf16c8e"
+   }
+  },
+  {
+   "job_id": "rr-15",
+   "title": "Full Stack Developer",
+   "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "apply_links": [
+    "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
    "location": "Worldwide",
    "work_mode": "remote",
    "posted_at": "2026-12-06",
@@ -1046,7 +1162,7 @@
    "keep": true,
    "flags": [],
    "row": {
-    "job_id": "'rr-13",
+    "job_id": "'rr-15",
     "scraped_at": "'2026-12-07T23:04:03-06:00",
     "job_site": "'remoterocketship",
     "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",
@@ -1063,7 +1179,7 @@
    }
   },
   {
-   "job_id": "rr-14",
+   "job_id": "rr-16",
    "title": "Staff Software Engineer",
    "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
    "apply_links": [
@@ -1079,7 +1195,7 @@
    "keep": false,
    "flags": [],
    "row": {
-    "job_id": "'rr-14",
+    "job_id": "'rr-16",
     "scraped_at": "'2026-12-07T23:04:03-06:00",
     "job_site": "'remoterocketship",
     "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Staff Software Engineer\")",
@@ -1096,7 +1212,7 @@
    }
   },
   {
-   "job_id": "rr-15",
+   "job_id": "rr-17",
    "title": "Data Scientist",
    "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
    "apply_links": [
@@ -1112,7 +1228,7 @@
    "keep": false,
    "flags": [],
    "row": {
-    "job_id": "'rr-15",
+    "job_id": "'rr-17",
     "scraped_at": "'2026-12-07T23:04:03-06:00",
     "job_site": "'remoterocketship",
     "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Data Scientist\")",
@@ -1129,7 +1245,7 @@
    }
   },
   {
-   "job_id": "rr-16",
+   "job_id": "rr-18",
    "title": "Software Engineer \"Core\"",
    "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
    "apply_links": [
@@ -1145,7 +1261,7 @@
    "keep": true,
    "flags": [],
    "row": {
-    "job_id": "'rr-16",
+    "job_id": "'rr-18",
     "scraped_at": "'2026-12-07T23:04:03-06:00",
     "job_site": "'remoterocketship",
     "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Software Engineer \"\"Core\"\"\")",
@@ -1159,72 +1275,6 @@
     "salary": "'120k–145k USD per year",
     "flags": "",
     "desc_sig": ""
-   }
-  },
-  {
-   "job_id": "rr-17",
-   "title": "Full Stack Developer",
-   "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
-   "apply_links": [
-    "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
-    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
-   ],
-   "company": "Quavo Fraud & Disputes",
-   "company_url": "https://www.quavo.com",
-   "location": "United States",
-   "work_mode": "remote",
-   "posted_at": "2026-12-06",
-   "salary": "120k–145k USD per year",
-   "keep": true,
-   "flags": [],
-   "row": {
-    "job_id": "'rr-17",
-    "scraped_at": "'2026-12-07T23:04:03-06:00",
-    "job_site": "'remoterocketship",
-    "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",
-    "job_url": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
-    "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/",
-    "company": "=HYPERLINK(\"https://www.quavo.com\", \"Quavo Fraud & Disputes\")",
-    "company_url": "'https://www.quavo.com",
-    "location": "'United States",
-    "work_mode": "'remote",
-    "posted_at": "'2026-12-06",
-    "salary": "'120k–145k USD per year",
-    "flags": "",
-    "desc_sig": "'6bbd56a66ff1072a"
-   }
-  },
-  {
-   "job_id": "rr-18",
-   "title": "Full Stack Developer",
-   "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
-   "apply_links": [
-    "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
-    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
-   ],
-   "company": "Quavo Fraud & Disputes",
-   "company_url": "https://www.quavo.com",
-   "location": "United States",
-   "work_mode": "remote",
-   "posted_at": "2026-12-06",
-   "salary": "120k–145k USD per year",
-   "keep": false,
-   "flags": [],
-   "row": {
-    "job_id": "'rr-18",
-    "scraped_at": "'2026-12-07T23:04:03-06:00",
-    "job_site": "'remoterocketship",
-    "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",
-    "job_url": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
-    "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/",
-    "company": "=HYPERLINK(\"https://www.quavo.com\", \"Quavo Fraud & Disputes\")",
-    "company_url": "'https://www.quavo.com",
-    "location": "'United States",
-    "work_mode": "'remote",
-    "posted_at": "'2026-12-06",
-    "salary": "'120k–145k USD per year",
-    "flags": "",
-    "desc_sig": "'1d7cac4c945a04eb"
    }
   },
   {
@@ -1242,11 +1292,77 @@
    "posted_at": "2026-12-06",
    "salary": "120k–145k USD per year",
    "keep": true,
+   "flags": [],
+   "row": {
+    "job_id": "'rr-19",
+    "scraped_at": "'2026-12-07T23:04:03-06:00",
+    "job_site": "'remoterocketship",
+    "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",
+    "job_url": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/",
+    "company": "=HYPERLINK(\"https://www.quavo.com\", \"Quavo Fraud & Disputes\")",
+    "company_url": "'https://www.quavo.com",
+    "location": "'United States",
+    "work_mode": "'remote",
+    "posted_at": "'2026-12-06",
+    "salary": "'120k–145k USD per year",
+    "flags": "",
+    "desc_sig": "'6bbd56a66ff1072a"
+   }
+  },
+  {
+   "job_id": "rr-20",
+   "title": "Full Stack Developer",
+   "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "apply_links": [
+    "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "120k–145k USD per year",
+   "keep": false,
+   "flags": [],
+   "row": {
+    "job_id": "'rr-20",
+    "scraped_at": "'2026-12-07T23:04:03-06:00",
+    "job_site": "'remoterocketship",
+    "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",
+    "job_url": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "apply_links": "'https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\nhttps://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/",
+    "company": "=HYPERLINK(\"https://www.quavo.com\", \"Quavo Fraud & Disputes\")",
+    "company_url": "'https://www.quavo.com",
+    "location": "'United States",
+    "work_mode": "'remote",
+    "posted_at": "'2026-12-06",
+    "salary": "'120k–145k USD per year",
+    "flags": "",
+    "desc_sig": "'1d7cac4c945a04eb"
+   }
+  },
+  {
+   "job_id": "rr-21",
+   "title": "Full Stack Developer",
+   "job_url": "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+   "apply_links": [
+    "https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14",
+    "https://www.remoterocketship.com/publicjobs/company/quavo/jobs/full-stack-developer-united-states-remote-2/"
+   ],
+   "company": "Quavo Fraud & Disputes",
+   "company_url": "https://www.quavo.com",
+   "location": "United States",
+   "work_mode": "remote",
+   "posted_at": "2026-12-06",
+   "salary": "120k–145k USD per year",
+   "keep": true,
    "flags": [
     "government"
    ],
    "row": {
-    "job_id": "'rr-19",
+    "job_id": "'rr-21",
     "scraped_at": "'2026-12-07T23:04:03-06:00",
     "job_site": "'remoterocketship",
     "title": "=HYPERLINK(\"https://ats.rippling.com/quavo-inc/jobs/2d8f0772-2763-4191-a070-71dd17ab3c14\", \"Full Stack Developer\")",

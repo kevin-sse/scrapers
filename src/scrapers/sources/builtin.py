@@ -153,7 +153,6 @@ def parse(card: tuple[str, str], now: datetime) -> tuple[Job | None, set[str]]:
             job_url=url,
             apply_links=[url],
             company=html.unescape(company.group(2)).strip() if company else "",
-            company_url=BASE + company.group(1) if company else "",
             location=location or (mode or "").title(),
             places=places,
             work_mode=mode,

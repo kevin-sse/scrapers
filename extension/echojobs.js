@@ -1,7 +1,7 @@
 // EchoJobs: jobs are read from the list the page shows, as it holds no complete job data.
 import { classify } from './location.js';
 import { centralDate } from './rocketship.js';
-import { clean } from './urls.js';
+import { companySite } from './urls.js';
 
 export const SITE = 'echojobs';
 export const LABEL = 'EchoJobs';
@@ -74,7 +74,7 @@ export function parseJob(item) {
     job_url: page, // the company's own link is only on that page
     apply_links: [page],
     company: text(item.company),
-    company_url: item.domain ? (clean(`https://${item.domain}/`) ?? '') : '',
+    company_url: companySite(`https://${item.domain ?? ''}/`),
     location: where,
     // A row may name only a state, though the search asked for remote jobs.
     work_mode: place.mode ?? MODES[item.remoteType] ?? null,

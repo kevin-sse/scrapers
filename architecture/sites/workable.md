@@ -36,7 +36,7 @@
 | `title` | `title` | |
 | `job_url`, `apply_links` | `url` | `jobs.workable.com/view/…`; the company's own `apply.workable.com/{acct}/j/{shortcode}` link is **not** given; the job detail call `api/v1/jobs/{id}` has `linkoutUrl`, empty on 20 of 20 jobs checked 2026-12-06 |
 | `company` | `company.title` | |
-| `company_url` | `company.website`, else `company.url` | |
+| `company_url` | `company.website` | `company.url` is Workable's own page, so it isn't used |
 | `location` | `location.city`, `.subregion`, `.countryName` | city copies joined with ` / ` |
 | country | `location.countryName` + `locations[]` | `TELECOMMUTE` entries ignored |
 | `work_mode` | `workplace` | `remote` / `hybrid` / `on_site` |

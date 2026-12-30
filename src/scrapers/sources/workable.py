@@ -154,7 +154,7 @@ def parse(item: dict[str, Any]) -> Job | None:
         job_url=url,
         apply_links=[url],
         company=text(company.get("title")),
-        company_url=text(company.get("website")) or text(company.get("url")),
+        company_url=text(company.get("website")),
         location=location or "Remote",
         places=places,
         work_mode=mode,

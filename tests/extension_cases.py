@@ -23,6 +23,7 @@ from scrapers.core.location import (
     WORLDWIDE,
     classify,
 )
+from scrapers.core.urls import JOB_BOARD_HOSTS, NOT_COMPANY_HOSTS
 from scrapers.run import keep
 from scrapers.sources.remoterocketship import RemoteRocketship, jobs_from_html, parse
 
@@ -76,6 +77,8 @@ def items() -> list[dict[str, Any]]:
         {"slug": ""},
         {"created_at": "2026-12-01T05:59:00+00:00"},
         {"created_at": "2026-12-01T06:01:00+00:00"},
+        {"company": {**acme, "homePageURL": "https://www.linkedin.com/company/acme"}},
+        {"company": {**acme, "homePageURL": "http://www.Acme.com?utm_source=rr"}},
         {"locationType": "hybrid"},
         {"location": "Canada"},
         {"location": "Worldwide"},
@@ -231,6 +234,9 @@ def files() -> dict[Path, str]:
         # Not .json: Chrome can't restart a background worker that imports JSON.
         ext / "places.js": "// Written by tests/extension_cases.py.\nexport default "
         + _dump(place_names())
+        + ";\n",
+        ext / "hosts.js": "// Written by tests/extension_cases.py.\nexport default "
+        + _dump({"jobBoards": sorted(JOB_BOARD_HOSTS), "notCompany": sorted(NOT_COMPANY_HOSTS)})
         + ";\n",
         ext / "tests/pages/rocketship.json": _dump(job_cases()) + "\n",
         ext / "tests/pages/rules.json": _dump(rule_cases()) + "\n",

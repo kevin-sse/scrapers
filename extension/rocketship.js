@@ -1,6 +1,6 @@
 // Same rules as src/scrapers/sources/remoterocketship.py; tests/rocketship.test.js compares the two.
 import { classify } from './location.js';
-import { clean, isCompanyForm } from './urls.js';
+import { clean, companySite, isCompanyForm } from './urls.js';
 
 export const SITE = 'remoterocketship';
 export const LABEL = 'Remote Rocketship';
@@ -105,7 +105,7 @@ export function parseJob(item) {
     job_url: link && isCompanyForm(link) ? link : page,
     apply_links: link && link !== page ? [link, page] : [page],
     company: text(item.company.name),
-    company_url: clean(item.company.homePageURL) ?? `${BASE}/company/${companySlug}/`,
+    company_url: companySite(item.company.homePageURL),
     location: text(item.location),
     work_mode: MODES.has(mode) ? mode : null,
     posted_at: postedDate(item.created_at),

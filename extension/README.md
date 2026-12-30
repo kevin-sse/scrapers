@@ -101,7 +101,7 @@ gets a card that opens its START_URL, can record and open a search, and **Copy r
 pages are built, which is what a reader needs. No jobs are read or saved there
 yet.
 
-**Shared rules:** `urls.js`, `location.js`, `criteria.js`, `rows.js` and `rocketship.js`
+**Shared rules:** `urls.js` (hosts in `hosts.js`), `location.js`, `criteria.js`, `rows.js` and `rocketship.js`
 copy rules from `src/scrapers/`. After changing a rule in Python, run
 `python tests/extension_cases.py`, then `npm test` here, and update the
 JavaScript until it passes. CI fails if the first step is skipped.

@@ -1,12 +1,8 @@
 // Same rules as src/scrapers/core/urls.py; tests/rocketship.test.js compares the two.
+import hosts from './hosts.js';
+
 const TRACKING = new Set(['gh_src', 'lever-source', 'source', 'src', 'ref', 'trk', 'refid', 'trackingid']);
-const JOB_BOARDS = [
-  'remoteok.com', 'remotive.com', 'jobs.workable.com', 'weworkremotely.com', 'workingnomads.com',
-  'jobicy.com', 'himalayas.app', 'remoterocketship.com', 'linkedin.com', 'indeed.com',
-  'glassdoor.com', 'wellfound.com', 'builtin.com', 'dice.com', 'ziprecruiter.com', 'freshremoteroles.com',
-  'tryremotely.com', 'whoshiringdevs.com', 'startup.jobs',
-  'echojobs.io',
-];
+const onAny = (host, hosts) => hosts.some(h => host === h || host.endsWith(`.${h}`));
 
 function decode(text) {
   const spaced = text.replaceAll('+', ' ');
@@ -54,5 +50,12 @@ export function isCompanyForm(url) {
   if (!parts) return false;
   if (parts.query.some(([k, v]) => k === 'gh_jid' && /^\d+$/.test(v))) return true;
   const host = parts.host.toLowerCase().replace(/^www\./, '');
-  return !JOB_BOARDS.some(b => host === b || host.endsWith(`.${b}`));
+  return !onAny(host, hosts.jobBoards);
+}
+
+/** The link, cleaned, when it can be a company's own website; else ''. */
+export function companySite(url) {
+  const link = clean(url);
+  const host = split(link)?.host.toLowerCase().replace(/^www\./, '') ?? '';
+  return host.includes('.') && !onAny(host, hosts.notCompany) ? link : '';
 }

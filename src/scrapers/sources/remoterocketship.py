@@ -14,7 +14,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from scrapers.core.ids import make_id
 from scrapers.core.job import Job, ordered_links
 from scrapers.core.location import Place, classify
-from scrapers.core.urls import JOB_BOARD_HOSTS, clean, is_company_form
+from scrapers.core.urls import JOB_BOARD_HOSTS, company_site, is_company_form
 from scrapers.http import Http
 from scrapers.sources.base import FetchResult, obj, text, utc_date
 
@@ -127,7 +127,7 @@ def parse(item: dict[str, Any]) -> Job | None:
         job_url=links[0] if is_company_form(links[0], JOB_BOARD_HOSTS) else page,
         apply_links=links,
         company=text(company.get("name")),
-        company_url=clean(text(company.get("homePageURL"))) or f"{BASE}/company/{company_slug}/",
+        company_url=company_site(text(company.get("homePageURL"))),
         location=location,
         places=[
             Place(mode if mode in MODES else place.work_mode, place.countries, place.worldwide)

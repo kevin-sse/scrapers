@@ -202,3 +202,67 @@ JOB_BOARD_HOSTS = frozenset(
         "echojobs.io",
     }
 )
+
+# Pages that say nothing about who the company is: job boards, ATS boards, social profiles.
+NOT_COMPANY_HOSTS = JOB_BOARD_HOSTS | {
+    # job boards
+    "4dayweek.io",
+    "adzuna.com",
+    "builtinaustin.com",
+    "builtinboston.com",
+    "builtinchicago.org",
+    "builtincolorado.com",
+    "builtinla.com",
+    "builtinnyc.com",
+    "builtinseattle.com",
+    "builtinsf.com",
+    "dailyremote.com",
+    "djangojobs.net",
+    "dynamitejobs.com",
+    "getro.com",
+    "jobgether.com",
+    "jobright.ai",
+    "nodesk.co",
+    "remotefirstjobs.com",
+    "simplify.jobs",
+    "theirstack.com",
+    "topstartups.io",
+    "venturefizz.com",
+    "welcometothejungle.com",
+    "ycombinator.com",
+    # application systems
+    "applytojob.com",
+    "ashbyhq.com",
+    "ats.rippling.com",
+    "bamboohr.com",
+    "breezy.hr",
+    "greenhouse.io",
+    "icims.com",
+    "jobvite.com",
+    "lever.co",
+    "myworkdayjobs.com",
+    "paylocity.com",
+    "recruitee.com",
+    "smartrecruiters.com",
+    "teamtailor.com",
+    "workable.com",
+    # profiles
+    "crunchbase.com",
+    "facebook.com",
+    "instagram.com",
+    "lnkd.in",
+    "twitter.com",
+    "x.com",
+    "youtube.com",
+}
+
+
+def company_site(url: str) -> str:
+    """The link, cleaned, when it can be a company's own website; else ""."""
+    cleaned = clean(url)
+    if cleaned is None:
+        return ""
+    host = urlsplit(cleaned).netloc.lower().removeprefix("www.")
+    if "." not in host or any(host == h or host.endswith("." + h) for h in NOT_COMPANY_HOSTS):
+        return ""
+    return cleaned

@@ -20,7 +20,7 @@ search address copied from the site, replaces `path`; its filters are followed (
 | Jobs column | Where | Notes |
 |---|---|---|
 | `title`, `job_url` | `data-id="job-card-title"` link | Built In's own page; no company link (Easy Apply jobs apply on Built In) |
-| `company`, `company_url` | `data-id="company-title"` | `company_url` is the Built In company page |
+| `company` | `data-id="company-title"` | `company_url` stays blank: cards and job pages link only to Built In's own company page |
 | `work_mode` | label `Remote`, `Hybrid`, `In-Office`; "X or Remote" counts as remote | |
 | `location` | the location label, or the "2 Locations" tooltip's list | |
 | `salary` | e.g. `125K-140K Annually` | |
