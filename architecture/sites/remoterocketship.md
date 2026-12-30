@@ -48,8 +48,7 @@ Unused but useful later: `locationCountries`, `techStack`, `salaryEstimate`,
 
 - If the page stops carrying `__NEXT_DATA__`, the run fails with "page
   changed" and the site shows `error`; GitHub emails you.
-- If plain HTTP stops working, the fetch fails visibly. The old browser scraper is still in the
-  `job_scraper` repo, its workflow turned off.
+- If plain HTTP stops working, the fetch fails visibly.
 
 ## History
 
@@ -61,3 +60,4 @@ Unused but useful later: `locationCountries`, `techStack`, `salaryEstimate`,
 - 2026-12-21: row turned off; plain requests get a Cloudflare challenge.
 - 2026-12-23: the site moved its search to `/remote-jobs/` and added `posted`.
 - 2026-12-23: read by the browser extension, every 3 h (merger repo, D44).
+- 2026-12-29: the old `job_scraper` repo was deleted.
