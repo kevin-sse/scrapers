@@ -91,6 +91,7 @@ def parse(item: dict[str, Any]) -> Job | None:
         job_url=url,  # the list has no direct apply link
         apply_links=[url],
         company=text(company.get("name")),
+        company_url=text(company.get("companyUrl")),
         location="; ".join(names),
         places=_places(names),
         work_mode="remote",

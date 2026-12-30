@@ -17,8 +17,9 @@ from typing import Any
 from scrapers.core.clock import sheet_date
 from scrapers.core.ids import make_id
 from scrapers.core.job import Job
+from scrapers.core.urls import company_site
 from scrapers.http import Http, HttpError
-from scrapers.sources.base import FetchResult, places_from_names, text
+from scrapers.sources.base import FetchResult, obj, places_from_names, text
 
 FEED = "https://remotefirstjobs.com/rss/jobs/{feed}.rss"
 DEFAULT_FEED = "software-development"
@@ -98,6 +99,20 @@ def job_posting(page_html: str) -> dict[str, Any]:
     return {}
 
 
+def organization_site(posting: dict[str, Any]) -> str:
+    """The hiring company's own website from a JobPosting, or ""."""
+    links = obj(posting.get("hiringOrganization")).get("sameAs")
+    for link in links if isinstance(links, list) else [links]:
+        if site := company_site(text(link)):
+            return site
+    return ""
+
+
+def page_company_site(http: Http, job: Job) -> str:
+    """The same, read from the job's own page."""
+    return organization_site(job_posting(http.get_text(job.job_url)))
+
+
 def parse(
     item: dict[str, str],
     title: str,
@@ -120,6 +135,7 @@ def parse(
         job_url=link,
         apply_links=[link],
         company=company,
+        company_url=organization_site(posting),
         location=_location(countries),
         places=places_from_names(countries, mode),
         work_mode=mode,

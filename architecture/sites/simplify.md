@@ -40,8 +40,10 @@ GET https://simplify.jobs/l/List-Remote-Software-Engineering-Jobs-2026
 - Job page `https://simplify.jobs/p/{id}` has JSON-LD `JobPosting`
   (`datePosted`, `hiringOrganization.sameAs`) and `__NEXT_DATA__` →
   `jobPosting.tracked_obj` (`ashbyhq:leantechniques/<uuid>`), from which the
-  company's ATS link can be built. That costs one request per job; skip it
-  and let the merger match the job to our own Greenhouse/Lever/Ashby rows.
+  company's ATS link can be built. The scraper opens
+  this page only for `company_url`: once per company with a new job, at most
+  20 a run. ATS links are left to the merger, which matches the job to our own
+  Greenhouse/Lever/Ashby rows.
 - `job_url` = `https://simplify.jobs/p/{id}`; posted = `start_date`
   (list) — `updated_date` moves when the job is refreshed.
 - Remote/US: `location_eligibility_tokens` contains `remote:country:US`.

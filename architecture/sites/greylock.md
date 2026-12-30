@@ -39,6 +39,7 @@ GET https://greylock.com/jobs/portfolio-jobs/
   normalizedLocations, workMode` (`remote`/`onsite`/`unknown`), `salary,
   salaryUsdYear, isIntern, stage` (e.g. "Series A"), `markets`. No headcount.
 - `job_url` = `applyUrl` without the `utm_source` parameter.
+- `company_url` = `https://{companyDomain}/`.
 
 ## Risks and solutions
 

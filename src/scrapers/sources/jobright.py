@@ -76,6 +76,7 @@ def parse(item: dict[str, Any], company: dict[str, Any]) -> Job | None:
         job_url=url,
         apply_links=[url],
         company=text(company.get("companyName")),
+        company_url=text(company.get("companyURL")),
         location=location,
         places=places_from_names(names or [location], mode),
         work_mode=mode,

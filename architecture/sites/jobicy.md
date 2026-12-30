@@ -28,6 +28,10 @@ companyLogo, jobIndustry, jobType, jobTypeSlugs, jobLevelSlugs, jobGeo,
 jobLevel, jobExcerpt, jobDescription, pubDate, expiryDate, salaryMin,
 salaryMax, salaryCurrency, salaryPeriod`.
 
+No website: `company_url` comes from the job page's JobPosting data
+(`hiringOrganization.sameAs`), read once per company with a new job, at most
+20 pages a run.
+
 ## Flags
 
 `jobLevel` and salary are structured. No clearance or citizenship field.

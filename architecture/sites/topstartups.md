@@ -39,6 +39,8 @@ GET https://topstartups.io/jobs/?role=software+engineer&job_location=Remote
   "Remote, Arizona, United States, AMER"), "Experience: 8+ years",
   "Posted: 2 days ago" (relative only), size, investors, funding round,
   valuation, apply URL (`id="apply-button"`), HQ.
+- `company_url` = the link around the company name (first
+  `id="startup-website-link"`; the title's link has the same id).
 - No salary field.
 - Remote/US: `job_location=Remote` keeps remote; drop "Canada Only",
   "India", "EMEA"-style locations in the shared location filter.

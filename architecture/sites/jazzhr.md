@@ -23,6 +23,7 @@
    a date an old job would look new.
 
 - Remote jobs say "Remote" as their place. A bare city is read as an office job.
+- `company_url` = `hiringOrganization.sameAs` in the job page's data.
 - An unknown company name leads to jazzhr.com with status 200. The page's
   canonical address tells the two apart; the plain link is on every board.
 - Pages take about 3 seconds, so a run over 20 companies takes 1 to 2 minutes.

@@ -37,7 +37,7 @@ GET https://jobright.ai/remote-jobs
   (`2026-12-10 13:44:22`, UTC assumed), `salaryDesc` ("$99K/yr - $196K/yr"),
   `employmentType, jobSummary, minYearsOfExperience, applicantsCount`;
   `companyResult`: `companyName, companySize, companyCategories`, LinkedIn
-  and Crunchbase URLs.
+  and Crunchbase URLs, `companyURL` → `company_url`.
 - Job page `/jobs/info/{jobId}` has JSON-LD `JobPosting` (`datePosted`,
   `hiringOrganization.sameAs` = company site, `applicantLocationRequirements`)
   and the flags above. One request per job; skip in the first version.

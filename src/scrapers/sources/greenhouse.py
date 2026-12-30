@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 from typing import Any
+from urllib.parse import urlsplit
 
 from scrapers.core.ids import make_id
 from scrapers.core.job import Job
@@ -75,6 +76,12 @@ def fetch_boards(site: str, http: Http, boards: list[tuple[str, str]], read: Any
     return result
 
 
+def _own_site(url: str) -> str:
+    """The company's home page when it shows its jobs on its own `www.` address."""
+    host = urlsplit(url).netloc.lower()
+    return f"https://{host}/" if host.startswith("www.") else ""
+
+
 def parse(item: dict[str, Any], board: str, company: str) -> Job | None:
     source_id = str(item.get("id") or "").strip()
     title = text(item.get("title"))
@@ -91,6 +98,7 @@ def parse(item: dict[str, Any], board: str, company: str) -> Job | None:
         job_url=url,
         apply_links=[url],
         company=text(item.get("company_name")) or company or board,
+        company_url=_own_site(url),
         location=location,
         places=[place],
         work_mode=place.work_mode,

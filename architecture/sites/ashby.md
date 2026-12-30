@@ -24,6 +24,7 @@
 | `title` | `title` | **trim it**: seen with a leading space |
 | `job_url` | `jobUrl` | |
 | `apply_links` | `applyUrl`, `jobUrl` | company form |
+| `company_url` | `publicWebsite` in the page `https://jobs.ashbyhq.com/{board}` | not in the API: one request per company with a new job, at most 20 a run |
 | `posted_at` | `publishedAt` | |
 | `work_mode` | `workplaceType` | `Remote`, `Hybrid`, `OnSite`. Do **not** use `isRemote`: at Ramp it is `true` for all 140 hybrid jobs |
 | country | `address.postalAddress.addressCountry` (e.g. `USA`), more in `secondaryLocations` | |

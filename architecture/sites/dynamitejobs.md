@@ -42,6 +42,7 @@ GET https://dynamitejobs.com/category/remote-development-jobs      (tested, 276 
   `updatedAt`, `expiresAt` (Unix ms), `salary{from, to, currency, type,
   public}`, `skills, type` (full-time …), `source, createdVia,
   flags.isFeatured`.
+- `company_url` = `company.companyUrl`.
 - `job_url` = `https://dynamitejobs.com/company/{company.usernameLow}/remote-job/{slug}`.
   No direct apply link in the list.
 - Remote: every job is remote. US: `"US" in locationSlugs`.

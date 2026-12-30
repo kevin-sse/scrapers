@@ -18,7 +18,7 @@ from scrapers.core.location import Place, classify, country_code
 from scrapers.http import Http, HttpError
 from scrapers.sources.base import FetchResult, board_list, obj, text
 from scrapers.sources.greenhouse import fetch_boards
-from scrapers.sources.remotefirstjobs import job_posting
+from scrapers.sources.remotefirstjobs import job_posting, organization_site
 
 BOARD = "https://{board}.applytojob.com/apply"
 MAX_PAGES = 60  # job pages read per run, over all boards
@@ -121,6 +121,7 @@ def add_details(job: Job, posting: dict[str, Any]) -> None:
     job.places = [Place(job.work_mode, countries or known.countries, known.worldwide)]
     if city and city not in job.location:
         job.location = f"{job.location} ({city})" if job.location else city
+    job.company_url = organization_site(posting)
     job.salary = _salary(obj(posting.get("baseSalary")))
     job.description_html = text(posting.get("description"))
 

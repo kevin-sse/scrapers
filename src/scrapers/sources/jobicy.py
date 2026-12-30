@@ -11,6 +11,7 @@ from scrapers.core.ids import make_id
 from scrapers.core.job import Job
 from scrapers.http import Http
 from scrapers.sources.base import FetchResult, places_from_names, text, utc_date
+from scrapers.sources.remotefirstjobs import page_company_site
 
 URL = "https://jobicy.com/api/jobs"
 DEFAULT_GEO = "usa"
@@ -56,6 +57,9 @@ class Jobicy:
         else:
             result.notes.append("cap hit")
         return result
+
+    def company_site(self, http: Http, job: Job) -> str:
+        return page_company_site(http, job)
 
 
 def _salary(item: dict[str, Any]) -> str:

@@ -7,6 +7,8 @@ real remote flag: `isRemote` is also true for hybrid jobs.
 
 from __future__ import annotations
 
+import json
+import re
 from typing import Any
 
 from scrapers.core.ids import make_id
@@ -17,6 +19,8 @@ from scrapers.sources.base import FetchResult, board_list, obj, text, utc_date
 from scrapers.sources.greenhouse import fetch_boards
 
 URL = "https://api.ashbyhq.com/posting-api/job-board/{board}"
+_BOARD = re.compile(r"https://jobs\.ashbyhq\.com/[^/?#]+")
+_WEBSITE = re.compile(r'"publicWebsite":("(?:[^"\\]|\\.)*")')
 MODES = {"remote": "remote", "hybrid": "hybrid", "onsite": "onsite"}
 
 
@@ -43,6 +47,12 @@ class Ashby:
             if job := parse(item, board, company):
                 result.saw(item, "publishedAt")
                 result.jobs.append(job)
+
+    def company_site(self, http: Http, job: Job) -> str:
+        """The website the company entered for its board; only the board's page has it."""
+        board = _BOARD.match(job.job_url)
+        found = _WEBSITE.search(http.get_text(board.group())) if board else None
+        return text(json.loads(found.group(1))) if found else ""
 
 
 def _place(entry: Any, mode: str | None) -> Place | None:

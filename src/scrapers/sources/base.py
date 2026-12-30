@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
 
 from scrapers.core.clock import sheet_date
 from scrapers.core.job import Job
@@ -75,6 +75,13 @@ class Source(Protocol):
     known_fields: frozenset[str]
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult: ...
+
+
+@runtime_checkable
+class FindsCompanySite(Protocol):
+    """A source whose company websites cost one more request each (run.py bounds them)."""
+
+    def company_site(self, http: Http, job: Job) -> str: ...
 
 
 def utc_datetime(value: object) -> datetime | None:

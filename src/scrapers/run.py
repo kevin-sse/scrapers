@@ -22,11 +22,11 @@ from scrapers.core.control import (
     sheet_id_from_url,
     write_site_status,
 )
-from scrapers.core.criteria import CriteriaError, Rules, resolve
+from scrapers.core.criteria import CriteriaError, Rules, norm_company, resolve
 from scrapers.core.desc_sig import text_of
 from scrapers.core.job import Job, row_cells
 from scrapers.core.sheets import SheetsClient
-from scrapers.http import Http
+from scrapers.http import Http, HttpError
 from scrapers.own_sheet import OwnSheet
 from scrapers.pacing import cells as pace_cells
 from scrapers.pacing import measure
@@ -34,7 +34,14 @@ from scrapers.searches import resume, summarize
 from scrapers.sources.a16z import A16z
 from scrapers.sources.adzuna import Adzuna
 from scrapers.sources.ashby import Ashby
-from scrapers.sources.base import FetchResult, Source, board_list, combine, field_changes
+from scrapers.sources.base import (
+    FetchResult,
+    FindsCompanySite,
+    Source,
+    board_list,
+    combine,
+    field_changes,
+)
 from scrapers.sources.builtin import BuiltIn
 from scrapers.sources.djangojobs import DjangoJobs
 from scrapers.sources.dynamitejobs import DynamiteJobs
@@ -65,6 +72,7 @@ from scrapers.sources.workable import Workable
 from scrapers.sources.workingnomads import WorkingNomads
 from scrapers.sources.wwr import WeWorkRemotely
 
+MAX_SITE_LOOKUPS = 20  # per site and run, for sources that ask once per company
 log = logging.getLogger(__name__)
 
 SCRAPER = "scrapers"
@@ -343,6 +351,28 @@ def _record_boards(
         reg.record(site, slug, poll.status, len(poll.job_ids), matches.get(slug, 0), now)
 
 
+def add_company_sites(source: FindsCompanySite, http: Http, jobs: list[Job]) -> None:
+    """Fill missing company websites, one request per company, at most MAX_SITE_LOOKUPS."""
+    found: dict[str, str] = {}
+    for job in jobs:
+        company = norm_company(job.company)
+        if job.company_url or not company:
+            continue
+        if company not in found:
+            if len(found) >= MAX_SITE_LOOKUPS:
+                continue
+            try:
+                found[company] = source.company_site(http, job)
+            except HttpError as e:
+                if e.status not in (404, 410):  # refused or down: don't press on
+                    log.warning("company websites stopped: %s", short(e))
+                    return
+                found[company] = ""
+            except ValueError:
+                found[company] = ""
+        job.company_url = found[company]
+
+
 def _run_site(
     source: Source,
     interval_h: float,
@@ -390,7 +420,7 @@ def _run_site(
         _record_boards(site, result, rules, reg, now)
 
     matched = 0
-    new_rows: list[tuple[str, dict[str, str]]] = []
+    new: list[tuple[Job, list[str]]] = []
     for job in result.jobs:
         ok, flags = keep(job, rules, today_utc)
         if not ok:
@@ -399,7 +429,12 @@ def _run_site(
         if job.job_id in seen:
             continue
         seen.add(job.job_id)
-        new_rows.append((job.job_id, row_cells(job, now, flags)))
+        new.append((job, flags))
+    if isinstance(source, FindsCompanySite):
+        add_company_sites(source, http, [job for job, _ in new])
+    new_rows = [(job.job_id, row_cells(job, now, flags)) for job, flags in new]
+    with_site = sum(1 for _, r in new_rows if r["company_url"])
+    log.info("site=%s company websites %d of %d", site, with_site, len(new_rows))
     pace = measure(
         len(new_rows),
         now,

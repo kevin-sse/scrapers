@@ -24,6 +24,7 @@
 | `title` | `title` | |
 | `company` | `company_name` | |
 | `job_url` | `absolute_url` | can be the company's own careers page with `?gh_jid=` |
+| `company_url` | host of `absolute_url` when it starts with `www.` | the API has no website; blank for boards on greenhouse.io |
 | `apply_links` | `absolute_url`, then `https://job-boards.greenhouse.io/{board}/jobs/{id}` | **verify** the second form works for boards with a custom careers page |
 | `posted_at` | `first_published` | `updated_at` changes on every edit |
 | `location`, country, `work_mode` | `location.name`, `offices[].name` | free text only; no remote field |

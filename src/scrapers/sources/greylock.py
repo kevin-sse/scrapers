@@ -24,11 +24,11 @@ class Greylock:
     name = "greylock"
     option_keys = frozenset({"url"})
     used_fields = frozenset(
-        {"id", "title", "companyName", "applyUrl", "createdAt", "locations"}
-        | {"normalizedLocations", "workMode", "salary"}
+        {"id", "title", "companyName", "companyDomain", "applyUrl", "createdAt"}
+        | {"locations", "normalizedLocations", "workMode", "salary"}
     )
     known_fields = frozenset(
-        {"companyDomain", "logoUrl", "functions", "seniorities", "skills", "salaryUsdYear"}
+        {"logoUrl", "functions", "seniorities", "skills", "salaryUsdYear"}
         | {"isIntern", "stage", "markets", "hasDescription"}
     )
 
@@ -59,6 +59,7 @@ def parse(item: dict[str, Any]) -> Job | None:
     if not source_id or not title or not url or mode != "remote":
         return None
     salary = item.get("salary")
+    domain = text(item.get("companyDomain"))
     return Job(
         site="greylock",
         job_id=make_id("gl", source_id[:24]),
@@ -66,6 +67,7 @@ def parse(item: dict[str, Any]) -> Job | None:
         job_url=url,  # the company's own posting
         apply_links=[url],
         company=text(item.get("companyName")),
+        company_url=f"https://{domain}/" if domain else "",
         location="; ".join(shown or names),
         places=places_from_names(names or shown, "remote"),
         work_mode="remote",

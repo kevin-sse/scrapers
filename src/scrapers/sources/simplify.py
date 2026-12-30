@@ -16,6 +16,7 @@ from scrapers.core.job import Job
 from scrapers.core.location import Place
 from scrapers.http import Http
 from scrapers.sources.base import FetchResult, text, utc_date
+from scrapers.sources.remotefirstjobs import page_company_site
 
 URL = "https://simplify.jobs/l/List-Remote-Software-Engineering-Jobs-2026"
 JOB_PAGE = "https://simplify.jobs/p/{id}"
@@ -50,6 +51,9 @@ class Simplify:
             if job := parse(item):
                 result.jobs.append(job)
         return result
+
+    def company_site(self, http: Http, job: Job) -> str:
+        return page_company_site(http, job)
 
 
 def hits(page_html: str) -> list[dict[str, Any]]:

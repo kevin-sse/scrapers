@@ -45,6 +45,8 @@ GET https://remotefirstjobs.com/rss/jobs/software-development.rss
   `workday-developer-temporary-remote-us-896877`).
 - No location, salary or company field in the feed. Company = text after the
   last " at " in `title`. Apply goes through the job page.
+- `company_url` = `hiringOrganization.sameAs` in the job page's data (a link or
+  a list; some companies have only the site's own page there: left blank).
 - **Filter:** the "software-development" feed is loose: of 100 items, 52 had
   engineering titles; the rest were tax, sales and people roles at software
   companies. Filter titles with `title_include`. For US: no field; use

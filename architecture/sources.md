@@ -72,6 +72,25 @@ Live numbers for each site (last run, counts, errors, pace) are in the
   first.
 - One site failing never stops the next; its error goes to `last_error`.
 
+## Company websites (`company_url`)
+
+`company_url` is the company's own website or blank, never a job board's, an
+ATS's or a social site's page about it (`company_site()` in `core/urls.py`
+drops those for every source).
+
+- A website in the data already fetched is used as is.
+- A source whose website sits on one more page can add a `company_site(http,
+  job)` method. The run calls it only for new jobs without a website, once per
+  company, at most 20 times a run, and stops at the first refusal. Simplify,
+  Jobicy and Ashby do this.
+- Not available, checked 2026-12-29: Built In (own pages only), Himalayas (API
+  has none; company page answers 403), Jobgether and Fresh Remote Roles (their
+  terms rule out reading pages by script), Remotely, Remote OK, Remotive,
+  Working Nomads, a16z, the Getro boards and Django Jobs. Lever's board page
+  has only a logo link, often to a careers site. Who's Hiring Devs' job pages
+  sometimes name a link shortener as the website. The merger fills these when it knows
+  the company from another site.
+
 ## How often each site is fetched (`interval_hours`)
 
 The `interval_hours` column of the `Scrapers` tab, per site: `3` = every 3

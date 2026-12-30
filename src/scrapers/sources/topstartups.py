@@ -24,6 +24,7 @@ PAGE_SIZE = 12  # cards per page; only page 1 is read
 _NO_RESULTS = re.compile(r'id="count_results">\s*0 jobs')
 _CARD_SPLIT = 'id="item-card-filter"'
 _COMPANY = re.compile(r'id="startup-website-link"[^>]*>\s*<h7[^>]*>(.*?)</h7>', re.S)
+_SITE = re.compile(r'<a\b[^>]*\bhref\s*=\s*"([^"]+)"[^>]*id="startup-website-link"[^>]*>\s*<h7')
 _TITLE = re.compile(
     r'<a\b[^>]*\bhref\s*=\s*"([^"]+)"[^>]*>\s*<h5[^>]*id="job-title"[^>]*>(.*?)</h5>', re.S
 )
@@ -41,7 +42,7 @@ class TopStartups:
     option_keys = frozenset({"queries"})
     # HTML cards: the "fields" are the card parts the parser needs.
     used_fields = frozenset({"title", "apply_url", "company", "location", "posted", "card_id"})
-    known_fields = frozenset({"size"})
+    known_fields = frozenset({"size", "company_url"})
 
     def fetch(self, http: Http, options: dict[str, Any]) -> FetchResult:
         queries = [str(q) for q in options.get("queries") or [] if str(q).strip()]
@@ -91,6 +92,8 @@ def cards(page_html: str) -> list[dict[str, Any]]:
         for key, rx in (("company", _COMPANY), ("location", _LOCATION), ("posted", _POSTED)):
             if m := rx.search(chunk):
                 card[key] = _clean(m.group(1))
+        if m := _SITE.search(chunk):
+            card["company_url"] = html.unescape(m.group(1))
         if m := _CARD_ID.search(chunk):
             card["card_id"] = m.group(1)
         if m := _SIZE.search(chunk):
@@ -127,6 +130,7 @@ def parse(card: dict[str, Any], posted: date | None) -> Job | None:
         job_url=str(url),  # the company's own posting
         apply_links=[str(url)],
         company=str(card.get("company", "")),
+        company_url=str(card.get("company_url", "")),
         location=location,
         places=places_from_names([location], None),
         work_mode=mode,
